@@ -268,10 +268,11 @@ namespace ModeX{
         interactor_create_hex(*this),
         interactor_move_vertex(*this){
 
-        interactor_kill_kex.ctrl_must_be_up = true;
-        interactor_create_hex.ctrl_must_be_up = true;
         interactor_camera.ctrl_must_be_down = true;
         interactor_layer_selection.ctrl_must_be_down = true;
+
+        interactor_kill_kex.ctrl_must_be_up = true;
+        interactor_create_hex.ctrl_must_be_up = true;
         interactor_move_vertex.ctrl_must_be_up = true;
 
         interactors.push_back(&interactor_kill_kex);

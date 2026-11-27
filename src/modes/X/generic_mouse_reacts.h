@@ -39,17 +39,15 @@ namespace ModeX{
             if (!key_state_is_OK()) return;
             if (button != active_button) return;
             FOR(buf, picker.nbuffers()){
-                //for (auto& d : picker.data) {
-                Picker::Result pr = picker.at(p,buf);
+                Picker::Result pr = picker.at(p, buf);
                 picked.push_back(pr);
             }
-            done = true;
+            exploit_results();
         }
 
         inline void on_press(int button, vec2 p){
             if (!key_state_is_OK()) return;
             if (button != active_button) return;
-            //picker.reset();
             reset();
             path.push_back(p);
         }
@@ -68,7 +66,6 @@ namespace ModeX{
             FOR(s, path.size() - 1) for (vec2 P : iter_raster_line(path[s], path[s + 1])){
                 
                 FOR(buf, picker.nbuffers()){
-                    //for (auto& d : picker.data) {
 
                     Picker::Result pr = picker.at(P,buf);
                     bool already_in = false;
@@ -77,7 +74,7 @@ namespace ModeX{
                     if (!already_in) picked.push_back(pr);
                 }
             }
-            done = true;
+            exploit_results();
         }
 
         inline void feed_back_gui(){
@@ -91,6 +88,10 @@ namespace ModeX{
                 int decal = std::max(0, int(path.size()) - i);
                 ImGui::GetBackgroundDrawList()->AddPolyline(pts.data() + decal, int(pts.size()) - decal, col, ImDrawFlags_JoinMiter, 15.0f - float(i));
             }
+        }
+        virtual void exploit_results(){ 
+            Log::add("Why do you use multiselector if you don't exploit the result ?!?"); 
+            reset();
         }
 
         Picker &picker;

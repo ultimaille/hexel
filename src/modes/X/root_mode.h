@@ -2,9 +2,11 @@
 #include "misc/purgatory.h"
 #include "algo.h"
 #include <core/mode.h>
-#include<modes/X/abstract_mode.h>
-#include<modes/X/mode_start.h>
-#include<modes/X/mode_basic.h>
+#include <modes/X/abstract_mode.h>
+#include <modes/X/mode_start.h>
+#include <modes/X/mode_basic.h>
+#include <modes/X/mode_layer_split.h>
+
 
 
 
@@ -21,6 +23,7 @@ namespace ModeX{
 
         StartingMode sub_mode_start;
         SubModeBasic sub_mode_basic_edit;
+        SubModeSplit sub_mode_split;
         Picker picker;
         int active_mode_id = 0;
 

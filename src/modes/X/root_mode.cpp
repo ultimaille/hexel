@@ -84,7 +84,7 @@ namespace ModeX{
 
 
 
-    RootMode::RootMode() :sub_mode_start(*this), sub_mode_basic_edit(*this) {
+    RootMode::RootMode() :sub_mode_start(*this), sub_mode_basic_edit(*this) , sub_mode_split(*this){
         working_directory = WORKING_DIR;
         project_directory = WORKING_DIR;
         CAD_file = std::string(TEST_INPUT_DIR) + "B1.geogram";
@@ -92,11 +92,12 @@ namespace ModeX{
         active_mode_id = 0;
         sub_modes.push_back(&sub_mode_start);
         sub_modes.push_back(&sub_mode_basic_edit);
+        sub_modes.push_back(&sub_mode_split);
 
-        if (0){
-            project_directory = WORKING_DIR + "B1";
+        if (1){
+            project_directory = WORKING_DIR + "B0.step";
             sub_mode_start.import_new_project_from_CAD(CAD_file);
-            active_mode_id = 1;
+            active_mode_id = 2;
             scene().load_project(project_directory);
         }
         else

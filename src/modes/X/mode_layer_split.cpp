@@ -1,3 +1,40 @@
+
+#include <modes/X/cmd.h>
+#include <modes/X/mode_layer_split.h>
+#include <modes/X/root_mode.h>
+#include <modes/X/toolbox.h>
+
+namespace ModeX{
+
+
+    InteractorSplitLayer::InteractorSplitLayer(SubModeSplit& mode) :mode(mode), InteractorMultiSelector(mode.picker()){};
+
+    void InteractorSplitLayer::exploit_results(){
+        Log::add("need to actually split the stuff");
+    }
+
+
+
+    SubModeSplit::SubModeSplit(RootMode& mode)
+        : AbstractMode(mode),
+        interactor_split(*this){
+        interactor_split.ctrl_must_be_up = true;
+        interactor_camera.ctrl_must_be_down = true;
+        interactor_layer_selection.ctrl_must_be_down = true;
+
+        interactors.push_back(&interactor_split);
+    }
+    void SubModeSplit::handle(Event event) {
+        AbstractMode::handle(event);
+        Mode::handle(event);
+    }
+    void SubModeSplit::define_gui() {
+        interactor_split.feed_back_gui();
+        generate_interactor_gui();
+    }
+};
+
+
 //#include <modes/X/mode_layer_split.h>
 //
 //
