@@ -6,6 +6,7 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+#include <map>
 
 // Registry<T> is a lightweight named container for polymorphic objects (=> all stored types must inherit from T).
 //
@@ -42,11 +43,11 @@ struct Registry {
     }
 
     T& operator[](const std::string& name) {
-        return (*this)[find(name)];
+        return operator[](find(name));
     }
 
     const T& operator[](const std::string& name) const {
-        return (*this)[find(name)];
+        return operator[](find(name));
     }
 
     const std::string& ith_name(int index) const {
@@ -102,6 +103,57 @@ protected:
 
     void erase(const std::string& name) {
         erase(find(name));
+    }
+};
+
+
+// Same philosophy as Registry<T>: value container (sorted by name) meant to be inherited publicly by a manager class.
+
+template<class T>
+struct Catalog {
+    bool contains(const std::string& name) const {
+        return items.contains(name);
+    }
+
+    T& operator[](const std::string& name) {
+        auto it = items.find(name);
+        um_assert(it != items.end());
+        return it->second;
+    }
+
+    const T& operator[](const std::string& name) const {
+        auto it = items.find(name);
+        um_assert(it != items.end());
+        return it->second;
+    }
+
+    int size() const {
+        return static_cast<int>(items.size());
+    }
+
+    bool empty() const {
+        return items.empty();
+    }
+
+    // iterators give access to (const name, T&) pairs: elements can be modified, but not added nor removed
+    auto begin()       { return items.begin();  }
+    auto end()         { return items.end();    }
+    auto begin() const { return items.cbegin(); }
+    auto end()   const { return items.cend();   }
+
+protected:
+    std::map<std::string, T> items;
+
+    template<class... Args>
+    T& emplace(const std::string& name, Args&&... args) {
+        auto [it, inserted] = items.try_emplace(name, std::forward<Args>(args)...);
+        um_assert(inserted);
+        return it->second;
+    }
+
+    void erase(const std::string& name) {
+        auto erased = items.erase(name);
+        um_assert(erased == 1);
     }
 };
 

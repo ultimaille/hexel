@@ -1,7 +1,7 @@
 #pragma once
 
-#include <map>
 #include <ultimaille/all.h>
+#include "registry.h"
 
 struct MeshPath;
 
@@ -30,15 +30,8 @@ namespace UM {
 
     };
 
-    struct XCF: private std::map<std::string, MultiMesh> {
-
-        using std::map<std::string, MultiMesh>::begin;
-        using std::map<std::string, MultiMesh>::end;
-        bool contains(const std::string& name);
-        MultiMesh& operator[](std::string str);
-
-
-        MultiMesh& add(std::string str);
+    struct XCF : Catalog<MultiMesh> {
+        MultiMesh& add(const std::string& name);
         MeshPath add_polylines(const std::string& mm_name, const std::string& mesh_name);
         MeshPath add_triangles(const std::string& mm_name, const std::string& mesh_name);
         MeshPath add_quads(const std::string& mm_name, const std::string& mesh_name);

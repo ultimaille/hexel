@@ -77,7 +77,10 @@ void XCFExplorer::generate_gui() {
         ImGui::SameLine();
         if (ImGui::SmallButton("OK")) {
             ImGui::CloseCurrentPopup();
-            God::xcf.add(tmp);
+            if (God::xcf.contains(tmp))
+                Log::error(std::string("MultiMesh \"") + tmp + "\" already exists");
+            else
+                God::xcf.add(tmp);
         }
         ImGui::SameLine();
         if (ImGui::SmallButton("Cancel")) {
