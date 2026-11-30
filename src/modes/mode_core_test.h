@@ -20,7 +20,7 @@ struct PickFacetInteractor : public Interactor {
         if (button != 0 || !key_state_is_OK()) return;
 
         Picker picker;
-        auto pr = picker.at(p);
+        auto pr = picker.at(p, 0);
 
         if (pr.mesh_id != hex_path) return;
 

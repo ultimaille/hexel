@@ -23,10 +23,6 @@ const std::string collection_names[8] = {
 };
 
 
-
-
-
-
 template<class T>
 void load_mesh(PointSet& pointset, std::string mesh_file, std::string mesh_name, T& collection, bool connect){
     collection.try_emplace(mesh_name);
@@ -207,7 +203,7 @@ MultiMesh& XCF::add(const std::string& name) {
     return mm;
 }
 
-std::string XCF::load_multimesh(std::string filename, bool connect ){
+MultiMeshPath XCF::load_multimesh(std::string filename, bool connect){
     std::string mm_name = std::filesystem::path(filename).stem().string();
     while (contains(mm_name)) mm_name += "_";
     MultiMesh& multimesh = add(mm_name);
@@ -215,7 +211,7 @@ std::string XCF::load_multimesh(std::string filename, bool connect ){
         multimesh.load_from_path(filename, connect);
     else
         multimesh.load_geogram(filename, connect);
-    return mm_name;
+    return root.xcf[mm_name];
 }
 
 
@@ -416,7 +412,10 @@ bool XCF::load(std::string fullpath) {
 
     for (const auto& entry : fs::directory_iterator(saved_dir)) {
         if (!entry.is_directory()) continue;
-        load_multimesh(entry.path().string(), true);
+        auto mm_path = load_multimesh(entry.path().string(), true);
+        // PointSet &ps = mm_path.pointset;
+        // int group_id = God::layers.add_group(mm_path.name());
+        // God::layers.add_default<PointSet>("pointset", group_id);
     }
 
     return true;

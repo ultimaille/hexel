@@ -160,28 +160,28 @@ void look_at_pointset(PointSet& ps) {
 }
 
 void load_mm_with_default_layers(std::string path) {
-    auto mm_name = God::xcf.load_multimesh(path, true);
-
-    look_at_pointset(root.xcf[mm_name].pointset);
+    const auto mm_path = God::xcf.load_multimesh(path, true);
+    const auto mm_name = mm_path.name();
+    look_at_pointset(mm_path.pointset);
 
     int group = God::layers.add_group(mm_name);
 
     {// point set
         PointSetLayer& layer = God::layers.add<PointSetLayer>(mm_name + "Pts", group);
-        layer.init(root.xcf[mm_name].pointset);
+        layer.init(mm_path.pointset);
         layer.set_default_values();
     }
     for (auto& elt : God::xcf[mm_name].polylines) {
         PolyLineLayer& layer = God::layers.add<PolyLineLayer>(mm_name + "Edges", group);
-        layer.init(root.xcf[mm_name].polylines[elt.first]);
+        layer.init(mm_path.polylines[elt.first]);
         layer.set_default_values();
     }
     for (auto& elt : God::xcf[mm_name].triangles) {
         TrianglesLayer& layer = God::layers.add<TrianglesLayer>(mm_name + "Tri", group);
-        layer.init(root.xcf[mm_name].triangles[elt.first]);
+        layer.init(mm_path.triangles[elt.first]);
     }
     for (auto& elt : God::xcf[mm_name].hexahedra) {
         HexahedraLayer& layer = God::layers.add<HexahedraLayer>(mm_name + "Hex", group);
-        layer.init(root.xcf[mm_name].hexahedra[elt.first]);
+        layer.init(mm_path.hexahedra[elt.first]);
     }
 }

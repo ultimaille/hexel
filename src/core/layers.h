@@ -4,7 +4,6 @@
 #include "registry.h"
 #include "basic.h"
 
-
 struct Layer {
     Layer();
     virtual ~Layer() = default;
@@ -49,6 +48,10 @@ struct LayerManager : Registry<Layer> {
         auto &layer = emplace_back<T>(str); 
         layer.group = group;
         return layer; 
+    }
+
+    template<class T> T& add_default(std::string str, int group) {
+        
     }
 
     template <typename Pred>
