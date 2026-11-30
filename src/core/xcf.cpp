@@ -5,11 +5,9 @@
 #include "core.h"
 #include "events.h"
 #include "camera.h"
-#include "picker.h"
 #include "render_target.h"
 #include "window.h"
 #include "panels.h"
-#include "layers.h"
 #include "shaders.h"
 #include "mode.h"
 #include <utils/tar.h>
