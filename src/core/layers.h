@@ -41,14 +41,7 @@ struct Group {
     bool visible = true;
 };
 
-struct LayerManager: private Registry<Layer> {
-    int size()                                 { return Registry<Layer>::size(); }
-    Layer& operator[](int i)             { return Registry<Layer>::operator[](i); }
-    Layer& operator[](std::string s)     { return Registry<Layer>::operator[](s); }
-    bool contains(std::string s)               { return Registry<Layer>::contains(s); }
-    int find(std::string str)                  { return Registry<Layer>::find(str); }
-    std::string ith_name(int i)                { return items[i].name; }
-    void swap(int i, int j)                    { std::swap(items[i], items[j]); }
+struct LayerManager : Registry<Layer> {
     std::optional<std::reference_wrapper<Layer>> find_by_id(int id);
 
     template<class T> T& add(std::string str, int group)  { 

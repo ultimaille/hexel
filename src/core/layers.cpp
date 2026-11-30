@@ -46,7 +46,7 @@
 
 
     std::optional<std::reference_wrapper<Layer>> LayerManager::find_by_id(int id) {
-        for (auto& [name, obj] : *this) {
+        for (auto& [name, obj] : items) {
             if (obj->id == id)
                 return *obj;
         }
@@ -127,6 +127,6 @@
 
 
     void LayerManager::destroy() {
-        for (auto& [name, obj] : *this)
+        for (auto& [name, obj] : items)
             obj->destroy();
     }

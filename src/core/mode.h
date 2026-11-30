@@ -58,14 +58,7 @@ struct DefaultMode : public  Mode{
 };
 
 
-struct ModeManager : private Registry<Mode> {
-    int size()                                  { return Registry<Mode>::size(); }
-    Mode& operator[](int i)                     { return Registry<Mode>::operator[](i); }
-    Mode& operator[](std::string s)             { return Registry<Mode>::operator[](s); }
-    bool contains(std::string s)                { return Registry<Mode>::contains(s); }
-    int find(std::string str)                   { return Registry<Mode>::find(str); }
-    std::string ith_name(int i)                 { return items[i].name; }
-    void swap(int i, int j)                     { std::swap(items[i], items[j]); }
+struct ModeManager : Registry<Mode> {
     template<class T> T& add(std::string str)   { return emplace_back<T>(str); }
 
     int current_mode = 0;

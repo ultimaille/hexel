@@ -6,7 +6,7 @@ void PanelManager::show_gui() {
     if (io.ConfigFlags & ImGuiConfigFlags_DockingEnable)
         setup_dock_panels();
 
-    for (auto& [name, obj] : *this)
+    for (auto& [name, obj] : items)
         obj->generate_gui();
 }
 
