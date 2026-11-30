@@ -3,6 +3,7 @@
 #include "events.h"
 #include "registry.h"
 #include "basic.h"
+#include <typeindex>
 
 struct Layer {
     Layer();
@@ -50,9 +51,12 @@ struct LayerManager : Registry<Layer> {
         return layer; 
     }
 
-    template<class T> T& add_default(std::string str, int group) {
-        
+    template<class T> Layer& add_default(std::string str, int group) {
+        auto layer_ptr = default_layers_factory.at(typeid(T))();
+        auto &layer = emplace_back(str, std::move(layer_ptr));
+        return layer;
     }
+
 
     template <typename Pred>
     std::optional<std::reference_wrapper<Group>> find_group(Pred &&pred);
@@ -81,4 +85,10 @@ struct LayerManager : Registry<Layer> {
     std::vector<Group> groups;
     static inline int max_group = 0;
 
+    void register_default_layer(std::type_index type, std::function<std::unique_ptr<Layer>()> factory) {
+        default_layers_factory[type] = factory;
+    }
+
+    private:
+    std::map<std::type_index, std::function<std::unique_ptr<Layer>()>> default_layers_factory;
 };

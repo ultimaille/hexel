@@ -86,9 +86,10 @@ protected:
         return static_cast<P&>(*items.back().object);
     }
 
-    template<class... Args>
-    T& emplace_back(std::string name, Args&&... args) {
-        return emplace_back<T>(std::move(name), std::forward<Args>(args)...);
+    T& emplace_back(std::string name, std::unique_ptr<T> object) {
+        um_assert(!contains(name));
+        items.push_back({std::move(name), std::move(object)});
+        return *items.back().object;
     }
 
     void pop_back() {

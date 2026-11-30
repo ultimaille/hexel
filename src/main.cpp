@@ -36,6 +36,7 @@ int main(int argc, const char* argv[]) {
     God::panels.add<LayerExplorer>("layer_window");
     God::panels.add<PropertyExplorer>("property_window");
 
+    register_default_layers();
 
     if (argc > 1) {
         std::string path = argv[1];

@@ -415,7 +415,9 @@ bool XCF::load(std::string fullpath) {
         auto mm_path = load_multimesh(entry.path().string(), true);
         // PointSet &ps = mm_path.pointset;
         // int group_id = God::layers.add_group(mm_path.name());
-        // God::layers.add_default<PointSet>("pointset", group_id);
+        // auto &layer = God::layers.add_default<PointSet>(mm_path.name() + "Pts", group_id);
+        // layer.init(mesh_path);
+        // layer.set_default_values();
     }
 
     return true;
