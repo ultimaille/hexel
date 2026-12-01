@@ -65,6 +65,7 @@ namespace ModeX{
         if (ImGui::Combo("SubMode", &nv_active_mode_id, str, mode_names.size())){
             sub_mode().desactivate();
             active_mode_id = nv_active_mode_id;
+            scene().restore_default_scene_rendering();
             sub_mode().activate();
         }
         ImGui_help("Choose the current submode\n" "hopefully you can go there");
@@ -84,7 +85,7 @@ namespace ModeX{
 
 
 
-    RootMode::RootMode() :sub_mode_start(*this), sub_mode_basic_edit(*this) , sub_mode_split(*this){
+    RootMode::RootMode() :sub_mode_start(*this), sub_mode_basic_edit(*this), sub_mode_split(*this), sub_mode_feature(*this) {
         working_directory = WORKING_DIR;
         project_directory = WORKING_DIR;
         CAD_file = std::string(TEST_INPUT_DIR) + "B1.geogram";
@@ -93,11 +94,12 @@ namespace ModeX{
         sub_modes.push_back(&sub_mode_start);
         sub_modes.push_back(&sub_mode_basic_edit);
         sub_modes.push_back(&sub_mode_split);
+        sub_modes.push_back(&sub_mode_feature);
 
         if (1){
             project_directory = WORKING_DIR + "B0.step";
             sub_mode_start.import_new_project_from_CAD(CAD_file);
-            active_mode_id = 2;
+            active_mode_id = 3;
             scene().load_project(project_directory);
         }
         else
