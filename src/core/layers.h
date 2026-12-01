@@ -29,6 +29,10 @@ struct Layer {
     int group;
 };
 
+struct MeshLayer : public Layer {
+
+};
+
 struct Group {
     enum BlendOp {
         NONE,

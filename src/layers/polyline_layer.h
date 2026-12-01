@@ -3,7 +3,7 @@
 #include <core/layers.h>
 
 
-struct PolyLineLayer : public Layer {
+struct PolyLineLayer : public MeshLayer {
     AttributePath attr_id;
     enum RenderType {
         PLAIN,

@@ -2,7 +2,7 @@
 #include "basic_renderers.h"
 #include <core/layers.h>
 
-struct PointSetLayer : public Layer{
+struct PointSetLayer : public MeshLayer {
 
     PointSetLayer();
 

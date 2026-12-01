@@ -2,7 +2,7 @@
 #include "basic_renderers.h"
 #include <core/layers.h>
 
-struct TrianglesLayer : public Layer{
+struct TrianglesLayer : public MeshLayer {
 
 
     // TODO put this in layer or utils function as its copy / paste from hexahedra layer...
