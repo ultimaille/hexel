@@ -15,11 +15,12 @@ namespace ModeX{
     struct InteractorMultiSelector : public Interactor {
         InteractorMultiSelector(Picker& picker) : picker(picker){}
 
-        inline void init(int button){
-            active_button = button;
+        inline void init(){
+            active_button = -1;
         }
 
         inline void reset(){
+            active_button = -1;
             path.clear();
             picked.clear();
             done = false;
@@ -36,30 +37,31 @@ namespace ModeX{
         }
 
         inline void on_click(int button, vec2 p) {
-            if (!key_state_is_OK()) return;
-            if (button != active_button) return;
+            if (!key_state_is_OK()) { reset(); return; }
             FOR(buf, picker.nbuffers()){
                 Picker::Result pr = picker.at(p, buf);
                 picked.push_back(pr);
             }
-            exploit_results();
+            exploit_results(button);
+            reset();
         }
 
         inline void on_press(int button, vec2 p){
-            if (!key_state_is_OK()) return;
-            if (button != active_button) return;
+            if (!key_state_is_OK()) { reset(); return; }
+            if (active_button != -1) return;
             reset();
+            active_button = button;
             path.push_back(p);
         }
 
         inline void on_drag(int button, vec2 a, vec2 b){
-            if (!key_state_is_OK()) return;
+            if (!key_state_is_OK()) { reset(); return; }
             if (button != active_button) return;
             path.push_back(b);
         }
 
         inline void on_release(int button, vec2 p){
-            if (!key_state_is_OK()) return;
+            if (!key_state_is_OK()) { reset(); return; }
             if (button != active_button) return;
             path.push_back(p);
             if (path.size() < 2) return;
@@ -74,7 +76,9 @@ namespace ModeX{
                     if (!already_in) picked.push_back(pr);
                 }
             }
-            exploit_results();
+
+            exploit_results(button);
+            reset();
         }
 
         inline void feed_back_gui(){
@@ -89,9 +93,8 @@ namespace ModeX{
                 ImGui::GetBackgroundDrawList()->AddPolyline(pts.data() + decal, int(pts.size()) - decal, col, ImDrawFlags_JoinMiter, 15.0f - float(i));
             }
         }
-        virtual void exploit_results(){ 
+        virtual void exploit_results(int button){ 
             Log::add("Why do you use multiselector if you don't exploit the result ?!?"); 
-            reset();
         }
 
         Picker &picker;

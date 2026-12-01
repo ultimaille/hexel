@@ -7,13 +7,14 @@ ToolBoxHexahedra::ToolBoxHexahedra(Hexahedra& hex) :hex(hex){}
     void ToolBoxHexahedra::merge_vertices(int source, int target){
         FOR(c, hex.ncells())FOR(lv, 8) if (hex.vert(c, lv) == source)hex.vert(c, lv) = target;
     }
-    bool ToolBoxHexahedra::validate_topo(std::vector<int>& conficts){
+    bool ToolBoxHexahedra::validate_topo(std::vector<int>& conflicts,bool accept_3_connected_facets){
+        int offset = conflicts.size();
         {// each hexahedron is valid
             // vertices in good range
             for (auto c : hex.iter_corners()) if (c.vertex() < 0 || c.vertex() >= hex.nverts()) return false;
 
             // no duplicated vertices
-            FOR(c, hex.ncells())FOR(lv0, 8) FOR(lv1, lv0) if (hex.vert(c, lv0) == hex.vert(c, lv1)) { conficts.push_back(hex.vert(c, lv0)); };
+            FOR(c, hex.ncells())FOR(lv0, 8) FOR(lv1, lv0) if (hex.vert(c, lv0) == hex.vert(c, lv1)) { conflicts.push_back(hex.vert(c, lv0)); };
         }
 
         // compute some connectivity
@@ -32,15 +33,18 @@ ToolBoxHexahedra::ToolBoxHexahedra(Hexahedra& hex) :hex(hex){}
                         cir = c2c[cir];
                         continue;
                     }
-                    int nb_shared_vertices = 0;
+                    std::vector<int> shared_vertices;
+                    //int nb_shared_vertices = 0;
                     FOR(lv_c, 8)FOR(lv_cir, 8)
                         if (hex.vert(c.cell(), lv_c) == hex.vert(cir.cell(), lv_cir))
-                            nb_shared_vertices++;
+                            shared_vertices.push_back(hex.vert(c.cell(), lv_c));
+                            //nb_shared_vertices++;
+                    int nb_shared_vertices = shared_vertices.size();
 
                     //plop(nb_shared_vertices);
                     switch (nb_shared_vertices){
                     case 0: Log::error("Cannot not share vertices");
-                    case 1:                     cir = c2c[cir];
+                    case 1: cir = c2c[cir];
                         continue;// share a vertex
                     case 2:{
                         // share and edge ?
@@ -55,9 +59,32 @@ ToolBoxHexahedra::ToolBoxHexahedra(Hexahedra& hex) :hex(hex){}
                             h_c = h_c.prev().opposite_f();
                         }
                         if (!is_an_edge) {
-                            FOR(lv, 8) conficts.push_back(c.cell().vertex(lv));
-                            FOR(lv, 8) conficts.push_back(cir.cell().vertex(lv));
-                        }//return false;
+                            FOR(lv, 8) conflicts.push_back(c.cell().vertex(lv));
+                            FOR(lv, 8) conflicts.push_back(cir.cell().vertex(lv));
+                        }
+                        cir = c2c[cir];
+                        continue;
+                    }
+                    case 3:{
+                        // share a facet?
+                        bool is_a_facet = false;
+                        Volume::Halfedge h_c = c.halfedge();
+                        FOR(i, 3){
+                            Volume::Halfedge h_cir = cir.halfedge();
+                            FOR(j, 3){
+                                int nverts_pairs = 1;
+                                if (h_c.to() == h_cir.prev().from()) nverts_pairs++;
+                                if (h_c.next().to() == h_cir.prev().prev().from()) nverts_pairs++;
+                                if (h_c.next().next().to() == h_cir.prev().prev().prev().from()) nverts_pairs++;
+                                is_a_facet = is_a_facet || nverts_pairs == 3;
+                                h_cir = h_cir.prev().opposite_f();
+                            }
+                            h_c = h_c.prev().opposite_f();
+                        }
+                        if (!is_a_facet) {
+                            FOR(lv, 8) conflicts.push_back(c.cell().vertex(lv));
+                            FOR(lv, 8) conflicts.push_back(cir.cell().vertex(lv));
+                        }
                         cir = c2c[cir];
                         continue;
                     }
@@ -78,29 +105,30 @@ ToolBoxHexahedra::ToolBoxHexahedra(Hexahedra& hex) :hex(hex){}
                             h_c = h_c.prev().opposite_f();
                         }
                         if (!is_a_facet) {
-                            FOR(lv, 8) conficts.push_back(c.cell().vertex(lv));
-                            FOR(lv, 8) conficts.push_back(cir.cell().vertex(lv));
-                        }//return false;
+                            FOR(lv, 8) conflicts.push_back(c.cell().vertex(lv));
+                            FOR(lv, 8) conflicts.push_back(cir.cell().vertex(lv));
+                        }
                         cir = c2c[cir];
                         continue;
                     }
                     default:
-                        FOR(lv, 8) conficts.push_back(c.cell().vertex(lv));
-                        FOR(lv, 8) conficts.push_back(cir.cell().vertex(lv));
+                        FOR(lv, 8) conflicts.push_back(c.cell().vertex(lv));
+                        FOR(lv, 8) conflicts.push_back(cir.cell().vertex(lv));
                     }
                     cir = c2c[cir];
                 }
             }
         }
-        return conficts.empty();
+        return offset == conflicts.size();
     }
-    bool ToolBoxHexahedra::validate_geom(std::vector<int>& conficts) {
+    bool ToolBoxHexahedra::validate_geom(std::vector<int>& conflicts) {
+        int offset = conflicts.size();
         for (auto c : hex.iter_corners()){
             Volume::Halfedge h = c.halfedge();
             Tetrahedron tet(h.from().pos(), h.to().pos(), h.opposite_f().next().to(), h.prev().from().pos());
-            if (tet.volume() < 0) FOR(lv, 8) conficts.push_back(c.cell().vertex(lv));
+            if (tet.volume() < 0) FOR(lv, 8) conflicts.push_back(c.cell().vertex(lv));
         }
-        return conficts.empty();
+        return offset == conflicts.size();
     }
 
 

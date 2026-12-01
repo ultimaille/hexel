@@ -261,6 +261,8 @@ void Pillow::pillow_without_boundary_faces(double thickness){
 
 
 void Pillow::pad()		{
+  
+
     PointAttribute<int> out_vert(hex, -1);
     int nverts = hex.nverts();
     //create one output vertex for each boundary vertex
@@ -343,6 +345,8 @@ void Pillow::pillow_with_boundary_faces(double thickness){
 }
 
 void Pillow::apply(double thickness ){
+
+
     um_assert(thickness > 0 && thickness < 1);
     for (auto f : hex.iter_facets()) if (pillow[f] == 1) {
         pillow_with_boundary_faces(thickness);

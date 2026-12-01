@@ -6,7 +6,7 @@
 #include <modes/X/mode_start.h>
 #include <modes/X/mode_basic.h>
 #include <modes/X/mode_layer_split.h>
-
+#include <modes/X/toolbox.h>
 
 
 
@@ -35,9 +35,7 @@ namespace ModeX{
         Scene scene(){ return Scene(*this); }
 
 
-        // share data between submodes: hex validity + serialization parameters
-        enum HexState{ TOPO_OK = 1, GEOM_OK = 2, ALL_OK = 3 };
-        int hex_state = TOPO_OK + GEOM_OK;
+        HexDiagnostic hex_diagnostic ;
 
         std::string working_directory;
         std::string project_directory;

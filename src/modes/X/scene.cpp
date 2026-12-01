@@ -27,6 +27,24 @@ namespace ModeX{
 
 
 
+
+    Volume::Halfedge Scene::hex_halfedge_from_pl_edge_SLOW(int eid){
+        Hexahedra& hex = hex_id();
+        PolyLine& pl = pl_id();
+        EdgeGraph eg(hex);
+
+        auto ple = pl.edge(eid);
+        EdgeGraph::Vertex org(eg, ple.from());
+        Volume::Halfedge h = hex.halfedge(-1);
+        for (auto e : org.iter_edges()){
+            if (e.to() != ple.to()) continue;
+            h = eg.halfedge_from_edge(e);
+        }
+        return h;
+    }
+
+
+
     bool Scene::update_hex(){
         Hexahedra& hex = hex_id();
         PolyLine& pl = pl_id();

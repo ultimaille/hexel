@@ -11,8 +11,7 @@ namespace ModeX{
 
     struct InteractorSplitLayer : public InteractorMultiSelector {
         InteractorSplitLayer(SubModeSplit& mode) ;
-        void exploit_results();
-
+        void exploit_results(int button);
         SubModeSplit& mode;
     };
 

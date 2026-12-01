@@ -28,15 +28,15 @@ void FeedBack3D::activate(){
         PolyLineLayer& layer = God::layers.add<PolyLineLayer>(name + "Edges", group);
         layer.init(pl_id());
         layer.set_default_values();
+        FOR(d, 3) layer.edge_renderer.color[d] = d == 2 ? 255 : 0;
     }
     {
         TrianglesLayer& layer = God::layers.add<TrianglesLayer>(name + "Tri", group);
         layer.init(tri_id());
         layer.set_default_values();
+        FOR(d, 3) layer.tri_renderer.color[d] = d == 2 ? 255 : 0;
     }
     God::layers.find_group_ptr(name)->blend_op = Group::BlendOp::AVERAGE;;
-    //for (auto& group : God::layers.groups) if (group.name == name)
-    //        group.blend_op = Group::BlendOp::AVERAGE;
 
 }
 void FeedBack3D::desactivate(){

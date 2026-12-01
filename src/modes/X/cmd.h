@@ -4,9 +4,11 @@
 
 namespace ModeX{
 
+
+
+
     ENUM(QuadToHexGeomStrategy, OFFSET_PROP_TO_QUAD, RAY_TRACE, FRAME_FIELD);
     ENUM(QuadToHexTopoStrategy, AUTO_MERGE, NO_MERGE);
-
 
     // algorithms that are ready to call from UI
     struct Commands {
@@ -17,18 +19,23 @@ namespace ModeX{
         ~Commands();
         AbstractMode& mode;
 
-        void update_panic_in_xcf(std::vector<int>& conflicts_topo, std::vector<int>& conflicts_geom);
-
-
         void merge_vertices(int source, int target);
         void move_vertex(int moving_vertex, vec3 new_pos);
 
-        //enum Quad2HexGeomStrategy { OFFSET_BY_QUAD_NORMAL, RAYTRACE };
+        void pillow(Hexahedra& hex, CellFacetAttribute<int>& pillow, double c = .5);
+
         enum Quad2HexTopoStrategy { AUTO_MERGE, NO_MERGE };
         void create_hex_from_quad(std::vector<vec3>& pts, QuadToHexGeomStrategy geom_strat, QuadToHexTopoStrategy topo_strat);
         void extend_mesh_from_face(int f_id);
 
+        void remove_hex_layer(Hexahedra& hex, CellFacetAttribute<bool>& kill_layer);
+
         void kill_hexes(std::vector<bool>& to_kill);
 
+    private:
+        // Why this function ?!?
+        // disable some useless tests/heavy tests in specific functions:
+        // e.g topo test after a geom modif diagnostic().skip_topowhatever();
+        HexDiagnostic& diagnostic();
     };
 };

@@ -8,10 +8,13 @@
 //#include <modes/X/generic_mouse_reacts.h>
 //#include <modes/X/inspect.h>
 #include <core/mode.h>
-
+#include <modes/X/hex_diagnostic.h>
 namespace ModeX{
 
     struct RootMode;
+
+
+
 
     struct XCFview{
         XCFview(RootMode& mode) :mode(mode){}
@@ -42,6 +45,9 @@ namespace ModeX{
         void undo();
 
         void restore_default_scene_rendering();
+
+
+        Volume::Halfedge hex_halfedge_from_pl_edge_SLOW(int eid); // SLOW => call it at most once per command
 
         // update coherence constraints
         bool update_hex();

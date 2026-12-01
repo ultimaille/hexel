@@ -1,11 +1,18 @@
 #include <modes/X/cmd.h>
 #include <modes/X/toolbox.h>
 #include <modes/X/root_mode.h>
+#include <modes/X/scene.h>
 
 namespace ModeX{
+
+
+
+
+
     FeedBack3D Commands::feedback("panic");
 
 
+    HexDiagnostic& Commands::diagnostic(){ return mode.mode.hex_diagnostic; }
 
 
     Commands::Commands(AbstractMode& mode, bool backup ) :mode(mode) {
@@ -16,41 +23,76 @@ namespace ModeX{
 
         Commands::~Commands() {
             mode.scene().update_hex();
-            std::vector<int> conflicts_topo;
-            std::vector<int> conflicts_geom;
-            mode.mode.hex_state = mode.mode.ALL_OK;
-            if (!ToolBoxHexahedra(mode.hex_id()).validate_topo(conflicts_topo))
-                mode.mode.hex_state = mode.mode.hex_state - RootMode::TOPO_OK;
-            if (!ToolBoxHexahedra(mode.hex_id()).validate_geom(conflicts_geom))
-                mode.mode.hex_state = mode.mode.hex_state - RootMode::GEOM_OK;
-            update_panic_in_xcf(conflicts_topo, conflicts_geom);
-            if (mode.mode.hex_state != RootMode::ALL_OK) {
-                Log::info("Hex state is broken");
+            HexDiagnostic& diag = diagnostic();
+            diag.reset().apply(mode.hex_id());
+            if (!diag.verts.empty()) {
+                Hexahedra& hex = mode.hex_id();
+                if (!feedback.activated()) feedback.activate();
+                {
+                    auto& layer = static_cast<PointSetLayer&>(God::layers[feedback.name + "Pts"]);
+                    layer.point_renderer.radius_in_pixel = 15;
+                    FOR(d, 3) layer.point_renderer.color[d] = d == 0 ? 255 : 0;
+                }
+                if (!diag.edges.empty()){
+                    auto& layer = static_cast<PolyLineLayer&>(God::layers[feedback.name + "Edges"]);
+                    FOR(d, 3) layer.edge_renderer.color[d] = d == 0 ? 255 : 0;
+                }
+
+                feedback.begin_mesh_update();
+                std::vector<vec3> pts(diag.verts.size());
+                FOR(i, pts.size())pts[i] = hex.points[diag.verts[i]];
+                feedback.add_points(pts);
+
+                FOR(e, diag.edges.size() / 2) {
+                    std::vector<vec3> edg = { hex.points[diag.verts[diag.edges[2 * e]]], hex.points[diag.verts[diag.edges[2 * e + 1]]] };
+                    feedback.add_polyline(edg);
+                }
+                feedback.end_mesh_update();
+
+            } else {
+                if (feedback.activated()) feedback.desactivate();
                 return;
+            }
+
+            if (mode.mode.hex_diagnostic.error_detected()) {
+                Log::info("Hex state is broken");
             }
             mode.hex_id().broadcast(Event::UPDATED);
         }
 
-        void Commands::update_panic_in_xcf(std::vector<int>& conflicts_topo, std::vector<int>& conflicts_geom){
-            if (conflicts_topo.empty() && conflicts_geom.empty()){
-                if (feedback.activated()) feedback.desactivate();
-                return;
-            }
-            Hexahedra& hex = mode.hex_id();
-            if (!feedback.activated()) feedback.activate();
-            auto& layer = static_cast<PointSetLayer&>(God::layers[feedback.name + "Pts"]);
-            layer.point_renderer.radius_in_pixel = 15;
-            FOR(d, 3) layer.point_renderer.color[d] = d == 0 ? 255 : 0;
 
 
-            feedback.begin_mesh_update();
-            for (auto& set : { conflicts_topo ,conflicts_geom }){
-                std::vector<vec3> pts(set.size());
-                FOR(i, pts.size())pts[i] = hex.points[set[i]];
-                feedback.add_points(pts);
-            }
-            feedback.end_mesh_update();
+
+
+
+
+        void Commands::pillow(Hexahedra& hex, CellFacetAttribute<int>& pillow, double c){
+            Pillow(hex, pillow).apply(c);
         }
+
+
+      void Commands::remove_hex_layer(Hexahedra& hex, CellFacetAttribute<bool>& kill_layer){
+        PointAttribute<int> map(hex);
+        for (auto v : hex.iter_vertices()) map[v] = v;
+        std::vector<bool> to_kill(hex.ncells(), false);
+        for (auto f : hex.iter_facets()){
+            if (!kill_layer[f]) continue;
+            to_kill[f.cell()] = true;
+            for (auto h : f.iter_halfedges())
+                map[h.from()] = h.opposite_f().next().to();
+        }
+        for (auto v : hex.iter_vertices()) if (map[v] != v && map[map[v]] != map[v]) {
+            Log::error("Cannot remove hex layers with Transitivity :(");
+            return ;
+        }
+        hex.disconnect();
+        for (auto c : hex.iter_cells()) FOR(lv, 8) hex.vert(c, lv) = map[hex.vert(c, lv)];
+        hex.delete_cells(to_kill);
+    }
+
+
+
+
 
 
         void Commands::merge_vertices(int source, int target) {

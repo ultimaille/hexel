@@ -7,12 +7,18 @@ template<class T> struct ToolBox{ ToolBox(T& m) {}; };
 
 
 
+//struct HexState{
+//    enum Validity{ OK, ERROR, IDK };
+//    Validity topo = IDK;
+//    Validity geom = IDK;
+//    bool has_error(){ return topo != ERROR && geom != ERROR; }
+//};
 
 struct ToolBoxHexahedra{
     ToolBoxHexahedra(Hexahedra& hex);
     Hexahedra& hex;
     void merge_vertices(int source, int target);
-    bool validate_topo(std::vector<int>& conficts);
+    bool validate_topo(std::vector<int>& conficts, bool accept_3_connected_facets = false);
     bool validate_geom(std::vector<int>& conficts);
 };
 
