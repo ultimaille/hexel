@@ -11,10 +11,10 @@ namespace ModeX{
 
     void InteractorSplitLayer::exploit_results(int button){
         Log::add("need to actually split the stuff");
-            auto crossed_edges = primitives(mode.pl_id(),AttributeBase::TYPE::EDGES );
+            auto crossed_edges = primitives(mesh_pl_id(),AttributeBase::TYPE::EDGES );
 
-            PolyLine& pl = mode.pl_id();
-            Hexahedra& hex = mode.hex_id();
+            PolyLine& pl = mesh_pl_id();
+            Hexahedra& hex = mesh_hex_id();
 
             HexDiagnostic diag;
             diag.skip_geom_corner_det_positive().skip_geom_edge_det_positive().skip_topo_hex_pair().skip_topo_no_3_connected_faces();
@@ -48,7 +48,7 @@ namespace ModeX{
                     if (selected_layer == layer_id[f])
                         pillow[f] = 1;
 
-                CellAttribute<int> block_id("block_id", mode.hex_id(), hex, -1);
+                CellAttribute<int> block_id("block_id", mesh_hex_id(), hex, -1);
                 Commands(mode).pillow(hex, pillow, 1. - c);
                 for (auto f : hex.iter_facets()){
                     auto opp = f.opposite();

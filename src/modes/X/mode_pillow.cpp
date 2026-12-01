@@ -21,7 +21,7 @@ namespace ModeX{
     }
 
     void InteractorPillow::update_feedback(){
-        Hexahedra & hex= mode.hex_id();
+        Hexahedra & hex= mesh_hex_id();
         if (seed_hex_facets.empty()) {
             feedback.desactivate();
             return;
@@ -42,7 +42,7 @@ namespace ModeX{
 
         // create an hex from a picked facet... may not be always avalaible (e.g. check group merge fct) 
         for (auto result : picker().at(p)){
-            int picked_facet = result.filtered_primitive_id(mode.hex_id(), AttributeBase::TYPE::CELLFACETS);
+            int picked_facet = result.filtered_primitive_id(mesh_hex_id(), AttributeBase::TYPE::CELLFACETS);
             if (picked_facet != -1)
                 seed_hex_facets.push_back(picked_facet);
         }

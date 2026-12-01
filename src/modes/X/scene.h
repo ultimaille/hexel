@@ -15,16 +15,18 @@ namespace ModeX{
 
 
 
+    // access to xcf objects
+    MeshPath mesh_hex_id();
+    MeshPath mesh_pl_id();
+    PointSetPath mesh_pts_id();
+    MeshPath geom_tri_id();
+    MeshPath geom_edge_id();
+    PointSetPath geom_pts_id();
+
+
 
     struct XCFview{
         XCFview(RootMode& mode) :root_mode(mode){}
-        // access to xcf objects
-        static MeshPath hex_id();
-        static MeshPath pl_id();
-        static PointSetPath pts_id();
-        static MeshPath geom_tri_id();
-        static MeshPath geom_edge_id();
-        static PointSetPath geom_pts_id();
         Picker& picker();
         RootMode& root_mode;
     };

@@ -9,11 +9,11 @@ namespace ModeX{
     InteractorFeatureMergeKill::InteractorFeatureMergeKill(SubModeFeature& mode) :mode(mode), InteractorMultiSelector(mode.picker()){};
 
     void InteractorFeatureMergeKill::exploit_results(int button){
-        PolyLine& pl = mode.geom_edge_id();
-        PolyLineAttributes& attr = mode.geom_edge_id();
+        PolyLine& pl = geom_edge_id();
+        PolyLineAttributes& attr = geom_edge_id();
         EdgeAttribute<int> feat_id("feat_id", attr, pl);
 
-        auto crossed_edges = primitives(mode.geom_edge_id(), AttributeBase::TYPE::EDGES);
+        auto crossed_edges = primitives(geom_edge_id(), AttributeBase::TYPE::EDGES);
         if (crossed_edges.empty()) return;
         switch (button){
         case 0:
@@ -57,7 +57,7 @@ namespace ModeX{
                     for (auto e : pl.iter_edges()) if (feat_id[e] == f) feat_id[e] = new_feat_id;
                 }
                 smart_shuffle_edge_attribute(pl, feat_id);
-                mode.geom_edge_id().broadcast(Event::UPDATED);
+                geom_edge_id().broadcast(Event::UPDATED);
             }
 
             break;
@@ -71,7 +71,7 @@ namespace ModeX{
                 pl.delete_edges(to_kill);
                 pl.connect();
                 smart_shuffle_edge_attribute(pl, feat_id);
-                mode.geom_edge_id().broadcast(Event::UPDATED);
+                geom_edge_id().broadcast(Event::UPDATED);
             }
         }
         }
@@ -150,10 +150,10 @@ namespace ModeX{
 
     Picker& picker=mode.picker();
     for (auto pr : picker.at(p)){
-        int v_selected = pr.filtered_primitive_id(mode.geom_pts_id(), AttributeBase::POINTS);
+        int v_selected = pr.filtered_primitive_id(geom_pts_id(), AttributeBase::POINTS);
         if (v_selected != -1){
-            PolyLine& pl = mode.geom_edge_id();
-            PolyLineAttributes& attr = mode.geom_edge_id();
+            PolyLine& pl = geom_edge_id();
+            PolyLineAttributes& attr = geom_edge_id();
             EdgeAttribute<int> feat_id("feat_id", attr, pl);
             switch (button){
                 case 0:
@@ -162,11 +162,11 @@ namespace ModeX{
                         org_vertex = v_selected;
                         return;
                     }
-                    Triangles& tri = mode.geom_tri_id();
+                    Triangles& tri = geom_tri_id();
                     trace_feature(tri, pl, feat_id, org_vertex, v_selected);
                     org_vertex = -1;
                     smart_shuffle_edge_attribute(pl, feat_id);
-                    mode.geom_edge_id().broadcast(Event::UPDATED);
+                    geom_edge_id().broadcast(Event::UPDATED);
                     break;
                 }
                 case 1:{
@@ -186,7 +186,7 @@ namespace ModeX{
                     ds.get_sets_id(new_feat);
                     for (auto e : pl.iter_edges()) feat_id[e] = new_feat[e];
                     smart_shuffle_edge_attribute(pl, feat_id);
-                    mode.geom_edge_id().broadcast(Event::UPDATED);
+                    geom_edge_id().broadcast(Event::UPDATED);
                     break;
                 }
             }

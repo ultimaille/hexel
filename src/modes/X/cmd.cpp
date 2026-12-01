@@ -24,9 +24,9 @@ namespace ModeX{
         Commands::~Commands() {
             mode.scene().update_hex();
             HexDiagnostic& diag = diagnostic();
-            diag.reset().apply(mode.hex_id());
+            diag.reset().apply(mesh_hex_id());
             if (!diag.verts.empty()) {
-                Hexahedra& hex = mode.hex_id();
+                Hexahedra& hex = mesh_hex_id();
                 if (!feedback.activated()) feedback.activate();
                 {
                     auto& layer = static_cast<PointSetLayer&>(God::layers[feedback.name + "Pts"]);
@@ -57,7 +57,7 @@ namespace ModeX{
             if (mode.root_mode.hex_diagnostic.error_detected()) {
                 Log::info("Hex state is broken");
             }
-            mode.hex_id().broadcast(Event::UPDATED);
+            mesh_hex_id().broadcast(Event::UPDATED);
         }
 
 
@@ -96,17 +96,17 @@ namespace ModeX{
 
 
         void Commands::merge_vertices(int source, int target) {
-            Hexahedra& hex = mode.hex_id();
+            Hexahedra& hex = mesh_hex_id();
             ToolBox(hex).merge_vertices(source, target);
         }
         void Commands::move_vertex(int moving_vertex, vec3 new_pos){
-            PointSet& pts = mode.pts_id();
+            PointSet& pts = mesh_pts_id();
             pts[moving_vertex] = new_pos;
         }
 
         void Commands::create_hex_from_quad(std::vector<vec3>& pts, QuadToHexGeomStrategy geom_strat, QuadToHexTopoStrategy topo_strat) {
             MultiMesh& mm = God::xcf["mesh"];
-            Hexahedra& hex = mode.hex_id();
+            Hexahedra& hex = mesh_hex_id();
             CellAttribute<int> block_id("block_id", mm.hexahedra[""].attributes, mm.hexahedra[""].mesh);
 
             vec3 hex_pts[8] = {
@@ -121,11 +121,11 @@ namespace ModeX{
             }
             else if (geom_strat == QuadToHexGeomStrategy::RAY_TRACE){
                 Quad3 quad(pts[0], pts[1], pts[2], pts[3]);
-                //RayTracer ray_trace(mode.geom_tri_id());
+                //RayTracer ray_trace(geom_tri_id());
                 vec3 n = -quad.normal();
 
                 double min_decal = .05 * std::sqrt(quad.unsigned_area());
-                Triangles& tri = mode.geom_tri_id();
+                Triangles& tri = geom_tri_id();
                 FOR(lv, 4) {
                     vec3 dir = n;
                     Inspect::Embedding emb = mode.inspect().get_embedding(hex_pts[lv]);
@@ -184,7 +184,7 @@ namespace ModeX{
         }
         void Commands::extend_mesh_from_face(int f_id){
             MultiMesh& mm = God::xcf["mesh"];
-            Hexahedra& hex = mode.hex_id();
+            Hexahedra& hex = mesh_hex_id();
             CellAttribute<int> block_id("block_id", mm.hexahedra[""].attributes, mm.hexahedra[""].mesh);
 
             Volume::Facet f(hex, f_id);
@@ -239,7 +239,7 @@ namespace ModeX{
         }
 
         void Commands::kill_hexes(std::vector<bool>& to_kill){
-            Hexahedra& hex = mode.hex_id();
+            Hexahedra& hex = mesh_hex_id();
             hex.disconnect();
             hex.delete_cells(to_kill);
         }

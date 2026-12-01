@@ -17,20 +17,22 @@
 namespace ModeX{
 
     // access to xcf objects
-    MeshPath XCFview::hex_id(){ return root.xcf["mesh"].hexahedra[""]; }
-    MeshPath XCFview::pl_id(){ return  root.xcf["mesh"].polylines[""]; };
-    PointSetPath XCFview::pts_id(){ return root.xcf["mesh"].pointset; };
-    MeshPath XCFview::geom_tri_id(){ return  root.xcf["geom"].triangles[""]; }
-    MeshPath XCFview::geom_edge_id(){ return  root.xcf["geom"].polylines[""]; }
-    PointSetPath XCFview::geom_pts_id(){ return  root.xcf["geom"].pointset; }
+    MeshPath mesh_hex_id(){ return root.xcf["mesh"].hexahedra[""]; }
+    MeshPath mesh_pl_id(){ return  root.xcf["mesh"].polylines[""]; };
+    PointSetPath mesh_pts_id(){ return root.xcf["mesh"].pointset; };
+    MeshPath geom_tri_id(){ return  root.xcf["geom"].triangles[""]; }
+    MeshPath geom_edge_id(){ return  root.xcf["geom"].polylines[""]; }
+    PointSetPath geom_pts_id(){ return  root.xcf["geom"].pointset; }
+
+
     Picker& XCFview::picker(){ return root_mode.picker; }
 
 
 
 
     Volume::Halfedge Scene::hex_halfedge_from_pl_edge_SLOW(int eid){
-        Hexahedra& hex = hex_id();
-        PolyLine& pl = pl_id();
+        Hexahedra& hex = mesh_hex_id();
+        PolyLine& pl = mesh_pl_id();
         EdgeGraph eg(hex);
 
         auto ple = pl.edge(eid);
@@ -46,8 +48,8 @@ namespace ModeX{
 
 
     bool Scene::update_hex(){
-        Hexahedra& hex = hex_id();
-        PolyLine& pl = pl_id();
+        Hexahedra& hex = mesh_hex_id();
+        PolyLine& pl = mesh_pl_id();
         pl.disconnect();
         hex.disconnect();
         {//clean_up
@@ -76,11 +78,11 @@ namespace ModeX{
 
 
 
-        VolumeAttributes& hex_attr = hex_id();
+        VolumeAttributes& hex_attr = mesh_hex_id();
         CellAttribute<bool> visible_cell("visible", hex_attr, hex);
 
-        PointSetAttributes& pts_attr = pts_id();
-        PointSet& pts = pts_id();
+        PointSetAttributes& pts_attr = mesh_pts_id();
+        PointSet& pts = mesh_pts_id();
         PointAttribute<bool> visible_pts("visible", pts_attr, pts);
         visible_pts.fill(true);
         for (auto c : hex.iter_cells()) if (!visible_cell[c])
@@ -89,7 +91,7 @@ namespace ModeX{
         for (auto c : hex.iter_cells()) if (visible_cell[c])
             FOR(lv, 8)visible_pts[c.vertex(lv)] = true;
 
-        PolyLineAttributes& pl_attr = pl_id();
+        PolyLineAttributes& pl_attr = mesh_pl_id();
         EdgeAttribute<bool> visible_edge("visible", pl_attr, pl);
         visible_edge.fill(false);
         for (auto e : pl.iter_edges()) if (visible_pts[e.from()] && visible_pts[e.to()])
@@ -103,9 +105,9 @@ namespace ModeX{
             //    emb_lock[v] = emb.dim;
         }
 
-        hex_id().broadcast(Event::UPDATED);
-        pl_id().broadcast(Event::UPDATED);
-        pts_id().broadcast(Event::UPDATED);
+        mesh_hex_id().broadcast(Event::UPDATED);
+        mesh_pl_id().broadcast(Event::UPDATED);
+        mesh_pts_id().broadcast(Event::UPDATED);
         return true;
     }
 
