@@ -196,16 +196,17 @@ void XCF::kill_multimesh(const std::string& mm_name) {
     for (auto name : to_kill) kill_mesh(mmpath.hexahedra[name]);
     to_kill.clear();
 
-    std::map<std::string, MultiMesh>::erase(mm_name);
+    erase(mm_name);
     mmpath.broadcast(Event::KILLED);
     mmpath.pointset.broadcast(Event::KILLED);
 }
 
 
 
-MultiMesh& XCF::add(std::string str) {
-    root.xcf[str].broadcast(Event::CREATED);
-    return std::map<std::string, MultiMesh>::operator[](str);
+MultiMesh& XCF::add(const std::string& name) {
+    MultiMesh& mm = emplace(name);
+    root.xcf[name].broadcast(Event::CREATED);
+    return mm;
 }
 
 std::string XCF::load_multimesh(std::string filename, bool connect ){
@@ -219,14 +220,6 @@ std::string XCF::load_multimesh(std::string filename, bool connect ){
     return mm_name;
 }
 
-bool XCF::contains(const std::string& name){ 
-    return std::map<std::string, MultiMesh>::contains(name); 
-}
-
-MultiMesh& XCF::operator[](std::string str) {
-    if (!contains(str)) abort();
-    return  std::map<std::string, MultiMesh>::operator[](str);
-}
 
 MeshPath XCF::add_polylines(const std::string& mm_name, const std::string& mesh_name) {
     MultiMesh& mm = (*this)[mm_name];
@@ -419,7 +412,9 @@ bool XCF::load(std::string fullpath) {
         return false;
     }
 
-    clear();
+    std::vector<std::string> to_kill;
+    for (auto& [name, mm] : items) to_kill.push_back(name);
+    for (auto& name : to_kill) kill_multimesh(name);
 
     for (const auto& entry : fs::directory_iterator(saved_dir)) {
         if (!entry.is_directory()) continue;
