@@ -17,7 +17,7 @@ namespace ModeX{
 
 
     struct XCFview{
-        XCFview(RootMode& mode) :mode(mode){}
+        XCFview(RootMode& mode) :root_mode(mode){}
         // access to xcf objects
         static MeshPath hex_id();
         static MeshPath pl_id();
@@ -26,7 +26,7 @@ namespace ModeX{
         static MeshPath geom_edge_id();
         static PointSetPath geom_pts_id();
         Picker& picker();
-        RootMode& mode;
+        RootMode& root_mode;
     };
 
 

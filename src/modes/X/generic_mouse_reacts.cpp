@@ -7,7 +7,7 @@ namespace ModeX{
     void InteractorLayerSelection::on_click(int button, vec2 p) {
         if (!key_state_is_OK()) return;
         if (button != 0) return;
-        Picker& picker = mode.mode.picker;
+        Picker& picker = mode.root_mode.picker;
         for(auto pr: picker.at(p)){
             int prim = pr.filtered_primitive_id(mode.hex_id(), AttributeBase::TYPE::CELLFACETS);
             if (prim != -1){

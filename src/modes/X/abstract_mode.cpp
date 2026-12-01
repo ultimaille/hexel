@@ -14,7 +14,7 @@ namespace ModeX{
     }
     void AbstractMode::handle(Event event) {
         if (event.who != root.mouse) {
-            mode.picker.reset();
+            root_mode.picker.reset();
             //need_update_picker = true;
         }
     };

@@ -5,6 +5,7 @@
 #include <modes/X/abstract_mode.h>
 #include <modes/X/mode_start.h>
 #include <modes/X/mode_basic.h>
+#include <modes/X/mode_pillow.h>
 #include <modes/X/mode_layer_split.h>
 #include <modes/X/mode_feature.h>
 #include <modes/X/toolbox.h>
@@ -25,6 +26,7 @@ namespace ModeX{
         StartingMode sub_mode_start;
         SubModeBasic sub_mode_basic_edit;
         SubModeSplit sub_mode_split;
+        SubModePillow sub_mode_pillow;
         SubModeFeature sub_mode_feature;
         Picker picker;
         int active_mode_id = 0;
@@ -33,6 +35,8 @@ namespace ModeX{
         void define_gui();
         void handle(Event event);
         void update();
+        void import_new_project_from_CAD(std::string filename);
+
 
         Scene scene(){ return Scene(*this); }
 

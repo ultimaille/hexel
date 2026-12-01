@@ -12,7 +12,7 @@ namespace ModeX{
     FeedBack3D Commands::feedback("panic");
 
 
-    HexDiagnostic& Commands::diagnostic(){ return mode.mode.hex_diagnostic; }
+    HexDiagnostic& Commands::diagnostic(){ return mode.root_mode.hex_diagnostic; }
 
 
     Commands::Commands(AbstractMode& mode, bool backup ) :mode(mode) {
@@ -54,7 +54,7 @@ namespace ModeX{
                 return;
             }
 
-            if (mode.mode.hex_diagnostic.error_detected()) {
+            if (mode.root_mode.hex_diagnostic.error_detected()) {
                 Log::info("Hex state is broken");
             }
             mode.hex_id().broadcast(Event::UPDATED);

@@ -23,7 +23,7 @@ namespace ModeX{
     MeshPath XCFview::geom_tri_id(){ return  root.xcf["geom"].triangles[""]; }
     MeshPath XCFview::geom_edge_id(){ return  root.xcf["geom"].polylines[""]; }
     PointSetPath XCFview::geom_pts_id(){ return  root.xcf["geom"].pointset; }
-    Picker& XCFview::picker(){ return mode.picker; }
+    Picker& XCFview::picker(){ return root_mode.picker; }
 
 
 
@@ -112,31 +112,31 @@ namespace ModeX{
 
     void Scene::backup(){
         int undo_stack_size = 5;
-        mode.undo_id++;
-        if (mode.undo_begin < mode.undo_id - mode.undo_stack_size){
-            mode.undo_begin++;
-            std::string kill_dir = mode.working_directory + "undo" + std::to_string(mode.undo_begin);
+        root_mode.undo_id++;
+        if (root_mode.undo_begin < root_mode.undo_id - root_mode.undo_stack_size){
+            root_mode.undo_begin++;
+            std::string kill_dir = root_mode.working_directory + "undo" + std::to_string(root_mode.undo_begin);
             std::filesystem::remove_all(kill_dir);
         }
 
-        std::string dir = mode.working_directory + "undo" + std::to_string(mode.undo_id) + "/";
+        std::string dir = root_mode.working_directory + "undo" + std::to_string(root_mode.undo_id) + "/";
         std::filesystem::create_directory(dir);
         save_project(dir);
     }
 
     void Scene::forget_last_backup(){
-        if (mode.undo_id == mode.undo_begin) {
+        if (root_mode.undo_id == root_mode.undo_begin) {
             Log::add("Undo stack is empty, not able to forget");
             return;
         }
-        mode.undo_id--;
+        root_mode.undo_id--;
     }
     void Scene::undo(){
-        if (mode.undo_id == mode.undo_begin) {
+        if (root_mode.undo_id == root_mode.undo_begin) {
             Log::add("Undo stack is empty");
             return;                                                                           
         }
-        std::string dir = mode.working_directory + "undo" + std::to_string(mode.undo_id);
+        std::string dir = root_mode.working_directory + "undo" + std::to_string(root_mode.undo_id);
 
         std::vector<std::string> mms;
         for (auto& [key, value] : God::xcf) mms.push_back(key);
@@ -148,8 +148,8 @@ namespace ModeX{
         reset_xcf();
         God::xcf.load_multimesh(dir + "/geom", true);
         God::xcf.load_multimesh(dir + "/mesh", true);
-        mode.undo_id--;
-        Commands(mode.sub_mode(),false);
+        root_mode.undo_id--;
+        Commands(root_mode.sub_mode(),false);
     }
 
     bool Scene::xcf_is_valid_for_editing(){

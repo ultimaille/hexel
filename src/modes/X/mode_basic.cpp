@@ -5,7 +5,7 @@
 
 namespace ModeX{
 
-        BasicInteractor::BasicInteractor(SubModeBasic& mode) : mode(mode), XCFview(mode.mode){}
+        BasicInteractor::BasicInteractor(SubModeBasic& mode) : mode(mode), XCFview(mode.root_mode){}
         bool BasicInteractor::is_locked(){ return mode.has_lock != NULL; }
         bool BasicInteractor::have_lock(){ return mode.has_lock == this; }
         void BasicInteractor::get_lock(){ um_assert(!is_locked()); mode.has_lock = this; }

@@ -27,8 +27,8 @@ namespace ModeX{
         void handle_camera_and_layerselect(Event event);
 
 
-        Scene scene(){ return Scene(mode); }
-        Inspect inspect(){ return Inspect(mode); }
+        Scene scene(){ return Scene(root_mode); }
+        Inspect inspect(){ return Inspect(root_mode); }
 
         virtual void define_gui(){};
         virtual void handle(Event event) ;
