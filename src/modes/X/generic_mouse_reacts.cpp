@@ -8,8 +8,7 @@ namespace ModeX{
         if (!key_state_is_OK()) return;
         if (button != 0) return;
         Picker& picker = mode.mode.picker;
-        FOR(buf,picker.nbuffers()){
-            Picker::Result pr = picker.at(p,buf);
+        for(auto pr: picker.at(p)){
             int prim = pr.filtered_primitive_id(mode.hex_id(), AttributeBase::TYPE::CELLFACETS);
             if (prim != -1){
                 Hexahedra& hex = *(Hexahedra*)mode.hex_id();

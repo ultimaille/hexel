@@ -40,8 +40,7 @@ struct Picker{
         Result at(vec2 uv);
     };
 
-
-    Result at(vec2 uv, int buffer);
+    std::vector<Result> at(vec2 uv);
     int nbuffers();
     Picker();
     void reset();

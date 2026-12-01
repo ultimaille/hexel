@@ -38,10 +38,9 @@ namespace ModeX{
 
         inline void on_click(int button, vec2 p) {
             if (!key_state_is_OK()) { reset(); return; }
-            FOR(buf, picker.nbuffers()){
-                Picker::Result pr = picker.at(p, buf);
+            for (auto pr : picker.at(p))
                 picked.push_back(pr);
-            }
+
             exploit_results(button);
             reset();
         }
@@ -66,10 +65,9 @@ namespace ModeX{
             path.push_back(p);
             if (path.size() < 2) return;
             FOR(s, path.size() - 1) for (vec2 P : iter_raster_line(path[s], path[s + 1])){
-                
-                FOR(buf, picker.nbuffers()){
 
-                    Picker::Result pr = picker.at(P,buf);
+
+                for (auto pr : picker.at(P)){
                     bool already_in = false;
                     for (auto pr_iter : picked)
                         already_in = already_in || (pr.layer_id == pr_iter.layer_id && pr.raw_primitive_id == pr_iter.raw_primitive_id);
@@ -93,11 +91,11 @@ namespace ModeX{
                 ImGui::GetBackgroundDrawList()->AddPolyline(pts.data() + decal, int(pts.size()) - decal, col, ImDrawFlags_JoinMiter, 15.0f - float(i));
             }
         }
-        virtual void exploit_results(int button){ 
-            Log::add("Why do you use multiselector if you don't exploit the result ?!?"); 
+        virtual void exploit_results(int button){
+            Log::add("Why do you use multiselector if you don't exploit the result ?!?");
         }
 
-        Picker &picker;
+        Picker& picker;
         int active_button = 0;
         std::vector<vec2> path;
         std::vector<Picker::Result> picked;

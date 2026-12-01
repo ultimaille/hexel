@@ -45,12 +45,16 @@ int Picker::nbuffers(){
 }
 
 
-Picker::Result Picker::at(vec2 uv, int buffer) {
+
+
+std::vector<Picker::Result> Picker::at(vec2 uv) {
     if (need_reset){
         jit_reset();
         need_reset = false;
     }
-    return data[buffer].at(uv);
+    std::vector<Picker::Result> res;
+    for (auto& buffer : data) res.push_back(buffer.at(uv));
+    return res;
 }
 
 

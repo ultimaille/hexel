@@ -21,8 +21,7 @@ namespace ModeX{
         if (button != 0) return;
         if (is_locked() && !have_lock()) return;
 
-        FOR(buf, picker().nbuffers()){
-            auto result = picker().at(p,buf);
+        for(auto result: picker().at(p)){
             int picked_vert = result.filtered_primitive_id(mode.pts_id(), AttributeBase::TYPE::POINTS);
             if (picked_vert != -1) {
                 moving_vertex = picked_vert;
@@ -44,8 +43,7 @@ namespace ModeX{
 
         {// try to merge the vertex with another one
             int target_vertex = -1;
-            FOR(buf, picker().nbuffers()){
-                auto result = picker().at(p, buf);
+            for (auto result : picker().at(p)){
                 int picked_vert = result.filtered_primitive_id(mode.pts_id(), AttributeBase::TYPE::POINTS);
                 if (picked_vert != -1) target_vertex = picked_vert;
             }
@@ -59,8 +57,7 @@ namespace ModeX{
         vec3 new_pos;
         if (mode.drop_vertices_on_geometry)
         {// try to move the vertex on the geometry
-            FOR(buf, picker().nbuffers()){
-                auto result = picker().at(p, buf);
+            for (auto result : picker().at(p)){
                 int picked_triangle = result.filtered_primitive_id(mode.geom_tri_id(), AttributeBase::TYPE::FACETS);
                 if (picked_triangle != -1) {
                     Triangles& tri = mode.geom_tri_id();
@@ -69,8 +66,8 @@ namespace ModeX{
                     new_position_is_found = true;
                 }
             }
-            if (!new_position_is_found) FOR(buf, picker().nbuffers()){
-                auto result = picker().at(p,buf);
+            if (!new_position_is_found) for (auto result : picker().at(p)){
+
                 int picked_edge = result.filtered_primitive_id(mode.geom_edge_id(), AttributeBase::TYPE::EDGES);
                 if (picked_edge != -1) {
                     PolyLine& pl = mode.geom_edge_id();
@@ -79,8 +76,8 @@ namespace ModeX{
                     new_position_is_found = true;
                 }
             }
-            if (!new_position_is_found) FOR(buf, picker().nbuffers()){
-                auto result = picker().at(p,buf);
+            if (!new_position_is_found) for (auto result : picker().at(p)){
+
                 int picked_point = result.filtered_primitive_id(mode.geom_pts_id(), AttributeBase::TYPE::POINTS);
                 if (picked_point != -1) {
                     PointSet& geom_pts = mode.geom_pts_id();
@@ -123,8 +120,7 @@ namespace ModeX{
         if (!key_state_is_OK()) return;
         if (button != 1) return;
         if (is_locked()) return;
-        FOR(buf, picker().nbuffers()){
-            auto result = picker().at(p,buf);
+        for (auto result : picker().at(p)){
             int picked_cell = result.filtered_primitive_id(mode.hex_id(), AttributeBase::TYPE::CELLS);
             if (picked_cell != -1){
                 Hexahedra& hex = *(Hexahedra*)mode.hex_id();
@@ -182,8 +178,7 @@ namespace ModeX{
             return;
         }
         // create an hex from a picked facet... may not be always avalaible (e.g. check group merge fct) 
-        if (pts.empty() && !is_locked() && !have_lock()) FOR(buf, picker().nbuffers()){
-            auto result = picker().at(p, buf);
+        if (pts.empty() && !is_locked() && !have_lock())for (auto result : picker().at(p)){
             int picked_facet = result.filtered_primitive_id(mode.hex_id(), AttributeBase::TYPE::CELLFACETS);
             if (picked_facet != -1){
                 Commands(mode).extend_mesh_from_face(picked_facet);
@@ -195,8 +190,7 @@ namespace ModeX{
 
 
         bool picked_a_mesh_vertex = false;
-        FOR(buf, picker().nbuffers()){
-            auto result = picker().at(p, buf);
+        for (auto result : picker().at(p)){
             int picked_vert = result.filtered_primitive_id(mode.pts_id(), AttributeBase::TYPE::POINTS);
             if (picked_vert != -1){
                 Hexahedra& hex = mode.hex_id();
@@ -207,8 +201,7 @@ namespace ModeX{
         }
 
 
-        if (!picked_a_mesh_vertex) FOR(buf, picker().nbuffers()){
-            auto result = picker().at(p,buf);
+        if (!picked_a_mesh_vertex) for (auto result : picker().at(p)){
             int picked_triangle = result.filtered_primitive_id(mode.geom_tri_id(), AttributeBase::TYPE::FACETS);
             if (picked_triangle != -1){
                 Triangles& tri = mode.geom_tri_id();
