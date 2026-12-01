@@ -4,8 +4,7 @@
 namespace ModeX{
 
 
-#define CHECKPOINT(argument_name)  void HexDiagnostic::##argument_name##_test_impl(Hexahedra& hex)
-
+#define CHECKPOINT(argument_name)  void HexDiagnostic::argument_name##_test_impl(Hexahedra& hex)
 
     CHECKPOINT(geom_corner_det_positive){
         for (auto c : hex.iter_corners()){
