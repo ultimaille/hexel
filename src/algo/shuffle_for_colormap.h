@@ -85,3 +85,21 @@ inline void smart_shuffle_edge_attribute(PolyLine& pl,EdgeAttribute<int>& value,
     for (auto e : pl.iter_edges()) value[e] = reo.old2new[value[e]];
 }
 
+
+inline void smart_shuffle_cell_attribute(Hexahedra& hex, CellAttribute<int>& value, int allowed_computation_time_in_milliseconds = 100){
+    um_assert(hex.connected());
+    std::map<int, int> compress_map;
+    int compressed_size = 0;
+    for (auto c : hex.iter_cells()) if (!compress_map.contains(value[c])) compress_map[value[c]] = compressed_size++;
+    for (auto c : hex.iter_cells()) value[c] = compress_map[value[c]];
+
+    Reorder reo(compressed_size);
+    for (auto f : hex.iter_facets()){
+        int c0 = f.cell();
+        if (!f.opposite().active()) continue;
+        int c1 = f.opposite().cell();
+        if (value[c0] != value[c1]) reo.link(value[c0], value[c1]);
+    }
+    reo.apply(allowed_computation_time_in_milliseconds, true);
+    for (auto c : hex.iter_cells())value[c] = reo.old2new[value[c]];
+}

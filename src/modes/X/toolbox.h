@@ -27,8 +27,18 @@ template<> struct ToolBox<Hexahedra> :public ToolBoxHexahedra{
 };
 
 
+template <class T>
+struct ToolBoxVector{
+    ToolBoxVector(std::vector<T>& data): data(data){}
+    void insert_elt(T e){ if( find_elt(e)==-1) data.push_back(e); }
+    int find_elt(T e){ FOR(i, data.size()) if (e == data[i]) return i; return -1; }
+    bool remove_elt(T e){ int pos = find_elt(e); if (pos == -1) return false; std::swap(data[pos], data.back()); data.pop_back(); return true; }
+    std::vector<T>& data;
+};
 
-
+template<class T> struct ToolBox<std::vector<T>> :public ToolBoxVector<T>{
+    ToolBox(std::vector<T>& data) :ToolBoxVector<T>(data){};
+};
 
 
 

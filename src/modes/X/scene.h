@@ -1,12 +1,6 @@
 #pragma once
 #include "misc/purgatory.h"
-//#include <layers/ssao.h>
-//#include <layers/basic_layers.h>
 #include "algo.h"
-//#include <algo/pillowing.h>
-//#include <algo/raster_iterator.h>
-//#include <modes/X/generic_mouse_reacts.h>
-//#include <modes/X/inspect.h>
 #include <core/mode.h>
 #include <modes/X/hex_diagnostic.h>
 namespace ModeX{
@@ -47,7 +41,6 @@ namespace ModeX{
         void undo();
 
         void restore_default_scene_rendering();
-
 
         Volume::Halfedge hex_halfedge_from_pl_edge_SLOW(int eid); // SLOW => call it at most once per command
 

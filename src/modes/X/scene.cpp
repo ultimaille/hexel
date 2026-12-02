@@ -12,7 +12,7 @@
 #include <modes/X/mode_feature.h>
 #include <modes/X/mode_basic.h>
 #include <modes/X/inspect.h>
-
+#include <algo/shuffle_for_colormap.h>
 
 namespace ModeX{
 
@@ -75,7 +75,8 @@ namespace ModeX{
             pl.connect();
         }
 
-
+        CellAttribute<int> block_id("block_id", static_cast<VolumeAttributes&>(mesh_hex_id()), static_cast<Hexahedra&>(mesh_hex_id()));
+        smart_shuffle_cell_attribute(hex, block_id);
 
 
         VolumeAttributes& hex_attr = mesh_hex_id();
@@ -140,11 +141,17 @@ namespace ModeX{
         }
         std::string dir = root_mode.working_directory + "undo" + std::to_string(root_mode.undo_id);
 
+
+        // delete the actual mesh and geometry, but keep the corresponding rendering layers (by dirty clearing of events)
+        if (God::xcf.contains("geom")) God::xcf.kill_multimesh("geom");
+        if (God::xcf.contains("mesh")) God::xcf.kill_multimesh("mesh");
+        God::events.queue.clear();
+
+        // clear all other multimeshes (feedback and possible user loaded meshes)
         std::vector<std::string> mms;
         for (auto& [key, value] : God::xcf) mms.push_back(key);
         for (auto it : mms) God::xcf.kill_multimesh(it);
-        God::events.queue.clear();
-        root.xcf["panic"].pointset.broadcast(Event::KILLED);
+        //root.xcf["panic"].pointset.broadcast(Event::KILLED);
         God::events.dispatch();
 
         reset_xcf();

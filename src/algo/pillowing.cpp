@@ -222,47 +222,96 @@ void Pillow::pillow_without_boundary_faces(double thickness){
 
 
     // smooth new vertices position
+    //{
+    //    EdgeGraph eg(hex);
+    //    PointAttribute<int> dist2lock(hex,10);
+    //    for (int v = 0; v < hex.nverts(); v++) if (v < niv) dist2lock[v] = 0;
+    //    for(int step=0;step<3;step++)  for (auto e : eg.iter_edges()) dist2lock[e.to()] = std::min(dist2lock[e.to()], dist2lock[e.from()] + 1);
+
+    //    double c_min = std::sqrt(thickness);
+    //    double c_max = std::sqrt(1. - thickness);
+
+    //    EdgeAttribute<double> c(eg, c_min);
+    //    for (auto h : hex.iter_halfedges()){
+    //        if (h.cell() == nih) break;
+    //        c[eg.edge_from_halfedge(h)] = c_max;
+    //    }
+
+
+    //    for (int iteration = 0; iteration < 3; iteration++){
+    //        for (int dim = 0; dim < 3; dim++) {
+    //            LeastSquares ls(hex.nverts());
+    //            for (int v = 0; v < hex.nverts(); v++)
+    //                if (dist2lock[v]<=iteration)
+    //                    ls.fix(v, hex.points[v][dim]);
+    //            for (auto v : eg.iter_vertices())
+    //                if (dist2lock[v] <= iteration)
+    //                    for (auto e : v.iter_edges())
+    //                        if (dist2lock[e.to()] > iteration)
+    //                            ls.add_to_energy(c[e] * X(e.from()) - c[e] * X(e.to()));
+
+    //            ls.solve();
+    //            for (int v = 0; v < hex.nverts(); v++) hex.points[v][dim] = ls.value(v);
+    //        }
+    //    }
+    //}
+
     {
         EdgeGraph eg(hex);
-        PointAttribute<bool> lock(hex);
-        for (int v = 0; v < hex.nverts(); v++) lock[v] = (v < niv);
+        PointAttribute<int> dist2lock(hex, 10);
+        for (int v = 0; v < hex.nverts(); v++) if (v < niv) dist2lock[v] = 0;
+        for (int step = 0; step < 3; step++)  for (auto e : eg.iter_edges()) dist2lock[e.to()] = std::min(dist2lock[e.to()], dist2lock[e.from()] + 1);
 
         double c_min = std::sqrt(thickness);
-        double c_max = std::sqrt(1.-thickness);
-        
-        EdgeAttribute<double> c(eg,c_min);
+        double c_max = std::sqrt(1. - thickness);
+
+        EdgeAttribute<double> c(eg, c_min);
         for (auto h : hex.iter_halfedges()){
             if (h.cell() == nih) break;
-            c[eg.edge_from_halfedge(h)]=c_max;
+            c[eg.edge_from_halfedge(h)] = c_max;
         }
 
 
-        for( int iteration=0;iteration< 3;iteration++){
-            for (int dim= 0; dim < 3;dim++) {
+        for (int solved_dist = 1; solved_dist < 4; solved_dist++){
+            for (int dim = 0; dim < 3; dim++) {
                 LeastSquares ls(hex.nverts());
-                for (int v = 0; v < hex.nverts();v++) if (lock[v]) ls.fix(v, hex.points[v][dim]);
-                for(auto v:eg.iter_vertices()) if (lock[v]) for (auto e : v.iter_edges())  {
-                    if (!lock[e.to()])
-                    ls.add_to_energy(c[e] * X(e.from()) - c[e] * X(e.to()));
-                }
-                //for (auto e : eg.iter_edges()) if (lock[e.from()]){
-                //    ls.add_to_energy(c[e] * X(e.from()) - c[e] * X(e.to()));
-                //}
-                ls.solve();
-                for (int v = 0; v < hex.nverts();v++) hex.points[v][dim] = ls.value(v);
-            }
+                
+                // lock vertices
+                for (int v = 0; v < hex.nverts(); v++)
+                    if (dist2lock[v] < solved_dist)
+                        ls.fix(v, hex.points[v][dim]);
 
-            PointAttribute<int> n1ringlock(hex, 0);
-            for (auto e : eg.iter_edges()) if (lock[e.from()]) n1ringlock[e.to()]++;
-            for (int v = 0; v < hex.nverts();v++) lock[v] = lock[v] || (n1ringlock[v] > 1);
+                // add energy
+                for (auto v : eg.iter_vertices()){
+                    if (dist2lock[v] != solved_dist) continue;
+                    std::vector<int> edges;
+                    for (auto e : v.iter_edges()) if (dist2lock[e.to()] < solved_dist) 
+                        edges.push_back(e);
+
+                    if (edges.size() < 2) for (auto e : v.iter_edges()) if (dist2lock[e.to()] == solved_dist){
+                        bool lock_free = true;
+                        for (auto h : eg.halfedge_from_edge(e).iter_CCW_around_edge()){
+                            lock_free = lock_free && (dist2lock[h.prev().from()] == solved_dist && dist2lock[h.next().to()] == solved_dist);
+                        }
+                        if (lock_free) edges.push_back(e);
+                    }
+
+                    if (edges.size() < 2) for (auto e : v.iter_edges()) if (dist2lock[e.to()] == solved_dist){
+                        if (edges.empty() || edges.front()!= e)
+                            edges.push_back(e);
+                    }
+                    for (int e: edges) ls.add_to_energy(c[e] * X(v) - c[e] * X(eg.edge(e).to()));
+                }
+                ls.solve();
+                for (int v = 0; v < hex.nverts(); v++) hex.points[v][dim] = ls.value(v);
+            }
         }
     }
+
 }
 
 
 void Pillow::pad()		{
-  
-
     PointAttribute<int> out_vert(hex, -1);
     int nverts = hex.nverts();
     //create one output vertex for each boundary vertex
@@ -345,8 +394,6 @@ void Pillow::pillow_with_boundary_faces(double thickness){
 }
 
 void Pillow::apply(double thickness ){
-
-
     um_assert(thickness > 0 && thickness < 1);
     for (auto f : hex.iter_facets()) if (pillow[f] == 1) {
         pillow_with_boundary_faces(thickness);

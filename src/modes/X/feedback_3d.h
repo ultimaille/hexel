@@ -13,7 +13,10 @@ struct FeedBack3D{
     void desactivate();
     void begin_mesh_update();
     void end_mesh_update();
-    void add_polyline(std::vector<vec3>& verts);
-    void add_points(std::vector<vec3>& verts);
+    void add_polyline(std::vector<vec3>& verts,double value=0);
+    void add_points(std::vector<vec3>& verts, double value=0);
+    void add_tri(std::array<vec3, 3> verts, double value=0);
+
+    bool merge_on_next_activation=true;
 };
 

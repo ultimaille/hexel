@@ -28,12 +28,11 @@ namespace ModeX{
 
 
     struct SubModePillow : public AbstractMode {
-        inline void activate(){ Log::add("SubModePillow activated"); }
         virtual std::string name(){ return "Pillow"; }
 
         SubModePillow(RootMode& mode);
         void handle(Event event);
-
+        void activate();
         void define_gui();
 
         InteractorPillow interactor_pillow;

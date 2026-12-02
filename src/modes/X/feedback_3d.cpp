@@ -17,6 +17,12 @@ void FeedBack3D::activate(){
     mm.triangles.try_emplace("");
     mm.triangles[""].mesh.points = mm.pointset;
 
+    PointAttribute<double> pts_value("value", mm.pointset_attributes, mm.pointset);
+    EdgeAttribute<double> pl_value("value", mm.polylines[""].attributes, mm.polylines[""].mesh);
+    FacetAttribute<double> tri_value("value", mm.triangles[""].attributes, mm.triangles[""].mesh);
+
+
+
     {// point set
         PointSetLayer& layer = God::layers.add<PointSetLayer>(name + "Pts", group);
         layer.init(pts_id());
@@ -33,10 +39,12 @@ void FeedBack3D::activate(){
     {
         TrianglesLayer& layer = God::layers.add<TrianglesLayer>(name + "Tri", group);
         layer.init(tri_id());
+        layer.tri_renderer.cull_mode = 1;
         layer.set_default_values();
-        FOR(d, 3) layer.tri_renderer.color[d] = d == 2 ? 255 : 0;
+        FOR(d, 3) layer.tri_renderer.color[d] = d == 1 ? 255 : 0;
     }
-    God::layers.find_group_ptr(name)->blend_op = Group::BlendOp::AVERAGE;;
+    if (merge_on_next_activation)
+        God::layers.find_group_ptr(name)->blend_op = Group::BlendOp::AVERAGE;
 
 }
 void FeedBack3D::desactivate(){
@@ -60,29 +68,66 @@ void FeedBack3D::begin_mesh_update(){
     mm.pointset.delete_points(points_to_kill);
 }
 
-void FeedBack3D::add_polyline(std::vector<vec3>& verts){
+void FeedBack3D::add_polyline(std::vector<vec3>& verts, double value){
     um_assert(activated());
     MultiMeshPath mm_id = root.xcf[name];
     if (!mm_id.valid()) activate();
     MultiMesh& mm = God::xcf[name];
+    PointAttribute<double> pts_value("value", mm.pointset_attributes, mm.pointset);
+    EdgeAttribute<double> pl_value("value", mm.polylines[""].attributes, mm.polylines[""].mesh);
+
+
     int offset_v = mm.pointset.create_points(verts.size());
-    FOR(lv, verts.size()) mm.pointset[offset_v + lv] = verts[lv];
+    FOR(lv, verts.size()) {
+        mm.pointset[offset_v + lv] = verts[lv];
+        pts_value[offset_v + lv] = value;
+    }
     if (verts.size() > 1){
         PolyLine& pl = mm.polylines[""].mesh;
         pl.disconnect();
         int offset_e = pl.create_edges(verts.size() - 1);
-        FOR(le, verts.size() - 1) FOR(lv, 2) pl.vert(offset_e + le, lv) = offset_v + le + lv;
+        FOR(le, verts.size() - 1) {
+            FOR(lv, 2) pl.vert(offset_e + le, lv) = offset_v + le + lv;
+            pl_value[offset_e + le] = value;
+        }
         pl.connect();
     }
 }
 
-void FeedBack3D::add_points(std::vector<vec3>& verts){
+void FeedBack3D::add_tri(std::array<vec3,3> verts, double value){
     um_assert(activated());
     MultiMeshPath mm_id = root.xcf[name];
     if (!mm_id.valid()) activate();
     MultiMesh& mm = God::xcf[name];
+    PointAttribute<double> pts_value("value", mm.pointset_attributes, mm.pointset);
+    FacetAttribute<double> tri_value("value", mm.triangles[""].attributes, mm.triangles[""].mesh);
+
+
+    int offset_v = mm.pointset.create_points(3);
+    FOR(lv, 3) {
+        mm.pointset[offset_v + lv] = verts[lv];
+        pts_value[offset_v + lv] = value;
+    }
+    Triangles& tri = mm.triangles[""].mesh;
+    tri.disconnect();
+    int f = tri.create_facets(1);
+    tri_value[f] = value;
+    FOR(lv,3)
+        tri.vert(f, lv) = offset_v + lv;
+}
+
+void FeedBack3D::add_points(std::vector<vec3>& verts, double value){
+    um_assert(activated());
+    MultiMeshPath mm_id = root.xcf[name];
+    if (!mm_id.valid()) activate();
+    MultiMesh& mm = God::xcf[name];
+    PointAttribute<double> pts_value("value", mm.pointset_attributes, mm.pointset);
+
     int offset_v = mm.pointset.create_points(verts.size());
-    FOR(lv, verts.size()) mm.pointset[offset_v + lv] = verts[lv];
+    FOR(lv, verts.size()) {
+        mm.pointset[offset_v + lv] = verts[lv];
+        pts_value[offset_v + lv]=value;
+    }
 }
 
 void FeedBack3D::end_mesh_update(){

@@ -133,6 +133,24 @@ ToolBoxHexahedra::ToolBoxHexahedra(Hexahedra& hex) :hex(hex){}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     ToolBoxTriangles::ToolBoxTriangles(Triangles& tri) :tri(tri){}
     vec3 ToolBoxTriangles::next_intersection(vec3 O, vec3 dir){
         static const double infty = 1e20;

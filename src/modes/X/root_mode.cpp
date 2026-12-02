@@ -198,6 +198,7 @@ namespace ModeX{
             //import_new_project_from_CAD(CAD_file);
             active_mode_id = 3;
             scene().load_project(project_directory);
+            sub_mode().activate();
         }
         else
             active_mode_id = 0;
