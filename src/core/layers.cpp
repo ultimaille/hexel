@@ -27,20 +27,22 @@ void LayerManager::render(int group_id) {
 }
 
 void LayerManager::handle(Event event) {
-    // if (event.who == Event::MOUSE) return;
-
-
-    // manage lifecycle events (KILLED MESH)
-    std::vector<std::string> to_kill;
-    if (event.what_happened == Event::KILLED) for (int i = 0; i < this->size(); i) {
-        if ((*this)[i].mesh==(Path)event.who)
-            kill(i);
-        else i++;
+    // Manage lifecycle events (KILLED MESH)
+    if (event.what_happened == Event::KILLED) {
+        for (int i = 0; i < this->size(); i) {
+            if ((*this)[i].contains(event.who))
+                kill(i);
+            else 
+                i++;
+        }
     }
-    if (event.what_happened == Event::UPDATED)
-        for (auto& shad : items)
-            if (shad.object->mesh==(Path)event.who)
+    
+    if (event.what_happened == Event::UPDATED) {
+        for (auto& shad : items) {
+            if (shad.object->contains(event.who))
                 shad.object->reset();
+        }
+    }
 }
 
 

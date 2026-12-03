@@ -409,11 +409,11 @@ void XCFExplorer::generate_gui() {
     ImGui::End();
 }
 
-void XCFExplorer::add_mesh_layers(PathSet& selected, MeshPath mesh_id, std::string gna){
-    auto mm_name = mesh_id.parent().name();
+void XCFExplorer::add_mesh_layers(PathSet& selected, MeshPath mesh_path, std::string gna){
+    auto mm_name = mesh_path.parent().name();
     
     for (int i = 0; i < God::layers.size(); i++)
-        if (God::layers[i].mesh== mesh_id){
+        if (God::layers[i].contains(mesh_path)){
             Path layer_id = root.layers[God::layers.ith_name(i)];
 
             bool open_layer;
