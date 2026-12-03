@@ -165,7 +165,7 @@ void load_mm_with_default_layers(std::string path) {
 
     look_at_pointset(root.xcf[mm_name].pointset);
 
-    int group = God::layers.add_group(mm_name);
+    int group = God::layers.groups.add_group(mm_name);
 
     {// point set
         PointSetLayer& layer = God::layers.add<PointSetLayer>(mm_name + "Pts", group);

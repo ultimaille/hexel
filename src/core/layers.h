@@ -41,15 +41,7 @@ struct Group {
     bool visible = true;
 };
 
-struct LayerManager : Registry<Layer> {
-    std::optional<std::reference_wrapper<Layer>> find_by_id(int id);
-
-    template<class T> T& add(std::string str, int group)  { 
-        if (find(str) != -1)kill(str);
-        auto &layer = emplace_back<T>(str); 
-        layer.group = group;
-        return layer; 
-    }
+struct GroupManager {
 
     template <typename Pred>
     std::optional<std::reference_wrapper<Group>> find_group(Pred &&pred);
@@ -65,8 +57,39 @@ struct LayerManager : Registry<Layer> {
 
     int add_group(const std::string& name);
     void remove_group(int group_id);
-    bool is_group_empty(int group_id);
+
+    int size() { return static_cast<int>(groups.size()); }
+
+    Group& operator[](std::size_t index) {
+        return groups[index];
+    }
+
+    bool empty() { return groups.empty(); }
+
+    auto begin() { return groups.begin(); }
+    auto end()   { return groups.end(); }
+
+    auto begin() const { return groups.begin(); }
+    auto end()   const { return groups.end(); }
+
+    private:
+    std::vector<Group> groups;
+    static inline int max_group = 0;
+
+};
+
+struct LayerManager : Registry<Layer> {
+    std::optional<std::reference_wrapper<Layer>> find_by_id(int id);
+
+    template<class T> T& add(std::string str, int group)  { 
+        if (find(str) != -1)kill(str);
+        auto &layer = emplace_back<T>(str); 
+        layer.group = group;
+        return layer; 
+    }
+
     std::vector<std::reference_wrapper<Layer>> from_group(int group_id);
+    bool is_group_empty(int group_id);
 
     void render(int group_id);
     void handle(Event event);
@@ -75,7 +98,5 @@ struct LayerManager : Registry<Layer> {
 
     void destroy();
 
-    std::vector<Group> groups;
-    static inline int max_group = 0;
-
+    GroupManager groups;
 };
