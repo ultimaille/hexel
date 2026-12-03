@@ -1,5 +1,5 @@
 #include "pillowing.h"
-
+#include <modes/X/toolbox.h>
 using namespace UM::Linear;
 
 
@@ -221,92 +221,135 @@ void Pillow::pillow_without_boundary_faces(double thickness){
     hex.connect();
 
 
-    // smooth new vertices position
-    //{
-    //    EdgeGraph eg(hex);
-    //    PointAttribute<int> dist2lock(hex,10);
-    //    for (int v = 0; v < hex.nverts(); v++) if (v < niv) dist2lock[v] = 0;
-    //    for(int step=0;step<3;step++)  for (auto e : eg.iter_edges()) dist2lock[e.to()] = std::min(dist2lock[e.to()], dist2lock[e.from()] + 1);
-
-    //    double c_min = std::sqrt(thickness);
-    //    double c_max = std::sqrt(1. - thickness);
-
-    //    EdgeAttribute<double> c(eg, c_min);
-    //    for (auto h : hex.iter_halfedges()){
-    //        if (h.cell() == nih) break;
-    //        c[eg.edge_from_halfedge(h)] = c_max;
-    //    }
-
-
-    //    for (int iteration = 0; iteration < 3; iteration++){
-    //        for (int dim = 0; dim < 3; dim++) {
-    //            LeastSquares ls(hex.nverts());
-    //            for (int v = 0; v < hex.nverts(); v++)
-    //                if (dist2lock[v]<=iteration)
-    //                    ls.fix(v, hex.points[v][dim]);
-    //            for (auto v : eg.iter_vertices())
-    //                if (dist2lock[v] <= iteration)
-    //                    for (auto e : v.iter_edges())
-    //                        if (dist2lock[e.to()] > iteration)
-    //                            ls.add_to_energy(c[e] * X(e.from()) - c[e] * X(e.to()));
-
-    //            ls.solve();
-    //            for (int v = 0; v < hex.nverts(); v++) hex.points[v][dim] = ls.value(v);
-    //        }
-    //    }
-    //}
 
     {
         EdgeGraph eg(hex);
-        PointAttribute<int> dist2lock(hex, 10);
-        for (int v = 0; v < hex.nverts(); v++) if (v < niv) dist2lock[v] = 0;
-        for (int step = 0; step < 3; step++)  for (auto e : eg.iter_edges()) dist2lock[e.to()] = std::min(dist2lock[e.to()], dist2lock[e.from()] + 1);
+        auto vertex_is_new = [&](int v){ return v >= niv; };
+        auto cell_is_new = [&](Volume::Cell c){ return c >= nih; };
 
         double c_min = std::sqrt(thickness);
         double c_max = std::sqrt(1. - thickness);
 
-        EdgeAttribute<double> c(eg, c_min);
-        for (auto h : hex.iter_halfedges()){
-            if (h.cell() == nih) break;
-            c[eg.edge_from_halfedge(h)] = c_max;
-        }
+        PointAttribute<bool> lock_in_step2(hex, false);
+        for (auto v : eg.iter_vertices()) lock_in_step2[v] = !vertex_is_new(v);
+        
+        std::vector<LinExpr> pb;
 
+        // try to place each vertex created by exactly one pillowed vertex
+        for (auto v : eg.iter_vertices()){
+            if (!vertex_is_new(v)) continue;
 
-        for (int solved_dist = 1; solved_dist < 4; solved_dist++){
-            for (int dim = 0; dim < 3; dim++) {
-                LeastSquares ls(hex.nverts());
-                
-                // lock vertices
-                for (int v = 0; v < hex.nverts(); v++)
-                    if (dist2lock[v] < solved_dist)
-                        ls.fix(v, hex.points[v][dim]);
+            EdgeGraph::Edge e = eg.edge(-1);
 
-                // add energy
-                for (auto v : eg.iter_vertices()){
-                    if (dist2lock[v] != solved_dist) continue;
-                    std::vector<int> edges;
-                    for (auto e : v.iter_edges()) if (dist2lock[e.to()] < solved_dist) 
-                        edges.push_back(e);
+            // try to find the edge that created the vertex
+            for (auto it : v.iter_edges()){
+                if (vertex_is_new(it.to())) continue;
+                bool one_ring_contains_old_cell = false;
+                for (auto h : eg.halfedge_from_edge(it).iter_CCW_around_edge())
+                    one_ring_contains_old_cell = one_ring_contains_old_cell || !cell_is_new(h.cell());
+                if (!one_ring_contains_old_cell)
+                    e = it;
+            }
+            if (!e.active()) continue;
 
-                    if (edges.size() < 2) for (auto e : v.iter_edges()) if (dist2lock[e.to()] == solved_dist){
-                        bool lock_free = true;
-                        for (auto h : eg.halfedge_from_edge(e).iter_CCW_around_edge()){
-                            lock_free = lock_free && (dist2lock[h.prev().from()] == solved_dist && dist2lock[h.next().to()] == solved_dist);
-                        }
-                        if (lock_free) edges.push_back(e);
-                    }
+            std::vector<int> verts_to_average;
 
-                    if (edges.size() < 2) for (auto e : v.iter_edges()) if (dist2lock[e.to()] == solved_dist){
-                        if (edges.empty() || edges.front()!= e)
-                            edges.push_back(e);
-                    }
-                    for (int e: edges) ls.add_to_energy(c[e] * X(v) - c[e] * X(eg.edge(e).to()));
+            // try to find edges
+            {
+                std::vector<int> banned_edges(1, e);
+                for (auto h : eg.halfedge_from_edge(e).iter_CCW_around_edge()){
+                    ToolBox(banned_edges).insert_elt(eg.edge_from_halfedge(h.prev().opposite_f()));
+                    ToolBox(banned_edges).insert_elt(eg.edge_from_halfedge(h.opposite_f().next()));
                 }
-                ls.solve();
-                for (int v = 0; v < hex.nverts(); v++) hex.points[v][dim] = ls.value(v);
+                for (auto it : v.iter_edges())
+                    if (ToolBox(banned_edges).find_elt(it) == -1)
+                        verts_to_average.push_back(it.to());
+            }
+        
+            // try to find face diagonal
+            
+            if (verts_to_average.empty()){
+                std::vector<int> banned_cells;
+                for (auto h : eg.halfedge_from_edge(e).iter_CCW_around_edge())
+                    ToolBox(banned_cells).insert_elt(h.cell());
+                    
+               for (auto it : v.iter_edges()) for (auto h : eg.halfedge_from_edge(it).iter_CCW_around_edge()){
+                    if (ToolBox(banned_cells).find_elt(h.cell()) != -1) continue;
+
+                    if (h.facet().opposite().active()){
+                        if (ToolBox(banned_cells).find_elt(h.facet().opposite().cell()) != -1) continue;
+                        if (h.facet().opposite() > h.facet()) continue;
+                    }
+                    verts_to_average.push_back(h.next().to());
+                }
+            }
+            // try to find cell diagonal last chance
+            if (verts_to_average.empty()){
+                for (auto it : v.iter_edges()) for (auto h : eg.halfedge_from_edge(it).iter_CCW_around_edge()){
+                    if (cell_is_new(h.cell())) continue;
+                    if (h < h.prev().opposite_f()) continue;
+                    if (h < h.opposite_f().next()) continue;
+                    verts_to_average.push_back(h.next().opposite_f().prev().from());
+                }
+            }
+            if (!verts_to_average.empty()){
+                lock_in_step2[v] = true;
+                verts_to_average.push_back(e.to());
+                LinExpr expr = -double(verts_to_average.size()) * X(v);
+                for (int it : verts_to_average) expr += X(it);
+                pb.push_back(expr);
             }
         }
+
+
+        for (int dim = 0; dim < 3; dim++) {
+            LeastSquares ls(hex.nverts());
+            for (auto v : hex.iter_vertices())
+                if (!vertex_is_new(v)) ls.fix(v, v.pos()[dim]);
+            for (auto l : pb) ls.add_to_energy(l);
+            ls.solve();
+            for (auto v : hex.iter_vertices()) hex.points[v][dim] = ls.value(v);
+        }
+        //DropVolume(hex).apply("STEP 1");
+        //Drop(hex.points, lock_in_step2).apply("lock_in_step2");
+
+
+
+        PointAttribute<bool> lock_in_step3(hex, false);
+        for (auto v : eg.iter_vertices()) lock_in_step3[v] = lock_in_step2[v];
+
+        for (int dim = 0; dim < 3; dim++) {
+            LeastSquares ls(hex.nverts());
+            for (auto v : hex.iter_vertices()) if (lock_in_step2[v]) ls.fix(v, v.pos()[dim]);
+            for (auto v : eg.iter_vertices()) if (!lock_in_step2[v]){
+                LinExpr expr;
+                for (auto e : v.iter_edges()) if (lock_in_step2[e.to()]) expr += X(e.to());
+                if (expr.size() > 2){
+                    expr -= double(expr.size()) * X(v);
+                    ls.add_to_energy(expr);
+                    lock_in_step3[v] = true;
+                }
+            }
+            ls.solve();
+            for (auto v : hex.iter_vertices()) hex.points[v][dim] = ls.value(v);
+        }
+        //DropVolume(hex).apply("STEP 2");
+        //Drop(hex.points, lock_in_step2).apply("lock_in_step2");
+
+
+
+        for (int dim = 0; dim < 3; dim++) {
+            LeastSquares ls(hex.nverts(), true, 1e-20);
+            for (auto v : hex.iter_vertices()) if (lock_in_step3[v]) ls.fix(v, v.pos()[dim]);
+            for (auto e : eg.iter_edges()) ls.add_to_energy(X(e.from()) - X(e.to()));
+            ls.solve();
+            for (auto v : hex.iter_vertices()) hex.points[v][dim] = ls.value(v);
+        }
+        //DropVolume(hex).apply("STEP 3");
+        //Drop(hex.points, lock_in_step2).apply("lock_in_step3");
+
     }
+
 
 }
 
