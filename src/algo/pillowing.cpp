@@ -227,8 +227,6 @@ void Pillow::pillow_without_boundary_faces(double thickness){
         auto vertex_is_new = [&](int v){ return v >= niv; };
         auto cell_is_new = [&](Volume::Cell c){ return c >= nih; };
 
-        double c_min = std::sqrt(thickness);
-        double c_max = std::sqrt(1. - thickness);
 
         PointAttribute<bool> lock_in_step2(hex, false);
         for (auto v : eg.iter_vertices()) lock_in_step2[v] = !vertex_is_new(v);
@@ -294,10 +292,12 @@ void Pillow::pillow_without_boundary_faces(double thickness){
             }
             if (!verts_to_average.empty()){
                 lock_in_step2[v] = true;
-                verts_to_average.push_back(e.to());
-                LinExpr expr = -double(verts_to_average.size()) * X(v);
-                for (int it : verts_to_average) expr += X(it);
+                LinExpr expr;
+                for (int it : verts_to_average) expr += (1. - thickness) * X(it);
+                expr += thickness * double(verts_to_average.size()) * X(e.to());
+                expr -= double(verts_to_average.size())* X(v);
                 pb.push_back(expr);
+
             }
         }
 
@@ -339,7 +339,7 @@ void Pillow::pillow_without_boundary_faces(double thickness){
 
 
         for (int dim = 0; dim < 3; dim++) {
-            LeastSquares ls(hex.nverts(), true, 1e-20);
+            LeastSquares ls(hex.nverts());
             for (auto v : hex.iter_vertices()) if (lock_in_step3[v]) ls.fix(v, v.pos()[dim]);
             for (auto e : eg.iter_edges()) ls.add_to_energy(X(e.from()) - X(e.to()));
             ls.solve();

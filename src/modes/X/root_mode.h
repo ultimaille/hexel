@@ -15,6 +15,9 @@
 namespace ModeX{
 
     struct RootMode : public Mode{
+        static std::string default_working_directory;
+        static std::string default_project_directory;
+        static std::string default_CAD_file;
 
         RootMode();
         virtual std::string name(){ return "modeX"; }

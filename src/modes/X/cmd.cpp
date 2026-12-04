@@ -2,11 +2,12 @@
 #include <modes/X/toolbox.h>
 #include <modes/X/root_mode.h>
 #include <modes/X/scene.h>
+#include<algo/hexTmesh.h>
 
 namespace ModeX{
 
 
-
+    
 
 
     FeedBack3D Commands::feedback("panic");
@@ -23,40 +24,50 @@ namespace ModeX{
 
         Commands::~Commands() {
             mode.scene().update_hex();
-            HexDiagnostic& diag = diagnostic();
-            diag.reset().apply(mesh_hex_id());
-            if (!diag.verts.empty()) {
-                Hexahedra& hex = mesh_hex_id();
-                if (!feedback.activated()) feedback.activate();
-                {
-                    auto& layer = static_cast<PointSetLayer&>(God::layers[feedback.name + "Pts"]);
-                    layer.point_renderer.radius_in_pixel = 15;
-                    FOR(d, 3) layer.point_renderer.color[d] = d == 0 ? 255 : 0;
-                }
-                if (!diag.edges.empty()){
-                    auto& layer = static_cast<PolyLineLayer&>(God::layers[feedback.name + "Edges"]);
-                    FOR(d, 3) layer.edge_renderer.color[d] = d == 0 ? 255 : 0;
-                }
+            
+            {// check validity and update feedback accordingly
+                HexDiagnostic& diag = diagnostic();
+                diag.reset().apply(mesh_hex_id());
+                if (!diag.verts.empty()) {
+                    Hexahedra& hex = mesh_hex_id();
+                    if (!feedback.activated()) feedback.activate();
+                    {
+                        auto& layer = static_cast<PointSetLayer&>(God::layers[feedback.name + "Pts"]);
+                        layer.point_renderer.radius_in_pixel = 15;
+                        FOR(d, 3) layer.point_renderer.color[d] = d == 0 ? 255 : 0;
+                    }
+                    if (!diag.edges.empty()){
+                        auto& layer = static_cast<PolyLineLayer&>(God::layers[feedback.name + "Edges"]);
+                        FOR(d, 3) layer.edge_renderer.color[d] = d == 0 ? 255 : 0;
+                    }
 
-                feedback.begin_mesh_update();
-                std::vector<vec3> pts(diag.verts.size());
-                FOR(i, pts.size())pts[i] = hex.points[diag.verts[i]];
-                feedback.add_points(pts);
+                    feedback.begin_mesh_update();
+                    std::vector<vec3> pts(diag.verts.size());
+                    FOR(i, pts.size())pts[i] = hex.points[diag.verts[i]];
+                    feedback.add_points(pts);
 
-                FOR(e, diag.edges.size() / 2) {
-                    std::vector<vec3> edg = { hex.points[diag.verts[diag.edges[2 * e]]], hex.points[diag.verts[diag.edges[2 * e + 1]]] };
-                    feedback.add_polyline(edg);
+                    FOR(e, diag.edges.size() / 2) {
+                        std::vector<vec3> edg = { hex.points[diag.verts[diag.edges[2 * e]]], hex.points[diag.verts[diag.edges[2 * e + 1]]] };
+                        feedback.add_polyline(edg);
+                    }
+                    feedback.end_mesh_update();
+
                 }
-                feedback.end_mesh_update();
-
-            } else {
-                if (feedback.activated()) feedback.desactivate();
-                return;
+                else {
+                    if (feedback.activated()) feedback.desactivate();
+                    //return;
+                }
             }
 
-            if (mode.root_mode.hex_diagnostic.error_detected()) {
-                Log::info("Hex state is broken");
-            }
+            Hexahedra& hex = mesh_hex_id();
+            CellAttribute<int> block_id("block_id", static_cast<VolumeAttributes&>(mesh_hex_id()), static_cast<Hexahedra&>(mesh_hex_id()));
+            //PointAttribute<int> emb_lock("emb_lock", static_cast<VolumeAttributes&>(mesh_hex_id()), static_cast<Hexahedra&>(mesh_hex_id()));
+
+            PointAttribute<bool> lock("lock", static_cast<VolumeAttributes&>(mesh_hex_id()), static_cast<Hexahedra&>(mesh_hex_id()));
+            construct_T_mesh(hex, block_id, lock);
+
+            if (mode.root_mode.hex_diagnostic.error_detected()) Log::info("Hex state is broken");
+                                                                                                                                      
             mesh_hex_id().broadcast(Event::UPDATED);
         }
 

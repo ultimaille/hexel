@@ -124,11 +124,12 @@ namespace ModeX{
             int picked_cell = result.filtered_primitive_id(mesh_hex_id(), AttributeBase::TYPE::CELLS);
             if (picked_cell != -1){
                 Hexahedra& hex = *(Hexahedra*)mesh_hex_id();
-                VolumeAttributes& attr = *(VolumeAttributes*)mesh_hex_id();
-                CellAttribute<int> block_id("block_id", attr, hex);
-                int block2kill = block_id[picked_cell];
-                std::vector<bool> to_kill(hex.ncells());
-                for (auto c : hex.iter_cells()) to_kill[c] = block_id[c] == block2kill;
+                //VolumeAttributes& attr = *(VolumeAttributes*)mesh_hex_id();
+                //CellAttribute<int> block_id("block_id", attr, hex);
+                //int block2kill = block_id[picked_cell];
+                std::vector<bool> to_kill(hex.ncells(),false);
+                to_kill[picked_cell] = true;
+                //for (auto c : hex.iter_cells()) to_kill[c] = block_id[c] == block2kill;
                 Commands(mode).kill_hexes(to_kill);
             }
         }

@@ -14,6 +14,10 @@
 
 #define WORKING_DIR std::string("C:\\NICOTMP\\tmp\\")
 
+std::string ModeX::RootMode::default_working_directory("C:\\NICOTMP\\tmp\\");
+std::string ModeX::RootMode::default_project_directory("C:\\NICOTMP\\tmp\\");
+std::string ModeX::RootMode::default_CAD_file = std::string(TEST_INPUT_DIR) + "B1.geogram";
+
 
 namespace ModeX{
 
@@ -182,9 +186,9 @@ namespace ModeX{
 
 
     RootMode::RootMode() :sub_mode_start(*this), sub_mode_basic_edit(*this), sub_mode_split(*this), sub_mode_pillow(*this), sub_mode_feature(*this) {
-        working_directory = WORKING_DIR;
-        project_directory = WORKING_DIR;
-        CAD_file = std::string(TEST_INPUT_DIR) + "B1.geogram";
+        working_directory = default_working_directory;
+        project_directory = default_project_directory;
+        CAD_file = default_CAD_file;
         undo_stack_size = 5;
         active_mode_id = 0;
         sub_modes.push_back(&sub_mode_start);
@@ -194,9 +198,8 @@ namespace ModeX{
         sub_modes.push_back(&sub_mode_feature);
 
         if (1){
-            project_directory = WORKING_DIR + "B1";
-            //import_new_project_from_CAD(CAD_file);
-            active_mode_id = 3;
+            project_directory = WORKING_DIR + "B0.step";
+            active_mode_id = 1;
             scene().load_project(project_directory);
             sub_mode().activate();
         }

@@ -288,7 +288,7 @@ namespace ModeX{
             if (seeds_to_pillow(hex, interactor_pillow.seed_hex_facets, to_pillow)){
                 for (auto f : hex.iter_facets()) 
                     if (to_pillow[f]) pillow[f] = 1;
-                Commands(*this).pillow(hex, pillow, .7);
+                Commands(*this).pillow(hex, pillow, .5);
             }
         }
 

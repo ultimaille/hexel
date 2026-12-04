@@ -211,20 +211,43 @@ namespace ModeX{
 
         {// rendering of the hexahedral mesh
             {// hex points are shown with their lock attribute
-                God::layers["meshPts"].visible = true;
-                PointAttribute<int> emb_lock("emb_lock", God::xcf["mesh"].pointset_attributes, God::xcf["mesh"].pointset, God::layers.find_group_ptr("geom")->id);
-                God::layers["meshPts"].bind_attribute(root.xcf["mesh"].pointset.attr_points["emb_lock"]);
+                God::layers["meshLock"].visible = true;
+                PointAttribute<bool> lock("lock", God::xcf["mesh"].hexahedra[""].attributes, God::xcf["mesh"].hexahedra[""].mesh, false);
+                God::layers["meshLock"].bind_attribute(root.xcf["mesh"].hexahedra[""].attr_points["lock"]);
                 {
                     auto& layer = static_cast<PointSetLayer&>(God::layers["meshPts"]);
                     layer.point_renderer.radius_in_pixel = 10;
                     glDeleteTextures(1, &layer.point_renderer.colormap_texture);
                     layer.point_renderer.colormap = Colormap::RAINBOW;
                     layer.point_renderer.auto_range = false;
-                    layer.point_renderer.texture_range[0] = -1;
-                    layer.point_renderer.texture_range[1] = 5;
+                    layer.mask = true;
+                    layer.skip_value = 0;
+                    layer.point_renderer.texture_range[0] = 0;
+                    layer.point_renderer.texture_range[1] = 1;
                     load_colormap(layer.point_renderer.colormap, layer.point_renderer.colormap_texture);
                 }
             }
+
+            {// hex points are shown with their lock attribute
+                God::layers["meshPts"].visible = true;
+                PointAttribute<bool> lock("lock", God::xcf["mesh"].hexahedra[""].attributes, God::xcf["mesh"].hexahedra[""].mesh, false);
+                God::layers["meshPts"].bind_attribute(root.xcf["mesh"].pointset.attr_points["lock"]);
+                PointAttribute<int> emb_dim("emb_dim", God::xcf["mesh"].hexahedra[""].attributes, God::xcf["mesh"].hexahedra[""].mesh, -1);
+
+                {
+                    auto& layer = static_cast<PointSetLayer&>(God::layers["meshPts"]);
+                    layer.point_renderer.radius_in_pixel = 10;
+                    glDeleteTextures(1, &layer.point_renderer.colormap_texture);
+                    layer.point_renderer.colormap = Colormap::RAINBOW;
+                    layer.point_renderer.auto_range = false;
+                    layer.mask = true;
+                    layer.skip_value = 0;
+                    layer.point_renderer.texture_range[0] = 0;
+                    layer.point_renderer.texture_range[1] = 1;
+                    load_colormap(layer.point_renderer.colormap, layer.point_renderer.colormap_texture);
+                }
+            }
+
 
             {// hexahedra arr shown with their block id
                 God::layers["meshHex"].visible = true;
@@ -267,6 +290,14 @@ namespace ModeX{
         const std::filesystem::path project_dir{ directory };
         load_mm_with_default_layers((project_dir / "geom").string());
         load_mm_with_default_layers((project_dir / "mesh").string());
+
+        {// point set
+            HexahedraLayer& layer = God::layers.add<HexahedraLayer>("meshLock", 0);
+            layer.init(root.xcf["mesh"].hexahedra[""]);
+        }
+
+
+
 
         Hexahedra& hex = God::xcf["mesh"].hexahedra[""].mesh;
         God::xcf["mesh"].polylines.clear();
