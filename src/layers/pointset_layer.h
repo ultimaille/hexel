@@ -2,14 +2,14 @@
 #include "basic_renderers.h"
 #include <core/layers.h>
 
-struct PointSetLayer : public Layer{
+struct PointSetLayer : public MeshLayer {
 
     PointSetLayer();
 
     AttributeBase::TYPE primitive_type();
     void set_default_values() override;
     void reset() override;
-    void init(MeshPath obj);
+    void do_init() override;
     void render();
     void bind_attribute(AttributePath attr_id);
     void destroy();

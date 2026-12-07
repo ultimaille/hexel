@@ -197,11 +197,9 @@ void PolyLineLayer::reset() {
     update();
 }
 
-void PolyLineLayer::init(MeshPath obj){
-    mesh = obj;
+void PolyLineLayer::do_init(){
     edge_renderer.init();
     point_renderer.init();
-    bind_attribute({});
 }
 
 void PolyLineLayer::render(){

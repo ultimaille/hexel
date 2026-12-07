@@ -29,11 +29,9 @@ AttributeBase::TYPE TrianglesLayer::primitive_type(){
 
 
 // Note: same as HexahedraLayer
-void TrianglesLayer::init(MeshPath obj){
-    mesh = obj;
+void TrianglesLayer::do_init(){
     tri_renderer.init();
     point_renderer.init();
-    bind_attribute({});
 }
 
 void TrianglesLayer::reset() {

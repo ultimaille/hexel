@@ -78,11 +78,18 @@ Picker::Result Picker::BufferData::at(vec2 uv) {
 
     auto layer_opt = God::layers.find_by_id(layer_id);
 
+    // TODO: For now checking it is MeshLayer by dynamic_cast but after use dedicated function
+    // that retrieve layer by type & id
+
+
     // Retrieve primitive id from vertex id
     //int primitive_id = -1;
     if (layer_opt.has_value()) {
         auto &layer = layer_opt.value().get();
-        return {x, y, layer_id, primitive_id, layer.mesh, depth, buffer_idx};
+        auto mesh_layer_opt = layer.as<MeshLayer>();
+        if (mesh_layer_opt.has_value()) {
+            return {x, y, layer_id, primitive_id, mesh_layer_opt.value().get().mesh, depth, buffer_idx};
+        }
     }
     
     return {x, y, -1, -1, {}, depth, buffer_idx};
@@ -111,7 +118,7 @@ vec3 Picker::Result::point() {
 int Picker::Result::filtered_primitive_id(MeshPath requested_mesh, AttributeBase::TYPE requested_primitive_type){
     FOR(l, God::layers.size()) {
         if (God::layers[l].id != layer_id)                    continue;
-        if (God::layers[l].mesh != requested_mesh)            continue;
+        if (!God::layers[l].contains(requested_mesh))            continue;
         // we directly have the right primitive
         int picked_type = God::layers[l].primitive_type();
         if (picked_type == requested_primitive_type)   return  raw_primitive_id;

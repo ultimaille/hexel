@@ -3,7 +3,7 @@
 #include <core/layers.h>
 
 
-struct PolyLineLayer : public Layer {
+struct PolyLineLayer : public MeshLayer {
     AttributePath attr_id;
     enum RenderType {
         PLAIN,
@@ -24,7 +24,7 @@ struct PolyLineLayer : public Layer {
     PolyLineLayer();
     void set_default_values() override;
     void reset();
-    void init(MeshPath obj);
+    void do_init() override;
     void render();
     void destroy();
     void bind_attribute(AttributePath attr_id);

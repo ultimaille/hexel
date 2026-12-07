@@ -3,7 +3,7 @@
 #include <core/layers.h>
 
 
-struct HexahedraLayer : public Layer {
+struct HexahedraLayer : public MeshLayer {
     AttributePath attr_id;
     enum RenderType {
         PLAIN,
@@ -31,7 +31,7 @@ struct HexahedraLayer : public Layer {
 
     HexahedraLayer();
     void reset();
-    void init(MeshPath obj);
+    void do_init() override;
     void render();
     void destroy();
     void bind_attribute(AttributePath attr_id);

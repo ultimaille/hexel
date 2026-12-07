@@ -3,7 +3,9 @@
 #include <ultimaille/all.h>
 #include "registry.h"
 
+struct MultiMeshPath;
 struct MeshPath;
+
 
 namespace UM {
     struct MultiMesh {
@@ -44,7 +46,7 @@ namespace UM {
         void kill_mesh(MeshPath obj);
         void kill_multimesh(const std::string& name);
 
-        std::string load_multimesh(std::string filename, bool connect = true);
+        MultiMeshPath load_multimesh(std::string filename, bool connect = true);
 
         bool save(std::string filename, bool geogram_compatible);
         bool load(std::string filename);

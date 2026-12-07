@@ -3,7 +3,7 @@
 #include "events.h"
 #include "registry.h"
 #include "basic.h"
-
+#include <typeindex>
 
 struct Layer {
     Layer();
@@ -18,15 +18,40 @@ struct Layer {
 
     virtual void bind_attribute(AttributePath attr_id){ Log::error("This layer does not support attribute binding."); }
 
+    virtual bool contains(Path path) const { return false; }
+
     bool visible = true;
-    MeshPath mesh;
     virtual AttributeBase::TYPE primitive_type() { Log::error("This layer has no identified primtives"); return AttributeBase::TYPE::GENERIC; } // number in the collections PointAttributes, PolyLineAttributes, SurfaceAttributes and VolumeAttributes
     virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type){ Log::error("Cannot convert into this primitive"); return -1; }
 
+    template <typename T>
+    std::optional<std::reference_wrapper<const T>> as() const {
+        static_assert(std::is_base_of_v<Layer, T>);
+
+        if (auto* ptr = dynamic_cast<const T*>(this))
+            return std::cref(*ptr);
+
+        return std::nullopt;
+    }
 
     static inline int max_id = 0;
     int id;
     int group;
+};
+
+struct MeshLayer : public Layer {
+
+    void init(MeshPath path) {
+        mesh = path;
+        do_init();
+        bind_attribute({});
+    }
+
+    virtual void do_init() = 0;
+
+    bool contains(Path path) const final override { return mesh == path; }
+
+    MeshPath mesh;
 };
 
 struct Group {
@@ -42,6 +67,9 @@ struct Group {
 };
 
 struct GroupManager {
+
+
+
 
     template <typename Pred>
     std::optional<std::reference_wrapper<Group>> find_group(Pred &&pred);
@@ -88,6 +116,12 @@ struct LayerManager : Registry<Layer> {
         return layer; 
     }
 
+    template<class T> MeshLayer& add_default(std::string str, int group) {
+        auto layer_ptr = default_layers_factory.at(typeid(T))();
+        auto &layer = emplace_back(str, std::move(layer_ptr));
+        return static_cast<MeshLayer&>(layer);
+    }
+
     std::vector<std::reference_wrapper<Layer>> from_group(int group_id);
     bool is_group_empty(int group_id);
 
@@ -98,5 +132,12 @@ struct LayerManager : Registry<Layer> {
 
     void destroy();
 
+    void register_default_layer(std::type_index type, std::function<std::unique_ptr<MeshLayer>()> factory) {
+        default_layers_factory[type] = factory;
+    }
+
     GroupManager groups;
+
+    private:
+    std::map<std::type_index, std::function<std::unique_ptr<MeshLayer>()>> default_layers_factory;
 };

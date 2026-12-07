@@ -2,7 +2,7 @@
 #include "basic_renderers.h"
 #include <core/layers.h>
 
-struct TrianglesLayer : public Layer{
+struct TrianglesLayer : public MeshLayer {
 
 
     // TODO put this in layer or utils function as its copy / paste from hexahedra layer...
@@ -11,7 +11,7 @@ struct TrianglesLayer : public Layer{
                                                                                        //
     TrianglesLayer();
     void reset() override;
-    void init(MeshPath obj);
+    void do_init() override;
     void render();
     void bind_attribute(AttributePath attr_id);
     void destroy();
