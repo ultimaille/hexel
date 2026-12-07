@@ -33,9 +33,9 @@ struct Layer {
     }
 
     template <typename T>
-    std::reference_wrapper<T> as_static() {
+    T& as_static() {
         static_assert(std::is_base_of_v<Layer, T>);
-        return std::ref(static_cast<T&>(*this));
+        return static_cast<T&>(*this);
     }
 
     static inline int max_id = 0;
@@ -144,7 +144,7 @@ struct LayerManager : Registry<Layer> {
 
         return std::nullopt;
     }
-    
+
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_name(const std::string &name);
 
     template<class T> T& add(std::string str, int group)  { 
