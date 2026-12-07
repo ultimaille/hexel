@@ -16,8 +16,6 @@ struct Layer {
     virtual void render_constant_color(int layerid);
     virtual void destroy();
 
-    virtual void bind_attribute(AttributePath attr_id){ Log::error("This layer does not support attribute binding."); }
-
     virtual bool contains(Path path) const { return false; }
 
     bool visible = true;
@@ -25,13 +23,19 @@ struct Layer {
     virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type){ Log::error("Cannot convert into this primitive"); return -1; }
 
     template <typename T>
-    std::optional<std::reference_wrapper<const T>> as() const {
+    std::optional<std::reference_wrapper<T>> as() {
         static_assert(std::is_base_of_v<Layer, T>);
 
-        if (auto* ptr = dynamic_cast<const T*>(this))
-            return std::cref(*ptr);
+        if (auto* ptr = dynamic_cast<T*>(this))
+            return std::ref(*ptr);
 
         return std::nullopt;
+    }
+
+    template <typename T>
+    std::reference_wrapper<T> as_static() {
+        static_assert(std::is_base_of_v<Layer, T>);
+        return std::ref(static_cast<T&>(*this));
     }
 
     static inline int max_id = 0;
@@ -47,7 +51,6 @@ struct MeshLayer : public Layer {
         bind_attribute({});
     }
 
-    virtual void do_init() = 0;
 
     virtual void bind_attribute(AttributePath attr_id) = 0;
     bool contains(Path path) const final override { return mesh == path; }
@@ -55,6 +58,10 @@ struct MeshLayer : public Layer {
 
     MeshPath mesh;
     AttributePath attr_id;
+
+    protected:
+    virtual void do_init() = 0;
+
 };
 
 struct Group {
@@ -110,7 +117,35 @@ struct GroupManager {
 };
 
 struct LayerManager : Registry<Layer> {
-    std::optional<std::reference_wrapper<Layer>> find_by_id(int id);
+
+    // template <typename T>
+    // std::vector<std::reference_wrapper<T>> find_all() {
+    //     static_assert(std::is_base_of_v<Layer, T>);
+
+    //     std::vector<std::reference_wrapper<T>> matches;
+
+    //     for (const auto& layer : this) {
+    //         if (auto match = layer->as<T>())
+    //             matches.push_back(*match);
+    //     }
+
+    //     return matches;
+    // }
+
+    template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
+        static_assert(std::is_base_of_v<Layer, T>);
+
+        for (auto& [name, obj] : items) {
+            if (obj->id == id) {
+                if (auto match = obj->as<T>())
+                    return match;
+            }
+        }
+
+        return std::nullopt;
+    }
+    
+    template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_name(const std::string &name);
 
     template<class T> T& add(std::string str, int group)  { 
         if (find(str) != -1)kill(str);
