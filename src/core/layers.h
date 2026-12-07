@@ -121,22 +121,24 @@ struct LayerManager : Registry<Layer> {
 
     // TODO can move to Registry !
     template <typename T = Layer, typename Pred>
-    std::optional<std::reference_wrapper<T>> find_pred(Pred &&pred) {
+    std::vector<std::reference_wrapper<T>> find_all(Pred &&pred) {
         static_assert(std::is_base_of_v<Layer, T>);
 
+        std::vector<std::reference_wrapper<T>> result;
         for (auto& [name, obj] : items) {
             if (auto match = obj->as_opt<T>()) {
                 T& layer = match.value().get();
                 if (pred(layer))
-                    return match;
+                    result.push_back(match.value());
             }
         }
 
-        return std::nullopt;
+        return result;
     }
 
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
-        return find_pred<T>([id](T &layer) { return layer.id == id; });
+        auto result = find_all<T>([id](T &layer) { return layer.id == id; });
+        return result.size() > 0 ? std::make_optional(*result.begin()) : std::nullopt;
     }
 
     template<class T> T& add(std::string str, int group)  { 

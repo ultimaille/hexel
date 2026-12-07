@@ -35,12 +35,11 @@ void LayerManager::handle(Event event) {
                 i++;
         }
     }
+    // TODO here triggered each time mouse update !
     if (event.what_happened == Event::UPDATED) {
-        for (auto& shad : items) {
-            auto mesh_layer_opt = shad.object->as_opt<MeshLayer>();
-            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh == event.who)
-                shad.object->reset();
-        }
+        auto mesh_layers = find_all<MeshLayer>([event](auto &l) { return l.mesh == event.who; });
+        for (auto &mesh_layer : mesh_layers)
+            mesh_layer.get().reset();
     }
 }
 
