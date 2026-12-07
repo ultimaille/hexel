@@ -34,7 +34,7 @@
             return  raw_primitive_id / 6;
         if (picked_type == AttributeBase::TYPE::CELLCORNERS && requested_primitive_type == AttributeBase::TYPE::CELLS)
             return  raw_primitive_id / 8;
-       return  Layer::convert_primitive_id(raw_primitive_id, requested_primitive_type);
+       return  MeshLayer::convert_primitive_id(raw_primitive_id, requested_primitive_type);
     }
 
 

@@ -17,7 +17,6 @@ struct Layer {
     virtual bool contains(Path path) const { return false; }
 
     bool visible = true;
-    virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type){ Log::error("Cannot convert into this primitive"); return -1; }
 
     template <typename T>
     std::optional<std::reference_wrapper<T>> as_opt() {
@@ -54,6 +53,10 @@ struct MeshLayer : public Layer {
     inline bool attr_active() const { return (ContainerBase *)attr_id != nullptr; } // deso pour le jeu de mot
 
     virtual AttributeBase::TYPE primitive_type() = 0;
+    
+    virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type) { 
+        Log::error("Cannot convert into this primitive"); return -1; 
+    }
 
 
     MeshPath mesh;

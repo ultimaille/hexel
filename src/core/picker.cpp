@@ -121,7 +121,7 @@ int Picker::Result::filtered_primitive_id(MeshPath requested_mesh, AttributeBase
         int picked_type = God::layers[l].as<MeshLayer>().primitive_type();
         if (picked_type == requested_primitive_type)   return  raw_primitive_id;
 
-        return God::layers[l].convert_primitive_id(raw_primitive_id,requested_primitive_type);
+        return God::layers[l].as<MeshLayer>().convert_primitive_id(raw_primitive_id,requested_primitive_type);
 
     }
     return -1;
