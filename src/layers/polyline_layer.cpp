@@ -179,8 +179,8 @@ void PolyLineLayer::reset() {
     PolyLine& pl = mesh;
     PolyLineAttributes& attr = mesh;
 
-    God::shaders.create_if_needed(std::string(SHADERS_DIR), "segment_as_tube");
-    God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
+    // God::shaders.create_if_needed(std::string(SHADERS_DIR), "segment_as_tube");
+    // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
     EdgeAttribute<bool> visible_pl("visible", attr, pl, true);
 
     point_renderer.color_map_prop = 0;
