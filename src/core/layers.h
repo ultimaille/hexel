@@ -12,14 +12,11 @@ struct Layer {
     virtual void set_default_values() {}
 
     virtual void render() = 0;
-    virtual void render_primitive_id();
-    virtual void render_constant_color(int layerid);
     virtual void destroy();
 
     virtual bool contains(Path path) const { return false; }
 
     bool visible = true;
-    virtual AttributeBase::TYPE primitive_type() { Log::error("This layer has no identified primtives"); return AttributeBase::TYPE::GENERIC; } // number in the collections PointAttributes, PolyLineAttributes, SurfaceAttributes and VolumeAttributes
     virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type){ Log::error("Cannot convert into this primitive"); return -1; }
 
     template <typename T>
@@ -55,6 +52,9 @@ struct MeshLayer : public Layer {
     virtual void bind_attribute(AttributePath attr_id) = 0;
     bool contains(Path path) const final override { return mesh == path; }
     inline bool attr_active() const { return (ContainerBase *)attr_id != nullptr; } // deso pour le jeu de mot
+
+    virtual AttributeBase::TYPE primitive_type() = 0;
+
 
     MeshPath mesh;
     AttributePath attr_id;
@@ -118,20 +118,6 @@ struct GroupManager {
 
 struct LayerManager : Registry<Layer> {
 
-    // template <typename T>
-    // std::vector<std::reference_wrapper<T>> find_all() {
-    //     static_assert(std::is_base_of_v<Layer, T>);
-
-    //     std::vector<std::reference_wrapper<T>> matches;
-
-    //     for (const auto& layer : this) {
-    //         if (auto match = layer->as<T>())
-    //             matches.push_back(*match);
-    //     }
-
-    //     return matches;
-    // }
-
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
         static_assert(std::is_base_of_v<Layer, T>);
 
@@ -144,8 +130,6 @@ struct LayerManager : Registry<Layer> {
 
         return std::nullopt;
     }
-
-    template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_name(const std::string &name);
 
     template<class T> T& add(std::string str, int group)  { 
         if (find(str) != -1)kill(str);

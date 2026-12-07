@@ -112,12 +112,13 @@ vec3 Picker::Result::point() {
 }
 
 //#include<misc/purgatory.h>
-int Picker::Result::filtered_primitive_id(MeshPath requested_mesh, AttributeBase::TYPE requested_primitive_type){
+int Picker::Result::filtered_primitive_id(MeshPath requested_mesh, AttributeBase::TYPE requested_primitive_type) {
+    // TODO refactor this, using find_by_id !
     FOR(l, God::layers.size()) {
         if (God::layers[l].id != layer_id)                    continue;
         if (!God::layers[l].contains(requested_mesh))            continue;
         // we directly have the right primitive
-        int picked_type = God::layers[l].primitive_type();
+        int picked_type = God::layers[l].as<MeshLayer>().primitive_type();
         if (picked_type == requested_primitive_type)   return  raw_primitive_id;
 
         return God::layers[l].convert_primitive_id(raw_primitive_id,requested_primitive_type);

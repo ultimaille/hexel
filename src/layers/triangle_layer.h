@@ -16,7 +16,7 @@ struct TrianglesLayer : public MeshLayer {
     void update();
 
 
-    AttributeBase::TYPE primitive_type();
+    AttributeBase::TYPE primitive_type() override;
 
 
     void prepare_data_without_attribute(Triangles& tri, FacetAttribute<bool>& visible_tri, CornerAttribute<float>& value_tri, FacetAttribute<int>& primitive_id);

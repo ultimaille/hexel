@@ -12,7 +12,7 @@ struct PolyLineLayer : public MeshLayer {
 
     RenderType rt = PLAIN;
 
-    AttributeBase::TYPE primitive_type();
+    AttributeBase::TYPE primitive_type() override;
 
  
     SegmentRenderer edge_renderer;

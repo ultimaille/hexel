@@ -10,8 +10,6 @@
 Layer::Layer() : id(max_id) { ++max_id; }
 void Layer::reset() { Log::error("reset called for a layer that does not implement it"); };
 
-void Layer::render_primitive_id()              { Log::add("To be implemented"); }
-void Layer::render_constant_color(int layerid) { Log::add("To be implemented"); }
 void Layer::destroy() {}
 
 void LayerManager::render(int group_id) {

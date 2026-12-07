@@ -14,7 +14,7 @@ struct HexahedraLayer : public MeshLayer {
 
     RenderType rt = PLAIN;
 
-    AttributeBase::TYPE primitive_type();
+    AttributeBase::TYPE primitive_type() override;
     virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type);
 
     float shrink = .1;
