@@ -41,6 +41,14 @@ struct Layer {
 
 struct MeshLayer : public Layer {
 
+    void init(MeshPath path) {
+        mesh = path;
+        do_init();
+        bind_attribute({});
+    }
+
+    virtual void do_init() = 0;
+
     bool contains(Path path) const final override { return mesh == path; }
 
     MeshPath mesh;
@@ -69,10 +77,10 @@ struct LayerManager : Registry<Layer> {
         return layer; 
     }
 
-    template<class T> Layer& add_default(std::string str, int group) {
+    template<class T> MeshLayer& add_default(std::string str, int group) {
         auto layer_ptr = default_layers_factory.at(typeid(T))();
         auto &layer = emplace_back(str, std::move(layer_ptr));
-        return layer;
+        return static_cast<MeshLayer&>(layer);
     }
 
 
@@ -103,10 +111,10 @@ struct LayerManager : Registry<Layer> {
     std::vector<Group> groups;
     static inline int max_group = 0;
 
-    void register_default_layer(std::type_index type, std::function<std::unique_ptr<Layer>()> factory) {
+    void register_default_layer(std::type_index type, std::function<std::unique_ptr<MeshLayer>()> factory) {
         default_layers_factory[type] = factory;
     }
 
     private:
-    std::map<std::type_index, std::function<std::unique_ptr<Layer>()>> default_layers_factory;
+    std::map<std::type_index, std::function<std::unique_ptr<MeshLayer>()>> default_layers_factory;
 };

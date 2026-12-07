@@ -23,10 +23,8 @@ void PointSetLayer::set_default_values() {
 
 AttributeBase::TYPE PointSetLayer::primitive_type(){ return AttributeBase::TYPE::POINTS; }
 
-void PointSetLayer::init(MeshPath obj){
-    mesh = obj;
+void PointSetLayer::do_init(){
     point_renderer.init();
-    bind_attribute({});
 }
 
 void PointSetLayer::reset() {

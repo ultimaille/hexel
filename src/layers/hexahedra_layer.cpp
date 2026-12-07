@@ -255,11 +255,9 @@
         update();
     }
 
-    void HexahedraLayer::init(MeshPath obj){
-        mesh = obj;
+    void HexahedraLayer::do_init(){
         tri_renderer.init();
         point_renderer.init();
-        bind_attribute({});
     }
 
     void HexahedraLayer::render(){

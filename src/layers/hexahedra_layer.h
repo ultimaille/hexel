@@ -28,7 +28,7 @@ struct HexahedraLayer : public MeshLayer {
 
     HexahedraLayer();
     void reset();
-    void init(MeshPath obj);
+    void do_init() override;
     void render();
     void destroy();
     void bind_attribute(AttributePath attr_id);

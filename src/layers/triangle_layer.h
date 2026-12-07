@@ -11,7 +11,7 @@ struct TrianglesLayer : public MeshLayer {
                                                                                        //
     TrianglesLayer();
     void reset() override;
-    void init(MeshPath obj);
+    void do_init() override;
     void render();
     void bind_attribute(AttributePath attr_id);
     void destroy();
