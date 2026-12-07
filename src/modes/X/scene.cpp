@@ -191,7 +191,7 @@ namespace ModeX{
 
             {// geomLock is created if needed, bound to locked vertices, and masked to show only locked vertices 
                 if (!God::layers.contains("geomLock")){
-                    PointSetLayer& layer = God::layers.add<PointSetLayer>("geomLock", God::layers.find_group_ptr("geom")->id);
+                    PointSetLayer& layer = God::layers.add<PointSetLayer>("geomLock", God::layers.groups.find_group_ptr("geom")->id);
                     layer.group = 0;
                     layer.init(root.xcf["mesh"].pointset);
                 }
@@ -212,7 +212,7 @@ namespace ModeX{
         {// rendering of the hexahedral mesh
             {// hex points are shown with their lock attribute
                 God::layers["meshPts"].visible = true;
-                PointAttribute<int> emb_lock("emb_lock", God::xcf["mesh"].pointset_attributes, God::xcf["mesh"].pointset, God::layers.find_group_ptr("geom")->id);
+                PointAttribute<int> emb_lock("emb_lock", God::xcf["mesh"].pointset_attributes, God::xcf["mesh"].pointset, God::layers.groups.find_group_ptr("geom")->id);
                 God::layers["meshPts"].bind_attribute(root.xcf["mesh"].pointset.attr_points["emb_lock"]);
                 {
                     auto& layer = static_cast<PointSetLayer&>(God::layers["meshPts"]);
@@ -237,7 +237,7 @@ namespace ModeX{
 
             {// mesh edges are rendered with plain style
                 if (!God::layers.contains("meshEdges")){
-                    PolyLineLayer& layer = God::layers.add<PolyLineLayer>("meshEdges", God::layers.find_group_ptr("mesh")->id);
+                    PolyLineLayer& layer = God::layers.add<PolyLineLayer>("meshEdges", God::layers.groups.find_group_ptr("mesh")->id);
                     layer.init(root.xcf["mesh"].polylines[""]);
                 }
                 God::layers["meshEdges"].visible = true;

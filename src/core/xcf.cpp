@@ -414,7 +414,7 @@ bool XCF::load(std::string fullpath) {
         if (!entry.is_directory()) continue;
         auto mm_path = load_multimesh(entry.path().string(), true);
         // Create new group
-        int group_id = God::layers.add_group(mm_path.name());
+        int group_id = God::layers.groups.add_group(mm_path.name());
         // Add default registered layers
         auto &ps_layer = God::layers.add_default<PointSet>(mm_path.name() + "Pts", group_id);
         ps_layer.init(mm_path.pointset);

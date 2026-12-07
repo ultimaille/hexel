@@ -10,7 +10,7 @@ MultiMeshPath::Surfaces::Surface FeedBack3D::tri_id(){ return root.xcf[name].tri
 
 void FeedBack3D::activate(){
     God::xcf.add(name);
-    int group = God::layers.add_group(name);
+    int group = God::layers.groups.add_group(name);
     MultiMesh& mm = root.xcf[name];
     mm.polylines.try_emplace("");
     mm.polylines[""].mesh.points = mm.pointset;
@@ -44,7 +44,7 @@ void FeedBack3D::activate(){
         FOR(d, 3) layer.tri_renderer.color[d] = d == 1 ? 255 : 0;
     }
     if (merge_on_next_activation)
-        God::layers.find_group_ptr(name)->blend_op = Group::BlendOp::AVERAGE;
+        God::layers.groups.find_group_ptr(name)->blend_op = Group::BlendOp::AVERAGE;
 
 }
 void FeedBack3D::desactivate(){

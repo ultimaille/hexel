@@ -43,7 +43,7 @@ void LayerExplorer::reorder_layers(int from, int to) {
     layer_from.group = working_group;
 
     if (God::layers.is_group_empty(old_group))
-        God::layers.remove_group(old_group);
+        God::layers.groups.remove_group(old_group);
 
     int step = (from < to) ? 1 : -1;
 
@@ -141,7 +141,7 @@ void LayerExplorer::draw_layer_gui() {
                         layer.group = God::layers.groups[i].id;
                         // Eventually remove group
                         if (God::layers.is_group_empty(old_group))
-                            God::layers.remove_group(old_group);
+                            God::layers.groups.remove_group(old_group);
                     }
                 }
                 ImGui::EndDragDropTarget();
@@ -308,7 +308,7 @@ void LayerExplorer::draw_layer_gui() {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_NODE_INDEX")) {
             int source = *(int*)payload->Data;
             if (source >= 0 && source < (int)God::layers.size()) {
-                int new_group_id = God::layers.add_group("misc");
+                int new_group_id = God::layers.groups.add_group("misc");
                 God::layers[source].group = new_group_id;
             }
         }

@@ -66,22 +66,9 @@ struct Group {
     bool visible = true;
 };
 
-struct LayerManager : Registry<Layer> {
+struct GroupManager {
 
-    std::optional<std::reference_wrapper<Layer>> find_by_id(int id);
 
-    template<class T> T& add(std::string str, int group)  { 
-        if (find(str) != -1)kill(str);
-        auto &layer = emplace_back<T>(str); 
-        layer.group = group;
-        return layer; 
-    }
-
-    template<class T> MeshLayer& add_default(std::string str, int group) {
-        auto layer_ptr = default_layers_factory.at(typeid(T))();
-        auto &layer = emplace_back(str, std::move(layer_ptr));
-        return static_cast<MeshLayer&>(layer);
-    }
 
 
     template <typename Pred>
@@ -98,8 +85,45 @@ struct LayerManager : Registry<Layer> {
 
     int add_group(const std::string& name);
     void remove_group(int group_id);
-    bool is_group_empty(int group_id);
+
+    int size() { return static_cast<int>(groups.size()); }
+
+    Group& operator[](std::size_t index) {
+        return groups[index];
+    }
+
+    bool empty() { return groups.empty(); }
+
+    auto begin() { return groups.begin(); }
+    auto end()   { return groups.end(); }
+
+    auto begin() const { return groups.begin(); }
+    auto end()   const { return groups.end(); }
+
+    private:
+    std::vector<Group> groups;
+    static inline int max_group = 0;
+
+};
+
+struct LayerManager : Registry<Layer> {
+    std::optional<std::reference_wrapper<Layer>> find_by_id(int id);
+
+    template<class T> T& add(std::string str, int group)  { 
+        if (find(str) != -1)kill(str);
+        auto &layer = emplace_back<T>(str); 
+        layer.group = group;
+        return layer; 
+    }
+
+    template<class T> MeshLayer& add_default(std::string str, int group) {
+        auto layer_ptr = default_layers_factory.at(typeid(T))();
+        auto &layer = emplace_back(str, std::move(layer_ptr));
+        return static_cast<MeshLayer&>(layer);
+    }
+
     std::vector<std::reference_wrapper<Layer>> from_group(int group_id);
+    bool is_group_empty(int group_id);
 
     void render(int group_id);
     void handle(Event event);
@@ -108,12 +132,11 @@ struct LayerManager : Registry<Layer> {
 
     void destroy();
 
-    std::vector<Group> groups;
-    static inline int max_group = 0;
-
     void register_default_layer(std::type_index type, std::function<std::unique_ptr<MeshLayer>()> factory) {
         default_layers_factory[type] = factory;
     }
+
+    GroupManager groups;
 
     private:
     std::map<std::type_index, std::function<std::unique_ptr<MeshLayer>()>> default_layers_factory;

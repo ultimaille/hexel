@@ -16,8 +16,8 @@ void Layer::destroy() {}
 
 void LayerManager::render(int group_id) {
     for (int l = 0; l < God::layers.size(); ++l) {
-        auto group_opt = find_group(group_id);
-        if (!group_opt.has_value()) return;
+            auto group_opt = groups.find_group(group_id);
+            if (!group_opt.has_value()) return;
 
         Layer &layer = God::layers[l];
 
@@ -36,16 +36,12 @@ void LayerManager::handle(Event event) {
                 i++;
         }
     }
-    
     if (event.what_happened == Event::UPDATED) {
-        for (auto& shad : items) {
+        for (auto& shad : items)
             if (shad.object->contains(event.who))
                 shad.object->reset();
-        }
     }
 }
-
-
 
 std::optional<std::reference_wrapper<Layer>> LayerManager::find_by_id(int id) {
     for (auto& [name, obj] : items) {
@@ -67,7 +63,7 @@ void LayerManager::kill(int idx){
 
     // Eventually remove group
     if (God::layers.is_group_empty(group_id))
-        God::layers.remove_group(group_id);
+        God::layers.groups.remove_group(group_id);
 
     // Broadcast event
     root.layers[layer_name].broadcast(Event::KILLED);
@@ -79,7 +75,7 @@ void LayerManager::kill(std::string layer_name){
 }
 
 template <typename Pred>
-std::optional<std::reference_wrapper<Group>> LayerManager::find_group(Pred &&pred) {
+std::optional<std::reference_wrapper<Group>> GroupManager::find_group(Pred &&pred) {
     for (auto &group : groups) {
         if (pred(group))
             return std::ref(group);
@@ -87,20 +83,20 @@ std::optional<std::reference_wrapper<Group>> LayerManager::find_group(Pred &&pre
     return std::nullopt;
 }
 
-std::optional<std::reference_wrapper<Group>> LayerManager::find_group(const std::string name) {
+std::optional<std::reference_wrapper<Group>> GroupManager::find_group(const std::string name) {
     return find_group([&name](const Group &g) { return g.name == name; });
 }
 
-std::optional<std::reference_wrapper<Group>> LayerManager::find_group(int id) {
+std::optional<std::reference_wrapper<Group>> GroupManager::find_group(int id) {
     return find_group([&id](const Group &g) { return g.id == id; });
 }
 
-int LayerManager::add_group(const std::string& name) {
+int GroupManager::add_group(const std::string& name) {
     groups.emplace_back(max_group++, Group::BlendOp::NONE, name);
     return max_group - 1;
 }
 
-void LayerManager::remove_group(int group_id) {
+void GroupManager::remove_group(int group_id) {
     auto it = std::find_if(groups.begin(), groups.end(), [&group_id](const auto &g) { return g.id == group_id; });
     if (it != groups.end())
         groups.erase(it);
