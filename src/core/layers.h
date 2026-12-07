@@ -16,8 +16,6 @@ struct Layer {
 
     virtual bool contains(Path path) const { return false; }
 
-    bool visible = true;
-
     template <typename T>
     std::optional<std::reference_wrapper<T>> as_opt() {
         static_assert(std::is_base_of_v<Layer, T>);
@@ -33,6 +31,8 @@ struct Layer {
         static_assert(std::is_base_of_v<Layer, T>);
         return static_cast<T&>(*this);
     }
+
+    bool visible = true;
 
     static inline int max_id = 0;
     int id;

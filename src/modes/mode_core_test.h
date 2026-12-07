@@ -2,7 +2,7 @@
 #include <misc/purgatory.h>
 #include <layers/ssao.h>
 
-struct PickFacetInteractor : public Interactor {
+struct CorePickFacetInteractor : public Interactor {
 
     // Note: put this function somewhere else (in camera for example ?) can be useful
     vec2 proj(vec3 a) {
@@ -39,7 +39,7 @@ struct PickFacetInteractor : public Interactor {
         CellFacetAttribute<bool> selection(attr_name, attr, hex, false);
         selection.fill(false);
         selection[facet_id] = true;
-        God::layers[layer_name].bind_attribute(root.xcf[hex_path.parent().name()].hexahedra[hex_path.name()].attr_facets[attr_name]);
+        God::layers[layer_name].as<MeshLayer>().bind_attribute(root.xcf[hex_path.parent().name()].hexahedra[hex_path.name()].attr_facets[attr_name]);
 
         Quad3 facet_quad = hex.facet(facet_id);
         vec3 a = pr.point();
@@ -94,7 +94,7 @@ struct PickFacetInteractor : public Interactor {
 struct CoreTestMode : public Mode {
 
     InteractorTrackBallCamera camera_interactor;
-    PickFacetInteractor pick_facet_interactor;
+    CorePickFacetInteractor pick_facet_interactor;
 
     CoreTestMode() {
         camera_interactor.ctrl_must_be_down = true;
@@ -140,7 +140,7 @@ struct CoreTestMode : public Mode {
         // - layer is type of default layer according to mesh type
         // - init is made automatically
         // 
-        int group_id = God::layers.add_group("box_group");
+        int group_id = God::layers.groups.add_group("box_group");
         auto &hex_layer = God::layers.add<HexahedraLayer>("box", group_id); // TODO here get default layer for hex ?
         hex_layer.init(hex_path);
 
