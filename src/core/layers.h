@@ -23,7 +23,7 @@ struct Layer {
     virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type){ Log::error("Cannot convert into this primitive"); return -1; }
 
     template <typename T>
-    std::optional<std::reference_wrapper<T>> as() {
+    std::optional<std::reference_wrapper<T>> as_opt() {
         static_assert(std::is_base_of_v<Layer, T>);
 
         if (auto* ptr = dynamic_cast<T*>(this))
@@ -33,7 +33,7 @@ struct Layer {
     }
 
     template <typename T>
-    T& as_static() {
+    T& as() {
         static_assert(std::is_base_of_v<Layer, T>);
         return static_cast<T&>(*this);
     }
@@ -137,7 +137,7 @@ struct LayerManager : Registry<Layer> {
 
         for (auto& [name, obj] : items) {
             if (obj->id == id) {
-                if (auto match = obj->as<T>())
+                if (auto match = obj->as_opt<T>())
                     return match;
             }
         }

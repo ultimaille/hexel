@@ -43,27 +43,6 @@ void LayerManager::handle(Event event) {
     }
 }
 
-// std::optional<std::reference_wrapper<Layer>> LayerManager::find_by_id(int id) {
-//     for (auto& [name, obj] : items) {
-//         if (obj->id == id)
-//             return *obj;
-//     }
-//     return std::nullopt;
-// }
-
-template <typename T> std::optional<std::reference_wrapper<T>> LayerManager::find_by_name(const std::string& name) {
-    static_assert(std::is_base_of_v<Layer, T>);
-
-    for (auto& [n, item] : items) {
-        if (n == name) {
-            if (auto match = item->as<T>())
-                return match;
-        }
-    }
-
-    return std::nullopt;
-}
-
 void LayerManager::kill(int idx){
     std::string layer_name = ith_name(idx);
 

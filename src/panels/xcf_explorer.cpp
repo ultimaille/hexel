@@ -428,7 +428,7 @@ void XCFExplorer::add_mesh_layers(PathSet& selected, MeshPath mesh_path, std::st
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("OBJECTID")) {
                     attr_id = **(const AttributePath**)payload->Data;
                     Layer& layer = layer_id;
-                    auto mesh_layer_opt = layer.as<MeshLayer>();
+                    auto mesh_layer_opt = layer.as_opt<MeshLayer>();
                     if (mesh_layer_opt.has_value())
                         mesh_layer_opt.value().get().bind_attribute(static_cast<AttributePath>((Path)attr_id));
                 }
