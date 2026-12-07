@@ -50,8 +50,10 @@ struct MeshLayer : public Layer {
     virtual void do_init() = 0;
 
     bool contains(Path path) const final override { return mesh == path; }
+    inline bool attr_active() const { return (ContainerBase *)attr_id != nullptr; } // deso pour le jeu de mot
 
     MeshPath mesh;
+    AttributePath attr_id;
 };
 
 struct Group {

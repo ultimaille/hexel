@@ -4,7 +4,6 @@
 
 
 struct HexahedraLayer : public MeshLayer {
-    AttributePath attr_id;
     enum RenderType {
         PLAIN,
         CELL,
@@ -23,8 +22,6 @@ struct HexahedraLayer : public MeshLayer {
     int skip_value = -1;
 
 
-    //attr_id.names = 0->mm_name, 1->hex_name, 2->attribute_type, 3->attribute_primitive, 4->attribute_name
-    inline bool attr_active()           { return (ContainerBase *)attr_id != nullptr; }// deso pour le jeu de mot
 
     TriangleRenderer tri_renderer;
     PointRenderer point_renderer;
