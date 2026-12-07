@@ -32,7 +32,7 @@ namespace ModeX{
             mm.load_geogram(filename, false);
             FOR(v, mm.pointset.size()) bbox.add(mm.pointset[v]);
 
-            PointAttribute<int> touch_lock("lock", mm.pointset_attributes, mm.pointset, 0);
+            PointAttribute<int> touch_lock("anchor", mm.pointset_attributes, mm.pointset, 0);
 
 
             if (mm.polylines.empty()) mm.polylines.try_emplace("");
@@ -46,7 +46,7 @@ namespace ModeX{
                 for (auto e : pl.mesh.iter_edges()) gmsh_import_feature[e] = region[e];
             }
             pl.attributes.edges.clear();
-            EdgeAttribute<int> feat_id("feat_id", pl.attributes, pl.mesh);
+            EdgeAttribute<int> feat_id("feature_id", pl.attributes, pl.mesh);
             for (auto e : pl.mesh.iter_edges()) feat_id[e] = gmsh_import_feature[e];
 
             {// create opposite edges
@@ -78,7 +78,7 @@ namespace ModeX{
         { // create an empty mesh
             MultiMesh mm;
             mm.hexahedra.try_emplace("");
-            CellAttribute<int> block_id("block_id", mm.hexahedra[""].attributes, mm.hexahedra[""].mesh);
+            CellAttribute<int> block_id("block", mm.hexahedra[""].attributes, mm.hexahedra[""].mesh);
 
             Hexahedra& hex = mm.hexahedra[""].mesh;
             mm.pointset.create_points(12);
@@ -197,7 +197,7 @@ namespace ModeX{
         sub_modes.push_back(&sub_mode_pillow);
         sub_modes.push_back(&sub_mode_feature);
 
-        if (1){
+        if (0){
             project_directory = WORKING_DIR + "B0.step";
             active_mode_id = 1;
             scene().load_project(project_directory);

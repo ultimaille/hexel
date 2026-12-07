@@ -22,7 +22,7 @@ namespace ModeX{
         if (is_locked() && !have_lock()) return;
 
         for(auto result: picker().at(p)){
-            int picked_vert = result.filtered_primitive_id(mesh_pts_id(), AttributeBase::TYPE::POINTS);
+            int picked_vert = result.filtered_primitive_id(mesh_points_id, AttributeBase::TYPE::POINTS);
             if (picked_vert != -1) {
                 moving_vertex = picked_vert;
                 get_lock();
@@ -44,7 +44,7 @@ namespace ModeX{
         {// try to merge the vertex with another one
             int target_vertex = -1;
             for (auto result : picker().at(p)){
-                int picked_vert = result.filtered_primitive_id(mesh_pts_id(), AttributeBase::TYPE::POINTS);
+                int picked_vert = result.filtered_primitive_id(mesh_points_id, AttributeBase::TYPE::POINTS);
                 if (picked_vert != -1) target_vertex = picked_vert;
             }
             if (target_vertex != -1) {
@@ -58,9 +58,9 @@ namespace ModeX{
         if (mode.drop_vertices_on_geometry)
         {// try to move the vertex on the geometry
             for (auto result : picker().at(p)){
-                int picked_triangle = result.filtered_primitive_id(geom_tri_id(), AttributeBase::TYPE::FACETS);
+                int picked_triangle = result.filtered_primitive_id(geom_triangles_id, AttributeBase::TYPE::FACETS);
                 if (picked_triangle != -1) {
-                    Triangles& tri = geom_tri_id();
+                    Triangles& tri = geom_triangles_id;
                     Surface::Facet f(tri, picked_triangle);
                     new_pos = Triangle3(f).nearest_point(result.point());
                     new_position_is_found = true;
@@ -68,9 +68,9 @@ namespace ModeX{
             }
             if (!new_position_is_found) for (auto result : picker().at(p)){
 
-                int picked_edge = result.filtered_primitive_id(geom_edge_id(), AttributeBase::TYPE::EDGES);
+                int picked_edge = result.filtered_primitive_id(geom_polyline_id, AttributeBase::TYPE::EDGES);
                 if (picked_edge != -1) {
-                    PolyLine& pl = geom_edge_id();
+                    PolyLine& pl = geom_polyline_id;
                     PolyLine::Edge e(pl, picked_edge);
                     new_pos = Segment3(e).nearest_point(result.point());
                     new_position_is_found = true;
@@ -78,9 +78,9 @@ namespace ModeX{
             }
             if (!new_position_is_found) for (auto result : picker().at(p)){
 
-                int picked_point = result.filtered_primitive_id(geom_pts_id(), AttributeBase::TYPE::POINTS);
+                int picked_point = result.filtered_primitive_id(geom_points_id, AttributeBase::TYPE::POINTS);
                 if (picked_point != -1) {
-                    PointSet& geom_pts = geom_pts_id();
+                    PointSet& geom_pts = geom_points_id;
                     new_pos = geom_pts[picked_point];
                     new_position_is_found = true;
                 }
@@ -121,10 +121,10 @@ namespace ModeX{
         if (button != 1) return;
         if (is_locked()) return;
         for (auto result : picker().at(p)){
-            int picked_cell = result.filtered_primitive_id(mesh_hex_id(), AttributeBase::TYPE::CELLS);
+            int picked_cell = result.filtered_primitive_id(mesh_hexahedra_id, AttributeBase::TYPE::CELLS);
             if (picked_cell != -1){
-                Hexahedra& hex = *(Hexahedra*)mesh_hex_id();
-                //VolumeAttributes& attr = *(VolumeAttributes*)mesh_hex_id();
+                Hexahedra& hex = *(Hexahedra*)mesh_hexahedra_id;
+                //VolumeAttributes& attr = *(VolumeAttributes*)mesh_hexahedra_id;
                 //CellAttribute<int> block_id("block_id", attr, hex);
                 //int block2kill = block_id[picked_cell];
                 std::vector<bool> to_kill(hex.ncells(),false);
@@ -180,7 +180,7 @@ namespace ModeX{
         }
         // create an hex from a picked facet... may not be always avalaible (e.g. check group merge fct) 
         if (pts.empty() && !is_locked() && !have_lock())for (auto result : picker().at(p)){
-            int picked_facet = result.filtered_primitive_id(mesh_hex_id(), AttributeBase::TYPE::CELLFACETS);
+            int picked_facet = result.filtered_primitive_id(mesh_hexahedra_id, AttributeBase::TYPE::CELLFACETS);
             if (picked_facet != -1){
                 Commands(mode).extend_mesh_from_face(picked_facet);
                 reset();
@@ -192,9 +192,9 @@ namespace ModeX{
 
         bool picked_a_mesh_vertex = false;
         for (auto result : picker().at(p)){
-            int picked_vert = result.filtered_primitive_id(mesh_pts_id(), AttributeBase::TYPE::POINTS);
+            int picked_vert = result.filtered_primitive_id(mesh_points_id, AttributeBase::TYPE::POINTS);
             if (picked_vert != -1){
-                Hexahedra& hex = mesh_hex_id();
+                Hexahedra& hex = mesh_hexahedra_id;
                 pts.push_back(hex.points[picked_vert]);
                 update_feedback(); 
                 picked_a_mesh_vertex = true;
@@ -203,9 +203,9 @@ namespace ModeX{
 
 
         if (!picked_a_mesh_vertex) for (auto result : picker().at(p)){
-            int picked_triangle = result.filtered_primitive_id(geom_tri_id(), AttributeBase::TYPE::FACETS);
+            int picked_triangle = result.filtered_primitive_id(geom_triangles_id, AttributeBase::TYPE::FACETS);
             if (picked_triangle != -1){
-                Triangles& tri = geom_tri_id();
+                Triangles& tri = geom_triangles_id;
                 if (pts.size() != 4){
                     vec3 P = Triangle3(Surface::Facet(tri, picked_triangle)).nearest_point(result.point());
                     pts.push_back(P);
@@ -213,9 +213,9 @@ namespace ModeX{
                 }
             }
             else{
-                int picked_edge = result.filtered_primitive_id(geom_edge_id(), AttributeBase::TYPE::EDGES);
+                int picked_edge = result.filtered_primitive_id(geom_polyline_id, AttributeBase::TYPE::EDGES);
                 if (picked_edge != -1){
-                    PolyLine& pl = geom_edge_id();
+                    PolyLine& pl = geom_polyline_id;
                     if (pts.size() != 4){
                         vec3 P = Segment3(PolyLine::Edge(pl, picked_edge)).nearest_point(result.point());
                         pts.push_back(P);
@@ -223,9 +223,9 @@ namespace ModeX{
                     }
                 }
                 else{
-                    int picked_point = result.filtered_primitive_id(geom_pts_id(), AttributeBase::TYPE::POINTS);
+                    int picked_point = result.filtered_primitive_id(geom_points_id, AttributeBase::TYPE::POINTS);
                     if (picked_point != -1){
-                        PointSet& ptset = geom_pts_id();
+                        PointSet& ptset = geom_points_id;
                         if (pts.size() != 4){
                             vec3 P = ptset[picked_point];
                             pts.push_back(P);

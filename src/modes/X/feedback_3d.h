@@ -17,6 +17,7 @@ struct FeedBack3D{
     void add_points(std::vector<vec3>& verts, double value=0);
     void add_tri(std::array<vec3, 3> verts, double value=0);
 
+
     bool merge_on_next_activation=true;
 };
 

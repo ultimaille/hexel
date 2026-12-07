@@ -160,12 +160,11 @@ void look_at_pointset(PointSet& ps) {
 }
 
 void load_mm_with_default_layers(std::string path) {
-    // TODO rename to mm_name
     auto mm_name = God::xcf.load_multimesh(path, true);
 
     look_at_pointset(root.xcf[mm_name].pointset);
 
-    int group = God::layers.add_group(mm_name);
+    int group = God::layers.groups.add_group(mm_name);
 
     {// point set
         PointSetLayer& layer = God::layers.add<PointSetLayer>(mm_name + "Pts", group);

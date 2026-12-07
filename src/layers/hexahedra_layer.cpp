@@ -167,6 +167,12 @@
         FOR(v, hex.nverts()) value_float[v] = value[v];
         for (auto c : hex.iter_cells()) if (visible_hex[c]) FOR(lv,8)visible_pts[c.vertex(lv)]=true;
         
+        if (mask)
+            FOR(v, hex.nverts()) visible_pts[v] = visible_pts[v] && (skip_value != value[v]);
+        
+
+
+
         PointAttribute<int> primitive_id(hex.points);
         FOR(v, hex.points.size())primitive_id[v] = v;
 

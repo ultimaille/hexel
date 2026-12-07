@@ -191,7 +191,7 @@ namespace ModeX{
     }
 
     void InteractorPillow::update_feedback(){
-        Hexahedra & hex= mesh_hex_id();
+        Hexahedra & hex= mesh_hexahedra_id;
         if (seed_hex_facets.empty()) {
             feedback.desactivate();
             return;
@@ -223,7 +223,7 @@ namespace ModeX{
         if (button == 1) { 
             bool unselect = false;
             for (auto result : picker().at(p)){
-                int picked_facet = result.filtered_primitive_id(mesh_hex_id(), AttributeBase::TYPE::CELLFACETS);
+                int picked_facet = result.filtered_primitive_id(mesh_hexahedra_id, AttributeBase::TYPE::CELLFACETS);
                 if (picked_facet != -1){
                     if (ToolBox(seed_hex_facets).remove_elt(picked_facet)){
                         update_feedback();
@@ -237,7 +237,7 @@ namespace ModeX{
 
         // check for non manifold edges
         if (seed_hex_facets.empty()){
-            Hexahedra& hex = mesh_hex_id();
+            Hexahedra& hex = mesh_hexahedra_id;
             HexDiagnostic diag;
             diag.skip_geom_corner_det_positive().skip_geom_edge_det_positive().skip_topo_hex_pair().skip_topo_no_3_connected_faces();
             diag.apply(hex);
@@ -248,7 +248,7 @@ namespace ModeX{
         }
 
         for (auto result : picker().at(p)){
-            int picked_facet = result.filtered_primitive_id(mesh_hex_id(), AttributeBase::TYPE::CELLFACETS);
+            int picked_facet = result.filtered_primitive_id(mesh_hexahedra_id, AttributeBase::TYPE::CELLFACETS);
             if (picked_facet != -1)
                 seed_hex_facets.push_back(picked_facet);
         }
@@ -282,7 +282,7 @@ namespace ModeX{
         ImGui::Text("Pillow GUI");
         
         if (ImGui::Button(label("Pillow !", "pillow"))){
-            Hexahedra& hex = mesh_hex_id();
+            Hexahedra& hex = mesh_hexahedra_id;
             CellFacetAttribute<int> pillow(hex, 0);
             CellFacetAttribute<bool> to_pillow(hex, 0);
             if (seeds_to_pillow(hex, interactor_pillow.seed_hex_facets, to_pillow)){
@@ -296,9 +296,9 @@ namespace ModeX{
     }
 
     void SubModePillow::activate(){
-        God::layers["geomEdges"].visible = false;
-        God::layers["geomPts"].visible = false;
-        God::layers["geomTri"].visible = false;
+        God::layers["geom_feat"].visible = false;
+        God::layers["geom_pts"].visible = false;
+        God::layers["geom_triangles"].visible = false;
         God::layers["meshEdges"].visible = false;
         static_cast<HexahedraLayer&>(God::layers["meshHex"]).shrink = .3;
     }

@@ -12,27 +12,50 @@
 #include <modes/X/mode_feature.h>
 #include <modes/X/mode_basic.h>
 #include <modes/X/inspect.h>
-#include <algo/shuffle_for_colormap.h>
 
 namespace ModeX{
 
     // access to xcf objects
-    MeshPath mesh_hex_id(){ return root.xcf["mesh"].hexahedra[""]; }
-    MeshPath mesh_pl_id(){ return  root.xcf["mesh"].polylines[""]; };
-    PointSetPath mesh_pts_id(){ return root.xcf["mesh"].pointset; };
-    MeshPath geom_tri_id(){ return  root.xcf["geom"].triangles[""]; }
-    MeshPath geom_edge_id(){ return  root.xcf["geom"].polylines[""]; }
-    PointSetPath geom_pts_id(){ return  root.xcf["geom"].pointset; }
+    
+    MultiMeshPath::Volumes::Volume mesh_hexahedra_id = root.xcf["mesh"].hexahedra[""];
+    MultiMeshPath::PolyLines::PolyLine mesh_polyline_id = root.xcf["mesh"].polylines[""];
+    PointSetPath mesh_points_id = root.xcf["mesh"].pointset;
+
+    MultiMeshPath::Surfaces::Surface geom_triangles_id = root.xcf["geom"].triangles[""];
+    MultiMeshPath::PolyLines::PolyLine geom_polyline_id = root.xcf["geom"].polylines[""];
+    PointSetPath geom_points_id = root.xcf["geom"].pointset;
+
+    MultiMeshPath mm_mesh_id = root.xcf["mesh"];
+    MultiMeshPath mm_geom_id = root.xcf["geom"];
+
+    namespace Layers{
+        PointSetLayer& geom_points(){ return static_cast<PointSetLayer&>(God::layers["geom_points"]); }
+        PointSetLayer& geom_anchor(){ return static_cast<PointSetLayer&>(God::layers["geom_anchor"]); }
+        PolyLineLayer& geom_feature(){ return static_cast<PolyLineLayer&> (God::layers["geom_feature"]); }
+        TrianglesLayer& geom_surface(){ return static_cast<TrianglesLayer&> (God::layers["geom_surface"]); }
+
+        PointSetLayer& mesh_emb(){ return static_cast<PointSetLayer&> (God::layers["mesh_emb"]); }
+        HexahedraLayer& mesh_lock(){ return static_cast<HexahedraLayer&> (God::layers["mesh_lock"]); }
+        HexahedraLayer& mesh_block(){ return static_cast<HexahedraLayer&> (God::layers["mesh_block"]); }
+        PolyLineLayer& mesh_edges(){ return static_cast<PolyLineLayer&> (God::layers["mesh_edges"]); }
+
+        PointSetLayer& interactor_points(){ return static_cast<PointSetLayer&>(God::layers["interactor_points"]); }
+        PolyLineLayer& interactor_edges(){ return static_cast<PolyLineLayer&> (God::layers["interactor_edges"]); }
+        TrianglesLayer& interactor_triangles(){ return static_cast<TrianglesLayer&> (God::layers["interactor_triangles"]); }
+
+        PointSetLayer& panic_points(){ return static_cast<PointSetLayer&>(God::layers["panic_points"]); }
+        PolyLineLayer& panic_edges(){ return static_cast<PolyLineLayer&> (God::layers["panic_edges"]); }
+        TrianglesLayer& panic_triangles(){ return static_cast<TrianglesLayer&> (God::layers["panic_triangles"]); }
+
+    };
+
 
 
     Picker& XCFview::picker(){ return root_mode.picker; }
 
-
-
-
     Volume::Halfedge Scene::hex_halfedge_from_pl_edge_SLOW(int eid){
-        Hexahedra& hex = mesh_hex_id();
-        PolyLine& pl = mesh_pl_id();
+        Hexahedra& hex = mesh_hexahedra_id;
+        PolyLine& pl = mesh_polyline_id;
         EdgeGraph eg(hex);
 
         auto ple = pl.edge(eid);
@@ -45,11 +68,9 @@ namespace ModeX{
         return h;
     }
 
-
-
     bool Scene::update_hex(){
-        Hexahedra& hex = mesh_hex_id();
-        PolyLine& pl = mesh_pl_id();
+        Hexahedra& hex = mesh_hexahedra_id;
+        PolyLine& pl = mesh_polyline_id;
         pl.disconnect();
         hex.disconnect();
         {//clean_up
@@ -75,43 +96,40 @@ namespace ModeX{
             pl.connect();
         }
 
-        CellAttribute<int> block_id("block_id", static_cast<VolumeAttributes&>(mesh_hex_id()), static_cast<Hexahedra&>(mesh_hex_id()));
-        smart_shuffle_cell_attribute(hex, block_id);
+        auto visible_cell = attr_visible_cell();
 
 
-        VolumeAttributes& hex_attr = mesh_hex_id();
-        CellAttribute<bool> visible_cell("visible", hex_attr, hex);
+        VolumeAttributes& hex_attr = mesh_hexahedra_id;
 
-        PointSetAttributes& pts_attr = mesh_pts_id();
-        PointSet& pts = mesh_pts_id();
-        PointAttribute<bool> visible_pts("visible", pts_attr, pts);
-        visible_pts.fill(true);
+        PointSetAttributes& pts_attr = mesh_points_id;
+        PointSet& pts = mesh_points_id;
+        auto visible_points = attr_visible_points();
+        visible_points.fill(true);
         for (auto c : hex.iter_cells()) if (!visible_cell[c])
-            FOR(lv, 8)visible_pts[c.vertex(lv)] = false;
+            FOR(lv, 8)visible_points[c.vertex(lv)] = false;
 
         for (auto c : hex.iter_cells()) if (visible_cell[c])
-            FOR(lv, 8)visible_pts[c.vertex(lv)] = true;
+            FOR(lv, 8)visible_points[c.vertex(lv)] = true;
 
-        PolyLineAttributes& pl_attr = mesh_pl_id();
-        EdgeAttribute<bool> visible_edge("visible", pl_attr, pl);
+        PolyLineAttributes& pl_attr = mesh_polyline_id;
+
+
+
+        auto visible_edge = attr_visible_edge();
         visible_edge.fill(false);
-        for (auto e : pl.iter_edges()) if (visible_pts[e.from()] && visible_pts[e.to()])
+        for (auto e : pl.iter_edges()) if (visible_points[e.from()] && visible_points[e.to()])
             visible_edge[e] = true;
 
-        PointAttribute<int> emb_lock("emb_lock", God::xcf["mesh"].pointset_attributes, God::xcf["mesh"].pointset, 0);
+        auto emb_dim = attr_emb_dim();
         FOR(v, pts.size()){
-            emb_lock[v] = 0;
-            //auto emb = Inspect(mode).get_embedding(pts[v]);
-            //if (emb_lock[v] != 5)
-            //    emb_lock[v] = emb.dim;
+            emb_dim[v] = 0;
         }
 
-        mesh_hex_id().broadcast(Event::UPDATED);
-        mesh_pl_id().broadcast(Event::UPDATED);
-        mesh_pts_id().broadcast(Event::UPDATED);
+        mesh_hexahedra_id.broadcast(Event::UPDATED);
+        mesh_polyline_id.broadcast(Event::UPDATED);
+        mesh_points_id.broadcast(Event::UPDATED);
         return true;
     }
-
 
     void Scene::backup(){
         int undo_stack_size = 5;
@@ -137,7 +155,7 @@ namespace ModeX{
     void Scene::undo(){
         if (root_mode.undo_id == root_mode.undo_begin) {
             Log::add("Undo stack is empty");
-            return;                                                                           
+            return;
         }
         std::string dir = root_mode.working_directory + "undo" + std::to_string(root_mode.undo_id);
 
@@ -158,7 +176,7 @@ namespace ModeX{
         God::xcf.load_multimesh(dir + "/geom", true);
         God::xcf.load_multimesh(dir + "/mesh", true);
         root_mode.undo_id--;
-        Commands(root_mode.sub_mode(),false);
+        Commands(root_mode.sub_mode(), false);
     }
 
     bool Scene::xcf_is_valid_for_editing(){
@@ -176,100 +194,76 @@ namespace ModeX{
         {// rendering of the geom object
 
             {// geom points are invisible by default to make it easier to pick triangles
-                God::layers["geomPts"].visible = false;
-                static_cast<PointSetLayer&>(God::layers["geomPts"]).point_renderer.radius_in_pixel = 5;
+                Layers::geom_points().set_default_values();
+                Layers::geom_points().visible = false;
+                Layers::geom_points().point_renderer.radius_in_pixel = 5;
             }
             {// geom triangles are rendered as plain
-                God::layers["geomTri"].visible = true;
+                Layers::geom_surface().set_default_values();
+                Layers::geom_surface().visible = true;
             }
 
             {// geom features are rendered by ids 
-                God::layers["geomEdges"].visible = true;
-                God::layers["geomEdges"].bind_attribute(root.xcf["geom"].polylines[""].attr_edges["feat_id"]);
-                auto& er = static_cast<PolyLineLayer&>(God::layers["geomEdges"]).edge_renderer;
+                Layers::geom_feature().set_default_values();
+                Layers::geom_feature().visible = true;
+                Layers::geom_feature().bind_attribute(root.xcf["geom"].polylines[""].attr_edges["feature_id"]);
             }
 
-            {// geomLock is created if needed, bound to locked vertices, and masked to show only locked vertices 
-                if (!God::layers.contains("geomLock")){
-                    PointSetLayer& layer = God::layers.add<PointSetLayer>("geomLock", God::layers.find_group_ptr("geom")->id);
-                    layer.group = 0;
-                    layer.init(root.xcf["mesh"].pointset);
-                }
-
-                PointAttribute<int> touch_lock("lock", God::xcf["geom"].pointset_attributes, God::xcf["geom"].pointset, 0);
-                God::layers["geomLock"].bind_attribute(root.xcf["geom"].pointset.attr_points["lock"]);
-
-                {
-                    auto& layer = static_cast<PointSetLayer&>(God::layers["geomLock"]);
-                    layer.point_renderer.radius_in_pixel = 10;
-                    layer.skip_value = 0;
-                    layer.mask = true;
-                    layer.update();
-                }
+            {
+                Layers::geom_anchor().set_default_values();
+                Layers::geom_anchor().mask = true;
+                Layers::geom_anchor().skip_value = false;
+                Layers::geom_anchor().bind_attribute(root.xcf["geom"].pointset.attr_points["anchor"]);
+                Layers::geom_anchor().point_renderer.radius_in_pixel = 10;
             }
+
         }
 
         {// rendering of the hexahedral mesh
             {// hex points are shown with their lock attribute
-                God::layers["meshLock"].visible = true;
-                PointAttribute<bool> lock("lock", God::xcf["mesh"].hexahedra[""].attributes, God::xcf["mesh"].hexahedra[""].mesh, false);
-                God::layers["meshLock"].bind_attribute(root.xcf["mesh"].hexahedra[""].attr_points["lock"]);
+                Layers::mesh_lock().visible = true;
+                Layers::mesh_lock().bind_attribute(mesh_hexahedra_id.attr_points["lock"]);
+
                 {
-                    auto& layer = static_cast<PointSetLayer&>(God::layers["meshPts"]);
-                    layer.point_renderer.radius_in_pixel = 10;
-                    glDeleteTextures(1, &layer.point_renderer.colormap_texture);
-                    layer.point_renderer.colormap = Colormap::RAINBOW;
-                    layer.point_renderer.auto_range = false;
-                    layer.mask = true;
-                    layer.skip_value = 0;
-                    layer.point_renderer.texture_range[0] = 0;
-                    layer.point_renderer.texture_range[1] = 1;
-                    load_colormap(layer.point_renderer.colormap, layer.point_renderer.colormap_texture);
+                    Layers::mesh_lock().point_renderer.radius_in_pixel = 10;
+                    Layers::mesh_lock().mask = true;
+                    Layers::mesh_lock().skip_value = 0;
                 }
             }
 
-            {// hex points are shown with their lock attribute
-                God::layers["meshPts"].visible = true;
-                PointAttribute<bool> lock("lock", God::xcf["mesh"].hexahedra[""].attributes, God::xcf["mesh"].hexahedra[""].mesh, false);
-                God::layers["meshPts"].bind_attribute(root.xcf["mesh"].pointset.attr_points["lock"]);
-                PointAttribute<int> emb_dim("emb_dim", God::xcf["mesh"].hexahedra[""].attributes, God::xcf["mesh"].hexahedra[""].mesh, -1);
+            {// hex points are shown with their emb attribute
+                Layers::mesh_emb().visible = true;
+                
+                Layers::mesh_emb().bind_attribute(mesh_hexahedra_id.attr_points["emb"]);
 
                 {
-                    auto& layer = static_cast<PointSetLayer&>(God::layers["meshPts"]);
-                    layer.point_renderer.radius_in_pixel = 10;
-                    glDeleteTextures(1, &layer.point_renderer.colormap_texture);
-                    layer.point_renderer.colormap = Colormap::RAINBOW;
-                    layer.point_renderer.auto_range = false;
-                    layer.mask = true;
-                    layer.skip_value = 0;
-                    layer.point_renderer.texture_range[0] = 0;
-                    layer.point_renderer.texture_range[1] = 1;
-                    load_colormap(layer.point_renderer.colormap, layer.point_renderer.colormap_texture);
+                    Layers::mesh_emb().point_renderer.radius_in_pixel = 8;
+                    glDeleteTextures(1, &Layers::mesh_emb().point_renderer.colormap_texture);
+                    Layers::mesh_emb().point_renderer.colormap = Colormap::RAINBOW;
+                    Layers::mesh_emb().point_renderer.auto_range = false;
+                    Layers::mesh_emb().point_renderer.texture_range[0] = 0;
+                    Layers::mesh_emb().point_renderer.texture_range[1] = 2;
+                    load_colormap(Layers::mesh_emb().point_renderer.colormap, Layers::mesh_emb().point_renderer.colormap_texture);
                 }
             }
+
 
 
             {// hexahedra arr shown with their block id
-                God::layers["meshHex"].visible = true;
-                God::layers["meshHex"].bind_attribute(root.xcf["mesh"].hexahedra[""].attr_cells["block_id"]);
-                HexahedraLayer& layer = static_cast<HexahedraLayer&>(God::layers["meshHex"]);
-                glDeleteTextures(1, &layer.tri_renderer.colormap_texture);
-                layer.tri_renderer.colormap = Colormap::COOLWARM;
-                load_colormap(layer.tri_renderer.colormap, layer.tri_renderer.colormap_texture);
+                Layers::mesh_block().visible = true;
+                Layers::mesh_block().bind_attribute(mesh_hexahedra_id.attr_cells["block"]);
+                //HexahedraLayer& layer = static_cast<HexahedraLayer&>(God::layers["meshHex"]);
+                glDeleteTextures(1, &Layers::mesh_block().tri_renderer.colormap_texture);
+                Layers::mesh_block().tri_renderer.colormap = Colormap::COOLWARM;
+                load_colormap(Layers::mesh_block().tri_renderer.colormap, Layers::mesh_block().tri_renderer.colormap_texture);
             }
 
             {// mesh edges are rendered with plain style
-                if (!God::layers.contains("meshEdges")){
-                    PolyLineLayer& layer = God::layers.add<PolyLineLayer>("meshEdges", God::layers.find_group_ptr("mesh")->id);
-                    layer.init(root.xcf["mesh"].polylines[""]);
-                }
-                God::layers["meshEdges"].visible = true;
+                Layers::mesh_edges().visible = true;
             }
         }
-        
-        for (auto& group : God::layers.groups)
-            if (group.name == "mesh")
-                group.blend_op = Group::BlendOp::AVERAGE;
+
+        God::layers.groups.find_group_ptr("mesh")->blend_op = Group::BlendOp::AVERAGE;
     }
 
     // manage import/load/write of project
@@ -288,25 +282,60 @@ namespace ModeX{
     void Scene::load_project(std::string directory){
         reset_xcf();
         const std::filesystem::path project_dir{ directory };
-        load_mm_with_default_layers((project_dir / "geom").string());
-        load_mm_with_default_layers((project_dir / "mesh").string());
 
-        {// point set
-            HexahedraLayer& layer = God::layers.add<HexahedraLayer>("meshLock", 0);
-            layer.init(root.xcf["mesh"].hexahedra[""]);
+        // load the geometry
+        {
+            God::xcf.load_multimesh((project_dir / "geom").string(), true);
+            look_at_pointset(God::xcf["geom"].pointset);
+
+            int group = God::layers.groups.add_group("geom");
+            {// point set
+                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_points", group);
+                layer.init(geom_points_id);
+            }
+            {
+                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_anchor", group);
+                layer.init(geom_points_id);
+            }
+            {
+                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("geom_feature", group);
+                layer.init(geom_polyline_id);
+            }
+            {
+                TrianglesLayer& layer = God::layers.add<TrianglesLayer>("geom_surface", group);
+                layer.init(geom_triangles_id);
+            }
         }
 
+        //load_mm_with_default_layers((project_dir / "mesh").string());
+        {
+            God::xcf.load_multimesh((project_dir / "mesh").string(), true);
+            int group = God::layers.groups.add_group("mesh");
 
-
-
-        Hexahedra& hex = God::xcf["mesh"].hexahedra[""].mesh;
-        God::xcf["mesh"].polylines.clear();
-        God::xcf["mesh"].polylines.try_emplace("");
-        PolyLine& pl = God::xcf["mesh"].polylines[""].mesh;
-        pl.points = hex.points;
-
-        //EdgeAttribute<int> edge2halfedge("hex_halfedge", God::xcf["mesh"].polylines[""].attributes, God::xcf["mesh"].polylines[""].mesh);
-        //generate_edge_graph(hex, pl);
+            {// reset edges
+                Hexahedra& hex = mesh_hexahedra_id;
+                God::xcf["mesh"].polylines.clear();
+                God::xcf["mesh"].polylines.try_emplace("");
+                PolyLine& pl = God::xcf["mesh"].polylines[""].mesh;
+                pl.points = hex.points;
+            }
+            {
+                PointSetLayer& layer = God::layers.add<PointSetLayer>("mesh_emb", group);
+                layer.init(mesh_points_id);
+            }
+            {
+                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("mesh_edges", group);
+                layer.init(mesh_polyline_id);
+            }
+            {
+                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_lock", group);
+                layer.init(mesh_hexahedra_id);
+            }
+            {
+                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_block", group);
+                layer.init(mesh_hexahedra_id);
+            }
+        }
         update_hex();
         restore_default_scene_rendering();
     }
