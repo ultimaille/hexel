@@ -119,17 +119,24 @@ struct GroupManager {
 
 struct LayerManager : Registry<Layer> {
 
-    template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
+    // TODO can move to Registry !
+    template <typename T = Layer, typename Pred>
+    std::optional<std::reference_wrapper<T>> find_pred(Pred &&pred) {
         static_assert(std::is_base_of_v<Layer, T>);
 
         for (auto& [name, obj] : items) {
-            if (obj->id == id) {
-                if (auto match = obj->as_opt<T>())
+            if (auto match = obj->as_opt<T>()) {
+                T& layer = match.value().get();
+                if (pred(layer))
                     return match;
             }
         }
 
         return std::nullopt;
+    }
+
+    template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
+        return find_pred<T>([id](T &layer) { return layer.id == id; });
     }
 
     template<class T> T& add(std::string str, int group)  { 
