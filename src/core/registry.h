@@ -68,6 +68,22 @@ struct Registry {
         return items.empty();
     }
 
+    auto begin() {
+        return items.begin();
+    }
+
+    auto end() {
+        return items.end();
+    }
+
+    auto begin() const {
+        return items.begin();
+    }
+
+    auto end() const {
+        return items.end();
+    }
+
 protected:
     struct Element {
         std::string name;

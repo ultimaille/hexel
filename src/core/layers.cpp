@@ -28,16 +28,19 @@ void LayerManager::handle(Event event) {
     // Manage lifecycle events (KILLED MESH)
     if (event.what_happened == Event::KILLED) {
         for (int i = 0; i < this->size(); i) {
-            if ((*this)[i].contains(event.who))
+            auto mesh_layer_opt = (*this)[i].as_opt<MeshLayer>();
+            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh == event.who)
                 kill(i);
             else 
                 i++;
         }
     }
     if (event.what_happened == Event::UPDATED) {
-        for (auto& shad : items)
-            if (shad.object->contains(event.who))
+        for (auto& shad : items) {
+            auto mesh_layer_opt = shad.object->as_opt<MeshLayer>();
+            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh == event.who)
                 shad.object->reset();
+        }
     }
 }
 

@@ -14,7 +14,6 @@ struct Layer {
     virtual void render() = 0;
     virtual void destroy();
 
-    virtual bool contains(Path path) const { return false; }
 
     template <typename T>
     std::optional<std::reference_wrapper<T>> as_opt() {
@@ -49,7 +48,6 @@ struct MeshLayer : public Layer {
 
 
     virtual void bind_attribute(AttributePath attr_id) = 0;
-    bool contains(Path path) const final override { return mesh == path; }
     inline bool attr_active() const { return (ContainerBase *)attr_id != nullptr; } // deso pour le jeu de mot
 
     virtual AttributeBase::TYPE primitive_type() = 0;
