@@ -9,7 +9,7 @@ struct TrianglesLayer : public MeshLayer {
     void reset() override;
     void do_init() override;
     void render();
-    void bind_attribute(AttributePath attr_id);
+    void bind_attribute(AttributePath attr_id) override;
     void destroy();
 
     template<class T> bool update_typed();
