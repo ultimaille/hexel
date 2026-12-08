@@ -11,7 +11,6 @@
 
 using namespace UM;
 
-// void DrawThinSection(const char *id, bool &section_open, void (*draw_content)()) {
 static void DrawThinSection(const char *id, bool &section_open, const std::function<void()> &draw_content) {
     ImGui::PushID(id);
 

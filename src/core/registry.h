@@ -6,7 +6,7 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
-#include <map>
+#include <optional>
 
 // Registry<T> is a lightweight named container for polymorphic objects (=> all stored types must inherit from T).
 //
@@ -23,6 +23,47 @@ template<class T>
 struct Registry {
     bool contains(const std::string& name) const {
         return find(name) != -1;
+    }
+
+    template <typename SubT = T, typename Pred>
+    std::vector<std::reference_wrapper<SubT>> find_all(Pred&& pred) {
+        static_assert(std::is_base_of_v<T, SubT>);
+
+        std::vector<std::reference_wrapper<SubT>> result;
+        for (auto& [name, obj] : items) {
+            if (auto* ptr = dynamic_cast<SubT*>(obj.get())) {
+                if (pred(*ptr))
+                    result.emplace_back(*ptr);
+            }
+        }
+
+        return result;
+    }
+
+    template <typename SubT = T, typename Pred>
+    std::optional<std::reference_wrapper<SubT>> find_first_opt(Pred&& pred) {
+        static_assert(std::is_base_of_v<T, SubT>);
+
+        for (auto& [name, obj] : items) {
+            if (auto* ptr = dynamic_cast<SubT*>(obj.get())) {
+                if (pred(*ptr))
+                    return *ptr;
+            }
+        }
+
+        return std::nullopt;
+    }
+
+    template <typename SubT = T, typename Pred>
+    T& find_first(Pred&& pred) {
+        if (auto match = find_first_opt<T>(std::forward<Pred>(pred)))
+            return match->get();
+
+        throw std::runtime_error("Layer not found.");
+    }
+
+    std::optional<std::reference_wrapper<T>> find_by_name(const std::string &name) {
+        return find_first_opt([&name](const T &e) { return e.name == name; });
     }
 
     int find(const std::string& name) const {

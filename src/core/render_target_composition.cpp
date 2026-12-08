@@ -87,9 +87,9 @@ void RenderTargetComposition::bind(int group_id) {
 }
 
 void RenderTargetComposition::render_groups() {
-    for (auto &group : God::layers.groups) {
-        bind(group.id);
-        God::layers.render(group.id);
+    for (auto &[name, group] : God::layers.groups) {
+        bind(group->id);
+        God::layers.render(group->id);
     }
 }
 

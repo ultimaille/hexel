@@ -66,43 +66,21 @@ void LayerManager::kill(std::string layer_name){
     kill(idx);
 }
 
-template <typename Pred>
-std::optional<std::reference_wrapper<Group>> GroupManager::find_first_opt(Pred &&pred) {
-    for (auto &group : groups) {
-        if (pred(group))
-            return std::ref(group);
-    }
-    return std::nullopt;
-}
-
-template <typename Pred>
-std::vector<std::reference_wrapper<Group>> GroupManager::find_all(Pred &&pred) {
-    std::vector<std::reference_wrapper<Group>> result;
-    for (auto &group : groups) {        
-        if (pred(group))
-            result.push_back(std::ref(group));
-    }
-
-    return result;
-}
-
-std::optional<std::reference_wrapper<Group>> GroupManager::find_by_name(const std::string &name) {
-    return find_first_opt([&name](const Group &g) { return g.name == name; });
-}
-
 std::optional<std::reference_wrapper<Group>> GroupManager::find_by_id(int id) {
     return find_first_opt([&id](const Group &g) { return g.id == id; });
 }
 
 int GroupManager::add_group(const std::string& name) {
-    groups.emplace_back(max_group++, Group::BlendOp::NONE, name);
+    auto &group = emplace_back<Group>(name);
+    group.name = name;
+    group.id = max_group++;
     return max_group - 1;
 }
 
 void GroupManager::remove_group(int group_id) {
-    auto it = std::find_if(groups.begin(), groups.end(), [&group_id](const auto &g) { return g.id == group_id; });
-    if (it != groups.end())
-        groups.erase(it);
+    auto it = std::find_if(begin(), end(), [&group_id](const auto &elt) { return elt.object->id == group_id; });
+    if (it != end())
+        erase((*it).name);
 }
 
 bool LayerManager::is_group_empty(int group_id) {

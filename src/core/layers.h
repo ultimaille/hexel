@@ -75,14 +75,12 @@ struct Group {
     BlendOp blend_op;
     std::string name;
     bool visible = true;
+
 };
 
-struct GroupManager {
+struct GroupManager : Registry<Group> {
 
 
-    template <typename Pred> std::optional<std::reference_wrapper<Group>> find_first_opt(Pred &&pred);
-    template <typename Pred> std::vector<std::reference_wrapper<Group>> find_all(Pred &&pred);
-    std::optional<std::reference_wrapper<Group>> find_by_name(const std::string &name);
     std::optional<std::reference_wrapper<Group>> find_by_id(int id);
 
     // dsl pour le wrapper, mais j'ai besoin d'un truc qui fonctionne
@@ -94,68 +92,15 @@ struct GroupManager {
 
     int add_group(const std::string& name);
     void remove_group(int group_id);
-
-    int size() { return static_cast<int>(groups.size()); }
-
-    Group& operator[](std::size_t index) {
-        return groups[index];
-    }
-
-    bool empty() { return groups.empty(); }
-
-    auto begin() { return groups.begin(); }
-    auto end()   { return groups.end(); }
-
-    auto begin() const { return groups.begin(); }
-    auto end()   const { return groups.end(); }
-
+    
     private:
-    std::vector<Group> groups;
     static inline int max_group = 0;
 
 };
 
 struct LayerManager : Registry<Layer> {
 
-    // TODO can move to Registry !
-    template <typename T = Layer, typename Pred>
-    std::vector<std::reference_wrapper<T>> find_all(Pred &&pred) {
-        static_assert(std::is_base_of_v<Layer, T>);
 
-        std::vector<std::reference_wrapper<T>> result;
-        for (auto& [name, obj] : items) {
-            if (auto match = obj->as_opt<T>()) {
-                T& layer = match.value().get();
-                if (pred(layer))
-                    result.push_back(match.value());
-            }
-        }
-
-        return result;
-    }
-
-    template <typename T = Layer, typename Pred>
-    std::optional<std::reference_wrapper<T>> find_first_opt(Pred&& pred) {
-        static_assert(std::is_base_of_v<Layer, T>);
-
-        for (auto& [name, obj] : items) {
-            if (auto match = obj->template as_opt<T>()) {
-                T& layer = match->get();
-                if (pred(layer))
-                    return *match;
-            }
-        }
-
-        return std::nullopt;
-    }
-
-    template <typename T = Layer, typename Pred>
-    T& find_first(Pred&& pred) {
-        if (auto match = find_match<T>(std::forward<Pred>(pred)))
-            return match->get();
-
-        throw std::runtime_error("Layer not found.");
-    }
 
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
         return find_first_opt<T>([id](T &layer) { return layer.id == id; });
