@@ -42,8 +42,8 @@
     void HexahedraLayer::prepare_data_without_attribute(
         Triangles& tri, FacetAttribute<bool>& visible_tri, CornerAttribute<float>& value_tri, FacetAttribute<int>& primitive_id
     ){
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
         tri.points.create_points(hex.ncorners());
         tri.create_facets(2 * hex.nfacets());
@@ -67,10 +67,10 @@
         FacetAttribute<bool> visible_tri(tri, true);
         FacetAttribute<int> primitive_id(tri, 0);
         CornerAttribute<float> value_tri(tri, 0);
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
-        CellAttribute<T> value_hex(attr_id.name(), attr, hex);
+        CellAttribute<T> value_hex(attr_path.name(), attr, hex);
         prepare_data_without_attribute(tri, visible_tri, value_tri, primitive_id);
         for (auto h : tri.iter_halfedges()) value_tri[h] = value_hex[h / 36];
         tri_renderer.update(tri, visible_tri, value_tri, primitive_id);
@@ -81,10 +81,10 @@
         FacetAttribute<bool> visible_tri(tri, true);
         FacetAttribute<int> primitive_id(tri, 0);
         CornerAttribute<float> value_tri(tri, 0);
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
-        CellFacetAttribute<T> value_hex(attr_id.name(), attr, hex);
+        CellFacetAttribute<T> value_hex(attr_path.name(), attr, hex);
         prepare_data_without_attribute(tri, visible_tri, value_tri, primitive_id);
         for (auto h : tri.iter_halfedges()) value_tri[h] =  value_hex[h / 6];
         tri_renderer.update(tri, visible_tri, value_tri, primitive_id);
@@ -95,10 +95,10 @@
         FacetAttribute<bool> visible_tri(tri, true);
         FacetAttribute<int> primitive_id(tri, 0);
         CornerAttribute<float> value_tri(tri, 0);
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
-        CellCornerAttribute<T> value_hex(attr_id.name(), attr, hex);
+        CellCornerAttribute<T> value_hex(attr_path.name(), attr, hex);
         prepare_data_without_attribute(tri, visible_tri, value_tri, primitive_id);
         int map[2][3] = { {0,1,2},{2,3,0} };
         for (auto f : hex.iter_facets())
@@ -111,11 +111,11 @@
         FacetAttribute<bool> visible_tri(tri, true);
         FacetAttribute<int> primitive_id(tri, 0);
         CornerAttribute<float> value_tri(tri, 0);
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
 
-        CellCornerAttribute<T> value_hex(attr_id.name(), attr, hex);
+        CellCornerAttribute<T> value_hex(attr_path.name(), attr, hex);
 
         tri.points.create_points(3*hex.nhalfedges());
         tri.create_facets(hex.nhalfedges());
@@ -144,12 +144,12 @@
         FacetAttribute<bool> visible_tri(tri, true);
         FacetAttribute<int> primitive_id(tri, 0);
         CornerAttribute<float> value_tri(tri, 0);
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
 
         Log::add("::update_data_for_scalar_point_attribute(");
-        PointAttribute<T> value_hex(attr_id.name(), attr, hex);
+        PointAttribute<T> value_hex(attr_path.name(), attr, hex);
         prepare_data_without_attribute(tri, visible_tri, value_tri, primitive_id);
         int map[2][3] = { {0,1,2},{2,3,0} };
         for (auto f : hex.iter_facets())
@@ -158,10 +158,10 @@
     }
 
     template<class T> void HexahedraLayer::update_data_for_scalar_point_attribute_as_sphere(){
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
-        PointAttribute<T> value(attr_id.name(), attr, hex);
+        PointAttribute<T> value(attr_path.name(), attr, hex);
         PointAttribute<float> value_float(hex);
         PointAttribute<bool> visible_pts(hex,false);
         FOR(v, hex.nverts()) value_float[v] = value[v];
@@ -191,7 +191,7 @@
 
 
     template<class T> bool HexahedraLayer::update_typed() {
-            auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_id);
+            auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_path);
             if (ptr == nullptr)
                 return false;
 
@@ -241,8 +241,8 @@
 
 
     void HexahedraLayer::reset() {
-        Hexahedra& hex = mesh;
-        VolumeAttributes& attr = mesh;
+        Hexahedra& hex = mesh_path;
+        VolumeAttributes& attr = mesh_path;
 
         // God::shaders.create_if_needed(std::string(SHADERS_DIR), "triangle");
         // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
@@ -280,19 +280,19 @@
         point_renderer.destroy();
     }
 
-    void HexahedraLayer::bind_attribute(AttributePath p_attr_id) {
-        attr_id = p_attr_id;
+    void HexahedraLayer::bind_attribute(AttributePath p_attr_path) {
+        attr_path = p_attr_path;
 
-        VolumeAttributes& attr = mesh;
+        VolumeAttributes& attr = mesh_path;
 
         if (attr_active()) {
-            if (attr_id.kind() == AttributeBase::CELLS)
+            if (attr_path.kind() == AttributeBase::CELLS)
                 rt = RenderType::CELL;
-            else if (attr_id.kind() == AttributeBase::CELLFACETS)
+            else if (attr_path.kind() == AttributeBase::CELLFACETS)
                 rt = RenderType::FACET;
-            else if (attr_id.kind() == AttributeBase::CELLCORNERS) {
+            else if (attr_path.kind() == AttributeBase::CELLCORNERS) {
                 if (rt!= RenderType::CORNER_GLYPH) rt = RenderType::CORNER;
-            } else if (attr_id.kind() == AttributeBase::POINTS)
+            } else if (attr_path.kind() == AttributeBase::POINTS)
                 rt = RenderType::POINT;
         } else {
             rt = PLAIN;

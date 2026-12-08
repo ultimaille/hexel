@@ -10,7 +10,7 @@ MultiMeshPath::Surfaces::Surface FeedBack3D::tri_id(){ return root.xcf[name].tri
 
 void FeedBack3D::activate(){
     God::xcf.add(name);
-    int group = God::layers.groups.add_group(name);
+    God::layers.groups.add_group(name);
     MultiMesh& mm = root.xcf[name];
     mm.polylines.try_emplace("");
     mm.polylines[""].mesh.points = mm.pointset;
@@ -22,20 +22,20 @@ void FeedBack3D::activate(){
     FacetAttribute<double> tri_value("value", mm.triangles[""].attributes, mm.triangles[""].mesh);
 
     {// point set
-        PointSetLayer& layer = God::layers.add<PointSetLayer>(name + "_points", group);
+        PointSetLayer& layer = God::layers.add<PointSetLayer>(name + "_points", name);
         layer.init(pts_id());
         layer.set_default_values();
         layer.point_renderer.radius_in_pixel = 5;
         FOR(d,3) layer.point_renderer.color[d] = d==2?1.:0;
     }
     {
-        PolyLineLayer& layer = God::layers.add<PolyLineLayer>(name + "_edges", group);
+        PolyLineLayer& layer = God::layers.add<PolyLineLayer>(name + "_edges", name);
         layer.init(pl_id());
         layer.set_default_values();
         FOR(d, 3) layer.edge_renderer.color[d] = d == 2 ? 1. : 0;
     }
     {
-        TrianglesLayer& layer = God::layers.add<TrianglesLayer>(name + "_triangles", group);
+        TrianglesLayer& layer = God::layers.add<TrianglesLayer>(name + "_triangles", name);
         layer.init(tri_id());
         //layer.tri_renderer.cull_mode = 1;
         layer.set_default_values();

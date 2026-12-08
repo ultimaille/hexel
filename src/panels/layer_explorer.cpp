@@ -38,9 +38,9 @@ void LayerExplorer::reorder_layers(int from, int to) {
     // Eventually change the layer group 
     auto &layer_from = God::layers[from];
     auto &layer_to = God::layers[to];
-    int old_group = layer_from.group;
-    int working_group = layer_to.group;
-    layer_from.group = working_group;
+    const std::string old_group = layer_from.group_name;
+    const std::string working_group = layer_to.group_name;
+    layer_from.group_name = working_group;
 
     if (God::layers.is_group_empty(old_group))
         God::layers.groups.remove_group(old_group);
@@ -48,7 +48,7 @@ void LayerExplorer::reorder_layers(int from, int to) {
     int step = (from < to) ? 1 : -1;
 
     for (int i = from; i != to; i += step) {
-        if (God::layers[i].group != working_group)
+        if (God::layers[i].group_name != working_group)
             continue;
 
         int next = i + step;
@@ -65,7 +65,7 @@ void LayerExplorer::draw_layer_gui() {
     sync_layer_from_property();
 
     std::vector<std::string> to_kill;
-    int add_ssao_to_group = -1; // layers are added after the table: layer_pressed is sized for this frame's layers
+    std::string add_ssao_to_group = ""; // layers are added after the table: layer_pressed is sized for this frame's layers
 
     ImGui::Begin("LayersConfig", nullptr);
 
@@ -75,17 +75,18 @@ void LayerExplorer::draw_layer_gui() {
 
         for (int i = 0; i < God::layers.groups.size(); ++i) {
             auto &group = God::layers.groups[i];
+            std::string group_name = God::layers.groups.ith_name(i);
 
             // Check whether all layers are pressed or not ?
             bool all_pressed = true;
             for (int l = 0; l < God::layers.size(); ++l) {
                 Layer &layer = God::layers[l];
-                if (layer.group == group.id) {
+                if (layer.group_name == group_name) {
                     all_pressed &= layer_pressed[l];
                 }
             }
 
-            ImGui::PushID(("widget_group_" + std::to_string(group.id)).c_str());
+            ImGui::PushID(("widget_group_" + group_name).c_str());
 
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
@@ -97,7 +98,7 @@ void LayerExplorer::draw_layer_gui() {
                 ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.15f, 0.6f, 0.15f, 1.0f));
             }
 
-            bool is_tree_node_group_open = ImGui::TreeNodeEx(label(group.name, "group_" + std::to_string(group.id)), flag(false, false));
+            bool is_tree_node_group_open = ImGui::TreeNodeEx(label(group_name, "group_" + group_name), flag(false, false));
 
             if (all_pressed)
                 ImGui::PopStyleColor(3);
@@ -105,8 +106,8 @@ void LayerExplorer::draw_layer_gui() {
             bool is_tree_node_group_clicked = ImGui::IsItemClicked(ImGuiMouseButton_Right);
             bool is_tree_node_group_mouse_released = ImGui::IsMouseReleased(ImGuiMouseButton_Left) && ImGui::IsItemHovered();
 
-            static std::unordered_map<int, bool> group_was_open;
-            bool& was_open = group_was_open[group.id];
+            static std::unordered_map<std::string, bool> group_was_open;
+            bool& was_open = group_was_open[group_name];
             bool is_tree_node_group_status_changed = is_tree_node_group_open != was_open;
             // Only update this on mouse release, because switch selected layer is made on mouse release to not conflict with drag & drop
             // Check whether tree status open / close changed must be verified at the time of mouse release
@@ -116,7 +117,7 @@ void LayerExplorer::draw_layer_gui() {
             // Drag source
             if (ImGui::BeginDragDropSource()) {
                 ImGui::SetDragDropPayload("NODE_INDEX", &i, sizeof(int));
-                ImGui::Text("%s", ("Move group " + std::to_string(group.id)).c_str());
+                ImGui::Text("%s", ("Move group " + group_name).c_str());
                 ImGui::EndDragDropSource();
             }
 
@@ -128,7 +129,7 @@ void LayerExplorer::draw_layer_gui() {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("NODE_INDEX")) {
                     int source = *(int*)payload->Data;
                     if (source != i && source >= 0 && source < (int)God::layers.groups.size()) {
-                        std::swap(God::layers.groups[source], God::layers.groups[i]);
+                        God::layers.groups.swap(source, i);
                     }
                 }
 
@@ -137,8 +138,8 @@ void LayerExplorer::draw_layer_gui() {
                     int source = *(int*)payload->Data;
                     if (source >= 0 && source < (int)God::layers.size()) {
                         auto &layer = God::layers[source];
-                        int old_group = layer.group;
-                        layer.group = God::layers.groups[i].id;
+                        const std::string old_group = layer.group_name;
+                        layer.group_name = God::layers.groups.ith_name(i);
                         // Eventually remove group
                         if (God::layers.is_group_empty(old_group))
                             God::layers.groups.remove_group(old_group);
@@ -173,7 +174,7 @@ void LayerExplorer::draw_layer_gui() {
 
                 ImGui::Separator();
                 if (ImGui::Selectable("Add SSAO")) { // at the end of the group: post-processes what the group drew before it
-                    add_ssao_to_group = group.id;
+                    add_ssao_to_group = group_name;
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::EndPopup();
@@ -183,7 +184,7 @@ void LayerExplorer::draw_layer_gui() {
             if (!was_dropped_group && is_tree_node_group_mouse_released && !is_tree_node_group_status_changed) {
                 for (int l = 0; l < God::layers.size(); ++l) {
                     Layer &layer = God::layers[l];
-                    if (layer.group == group.id) {
+                    if (layer.group_name == group_name) {
                         layer_pressed[l] = !all_pressed;
                     }
                 }
@@ -194,7 +195,7 @@ void LayerExplorer::draw_layer_gui() {
 
 
                     Layer &layer = God::layers[l];
-                    if (layer.group == group.id) {
+                    if (layer.group_name == group_name) {
 
                         ImGui::TableNextRow();
                         ImGui::PushID(("tree_node_layer_" + std::to_string(l)).c_str());
@@ -293,7 +294,7 @@ void LayerExplorer::draw_layer_gui() {
         God::layers.kill(layer_name);
     }
 
-    if (add_ssao_to_group != -1) { // a new layer goes last in the registry, hence last in its group
+    if (!add_ssao_to_group.empty()) { // a new layer goes last in the registry, hence last in its group
         std::string layer_name = "SSAO";
         for (int i = 1; God::layers.find(layer_name) != -1; ++i)
             layer_name = "SSAO_" + std::to_string(i);
@@ -308,8 +309,13 @@ void LayerExplorer::draw_layer_gui() {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_NODE_INDEX")) {
             int source = *(int*)payload->Data;
             if (source >= 0 && source < (int)God::layers.size()) {
-                int new_group_id = God::layers.groups.add_group("misc");
-                God::layers[source].group = new_group_id;
+                std::string misc_group_name = "misc";
+                int misc_num = 0;
+                while (God::layers.groups.contains(misc_group_name)) {
+                    misc_group_name = "misc_" + std::to_string(++misc_num);
+                }
+                God::layers.groups.add_group(misc_group_name);
+                God::layers[source].group_name = misc_group_name;
             }
         }
         ImGui::EndDragDropTarget();

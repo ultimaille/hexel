@@ -22,7 +22,7 @@ struct CorePickFacetInteractor : public Interactor {
         Picker picker;
         auto pr = picker.at(p)[0];
 
-        if (pr.mesh_id != hex_path) return;
+        if (pr.mesh_path != hex_path) return;
 
         // Picking
         facet_id = pr.filtered_primitive_id(hex_path, AttributeBase::CELLFACETS);
@@ -140,8 +140,9 @@ struct CoreTestMode : public Mode {
         // - layer is type of default layer according to mesh type
         // - init is made automatically
         // 
-        int group_id = God::layers.groups.add_group("box_group");
-        auto &hex_layer = God::layers.add<HexahedraLayer>("box", group_id); // TODO here get default layer for hex ?
+        const std::string group_name = "box_group";
+        God::layers.groups.add_group(group_name);
+        auto &hex_layer = God::layers.add<HexahedraLayer>("box", group_name); // TODO here get default layer for hex ?
         hex_layer.init(hex_path);
 
         // Configure layer

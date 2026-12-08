@@ -30,31 +30,37 @@ void RenderTargetComposition::blend(GLuint a, GLuint b, Group::BlendOp blend_op)
 }
 
 void RenderTargetComposition::begin() {
-    auto has_visible_layer = [](const Group &group) {
+    auto has_visible_layer = [](const std::string &name, const Group &group) {
         if (!group.visible) return false;
-        for (Layer &layer : God::layers.from_group(group.id))
+        for (Layer &layer : God::layers.from_group(name))
             if (layer.visible) return true;
         return false;
     };
 
     // which groups need their own render target this frame
-    std::set<int> needed;
-    int owner = -1;
+    std::set<std::string> needed;
+    std::string owner = "";
     for (int i = 0; i < God::layers.groups.size(); ++i) {
         auto &group = God::layers.groups[i];
-        if (i == 0 || group.blend_op != Group::BlendOp::NONE)
-            owner = group.id;
-        if (has_visible_layer(group))
+        const std::string group_name = God::layers.groups.ith_name(i);
+
+        if (has_visible_layer(group_name, group)) {
+            if (i == 0 || group.blend_op != Group::BlendOp::NONE)
+                owner = group_name;
+
             needed.insert(owner);
+        }
     }
 
     // the first group draws straight into the composite when it does not bleny to avoid an extra copy
-    direct_group = -1;
+    direct_group = "";
     if (!God::layers.groups.empty()) {
         auto &first = God::layers.groups[0];
-        if (first.blend_op == Group::BlendOp::NONE && needed.contains(first.id)) {
-            direct_group = first.id;
-            needed.erase(first.id);
+        const std::string first_group_name = God::layers.groups.ith_name(0);
+
+        if (first.blend_op == Group::BlendOp::NONE && needed.contains(first_group_name)) {
+            direct_group = first_group_name;
+            needed.erase(first_group_name);
         }
     }
 
@@ -62,8 +68,8 @@ void RenderTargetComposition::begin() {
     std::erase_if(targets, [&](const auto &p) { return !needed.contains(p.first); });
 
     // create missing targets, resize stale ones
-    for (int id : needed) {
-        auto [it, inserted] = targets.try_emplace(id);
+    for (const std::string name : needed) {
+        auto [it, inserted] = targets.try_emplace(name);
         RenderTarget &t = it->second;
         if (inserted)
             t.init(width, height);
@@ -73,43 +79,43 @@ void RenderTargetComposition::begin() {
     }
 }
 
-void RenderTargetComposition::bind(int group_id) {
+void RenderTargetComposition::bind(const std::string &group_name) {
     // Only bind framebuffer if the target exists for group
     // This behavior implicitly don't bind if there is no blending,
     // enabling drawing in the same render target
-    if (group_id == direct_group) {
+    if (group_name == direct_group) {
         composite.clear(background_color[0], background_color[1], background_color[2], background_color[3]); // clear & bind framebuffer
-        cur_target = group_id;
-    } else if (targets.contains(group_id)) {
-        targets[group_id].clear(background_color[0], background_color[1], background_color[2], background_color[3]); // clear & bind framebuffer
-        cur_target = group_id;
+        cur_target = group_name;
+    } else if (targets.contains(group_name)) {
+        targets[group_name].clear(background_color[0], background_color[1], background_color[2], background_color[3]); // clear & bind framebuffer
+        cur_target = group_name;
     }
 }
 
 void RenderTargetComposition::render_groups() {
-    for (auto &group : God::layers.groups) {
-        bind(group.id);
-        God::layers.render(group.id);
+    for (auto &[name, _] : God::layers.groups) {
+        bind(name);
+        God::layers.render(name);
     }
 }
 
 void RenderTargetComposition::render_ids() {
-    if (targets.empty() && direct_group == -1)
+    if (targets.empty() && direct_group.empty())
         return;
     for (auto &[id, t] : targets)
         t.draw_ids(true);
-    if (direct_group != -1)
+    if (!direct_group.empty())
         composite.draw_ids(true);
     render_groups();
     for (auto &[id, t] : targets)
         t.draw_ids(false);
-    if (direct_group != -1)
+    if (!direct_group.empty())
         composite.draw_ids(false);
 }
 
 void RenderTargetComposition::end() {
     // The composite is cleared exactly once per frame: in bind() when the direct group draws into it, here otherwise
-    if (direct_group == -1)
+    if (direct_group.empty())
         composite.clear(background_color[0], background_color[1], background_color[2], background_color[3]);
 
     if (targets.empty()) return;
@@ -123,8 +129,9 @@ void RenderTargetComposition::end() {
     // Render all framebuffer colors as layers
     for (int i = 0; i < God::layers.groups.size(); ++i) {
         auto &group = God::layers.groups[i];
-            if (targets.contains(group.id))
-                blend(composite.color, targets[group.id].color, group.blend_op);
+        const std::string group_name = God::layers.groups.ith_name(i);
+            if (targets.contains(group_name))
+                blend(composite.color, targets[group_name].color, group.blend_op);
     }
 
     // Re-enable depth writes

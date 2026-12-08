@@ -28,8 +28,8 @@ void PointSetLayer::do_init(){
 }
 
 void PointSetLayer::reset() {
-    PointSet& ps = mesh;
-    PointSetAttributes& attr = mesh;
+    PointSet& ps = mesh_path;
+    PointSetAttributes& attr = mesh_path;
 
     // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
     PointAttribute<bool> visible_pts("visible", attr, ps, true);
@@ -59,7 +59,7 @@ void PointSetLayer::update() {
 
 template<class T>
 bool PointSetLayer::update_typed(){
-    auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_id);
+    auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_path);
     if (ptr == nullptr)
         return false;
 
@@ -73,8 +73,8 @@ bool PointSetLayer::update_typed(){
 }
 
 void PointSetLayer::update_data_for_plain() {
-    PointSet &ps = mesh;
-    PointSetAttributes &attr = mesh;
+    PointSet &ps = mesh_path;
+    PointSetAttributes &attr = mesh_path;
     PointAttribute<bool> visible_pts("visible", attr, ps, true);
     PointAttribute<int> primitive_id(ps, 0);
     PointAttribute<float> value_pts(ps, 0);
@@ -91,11 +91,11 @@ void PointSetLayer::update_data_for_plain() {
 
 template<class T> 
 void PointSetLayer::update_data_for_scalar_point_attribute_as_sphere() {
-    PointSet &ps = mesh;
-    PointSetAttributes &attr = mesh;
+    PointSet &ps = mesh_path;
+    PointSetAttributes &attr = mesh_path;
     PointAttribute<bool> visible_pts("visible", attr, ps, true);
     PointAttribute<int> primitive_id(ps, 0);
-    PointAttribute<T> value_pts(attr_id.name(), attr, ps);
+    PointAttribute<T> value_pts(attr_path.name(), attr, ps);
     PointAttribute<float> value_float(ps, 0);
 
     for (int v = 0; v < ps.size(); ++v) {
@@ -112,11 +112,11 @@ void PointSetLayer::update_data_for_scalar_point_attribute_as_sphere() {
 }
 
 // Note: partially the same as HexahedraLayer
-void PointSetLayer::bind_attribute(AttributePath p_attr_id){
-    attr_id = p_attr_id;
+void PointSetLayer::bind_attribute(AttributePath p_attr_path){
+    attr_path = p_attr_path;
 
     if (attr_active()) {
-        if (attr_id.kind() == AttributeBase::POINTS)
+        if (attr_path.kind() == AttributeBase::POINTS)
             rt = RenderType::ATTRIBUTE_SPHERE;
     } else {
         rt = PLAIN;

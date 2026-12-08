@@ -7,9 +7,9 @@ struct Picker{
         int x, y;
         int layer_id;
         int raw_primitive_id;
-        MeshPath mesh_id;
+        MeshPath mesh_path;
         float depth;
-        int buffer_idx;
+        std::string buffer_idx;
         vec3 point();
         // in most cases, we're interested to know if the picked point is on a specific primitive/mesh pair
         int filtered_primitive_id(MeshPath requested_mesh, AttributeBase::TYPE requested_primitive_type);
@@ -18,9 +18,9 @@ struct Picker{
     struct BufferData {
         friend class Picker;
 
-        BufferData(int width, int height, int buf) : w(width), h(height), buffer_idx(buf) {}
+        BufferData(int width, int height, std::string buf) : w(width), h(height), buffer_idx(buf) {}
         int w, h;
-        int buffer_idx;
+        std::string buffer_idx;
         std::vector<unsigned char> layer_ids;
         std::vector<unsigned char> primitive_ids;
         std::vector<float> depths;

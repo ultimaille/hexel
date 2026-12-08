@@ -290,21 +290,22 @@ namespace ModeX{
             God::xcf.load_multimesh((project_dir / "geom").string(), true);
             look_at_pointset(God::xcf["geom"].pointset);
 
-            int group = God::layers.groups.add_group("geom");
+            const std::string group_name = "geom";
+            God::layers.groups.add_group(group_name);
             {// point set
-                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_points", group);
+                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_points", group_name);
                 layer.init(geom_points_id);
             }
             {
-                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_anchor", group);
+                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_anchor", group_name);
                 layer.init(geom_points_id);
             }
             {
-                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("geom_feature", group);
+                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("geom_feature", group_name);
                 layer.init(geom_polyline_id);
             }
             {
-                TrianglesLayer& layer = God::layers.add<TrianglesLayer>("geom_surface", group);
+                TrianglesLayer& layer = God::layers.add<TrianglesLayer>("geom_surface", group_name);
                 layer.init(geom_triangles_id);
             }
         }
@@ -312,7 +313,8 @@ namespace ModeX{
         //load_mm_with_default_layers((project_dir / "mesh").string());
         {
             God::xcf.load_multimesh((project_dir / "mesh").string(), true);
-            int group = God::layers.groups.add_group("mesh");
+            const std::string group_name = "mesh";
+            God::layers.groups.add_group(group_name);
 
             {// reset edges
                 Hexahedra& hex = mesh_hexahedra_id;
@@ -323,19 +325,19 @@ namespace ModeX{
 
             }
             {
-                PointSetLayer& layer = God::layers.add<PointSetLayer>("mesh_emb", group);
+                PointSetLayer& layer = God::layers.add<PointSetLayer>("mesh_emb", group_name);
                 layer.init(mesh_points_id);
             }
             {
-                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("mesh_edges", group);
+                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("mesh_edges", group_name);
                 layer.init(mesh_polyline_id);
             }
             {
-                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_lock", group);
+                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_lock", group_name);
                 layer.init(mesh_hexahedra_id);
             }
             {
-                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_block", group);
+                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_block", group_name);
                 layer.init(mesh_hexahedra_id);
             }
         }

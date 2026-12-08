@@ -11,7 +11,6 @@
 
 using namespace UM;
 
-// void DrawThinSection(const char *id, bool &section_open, void (*draw_content)()) {
 static void DrawThinSection(const char *id, bool &section_open, const std::function<void()> &draw_content) {
     ImGui::PushID(id);
 
@@ -143,7 +142,7 @@ static void AddItems(std::vector<AttrItem> &items, Containers &containers,
 
 static std::optional<AttributePath> DrawAttributeCombo(const std::vector<AttrItem> &items, AttributePath &current_id) {
     static ImGuiTextFilter filter;
-    std::optional<AttributePath> sel_attr_id;
+    std::optional<AttributePath> sel_attr_path;
 
     const AttrItem *current = nullptr;
     for (const auto &it : items)
@@ -180,14 +179,14 @@ static std::optional<AttributePath> DrawAttributeCombo(const std::vector<AttrIte
 
             if (clicked) {
                 current_id = it.id;
-                sel_attr_id = it.id;
+                sel_attr_path = it.id;
                 ImGui::CloseCurrentPopup();
             }
         }
         ImGui::EndCombo();
     }
 
-    return sel_attr_id;
+    return sel_attr_path;
 }
 
 static std::optional<AttributePath> AttributeCombo(std::string mm_name, std::string mesh_name,
@@ -316,7 +315,7 @@ struct LayerUI {
     enum LayerUIMode { BASIC, ADVANCED, ATTRIBUTE };
 
     template<class T>
-    std::optional<AttributePath> attribute_combo(std::string mm_name, std::string mesh_name, AttributePath attr_id, T attr);
+    std::optional<AttributePath> attribute_combo(std::string mm_name, std::string mesh_name, AttributePath attr_path, T attr);
     int render_type_combo(std::vector<std::tuple<std::string, int>> items, int cur_render_type);
 
     virtual void show_parameters(LayerUIMode mode) = 0;

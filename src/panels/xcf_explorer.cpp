@@ -36,15 +36,15 @@ bool XCFExplorer::open_mesh(PathSet& selected, MeshPath mesh, std::string catego
     return open;
 }
 
-void XCFExplorer::add_attribute(PathSet& selected, MeshPath mesh_id, AttributePath attr_id, std::string name){
+void XCFExplorer::add_attribute(PathSet& selected, MeshPath mesh_path, AttributePath attr_path, std::string name){
     bool open_attr;
     {
         NodeColor ncol(3);
-        open_attr = ImGui::TreeNodeEx(label(name, mesh_id.parent().name()), flag(selected.contains(mesh_id), true));
-        object_id_drag_source(attr_id, name);
+        open_attr = ImGui::TreeNodeEx(label(name, mesh_path.parent().name()), flag(selected.contains(mesh_path), true));
+        object_id_drag_source(attr_path, name);
     }
     if (open_attr){
-        if (ImGui::IsItemClicked()) switch_selection(selected, attr_id);
+        if (ImGui::IsItemClicked()) switch_selection(selected, attr_path);
         ImGui::TreePop();
     }
 };
@@ -144,9 +144,9 @@ void XCFExplorer::generate_gui() {
 
         if (open_mm){
             // ==> pointset
-            MeshPath mesh_id = root.xcf[mm_name].pointset;
+            MeshPath mesh_path = root.xcf[mm_name].pointset;
 
-            bool open_pointset = open_mesh(selected, mesh_id, "pointset");
+            bool open_pointset = open_mesh(selected, mesh_path, "pointset");
 
             if (ImGui::BeginPopupContextItem(label("pointset_context", mm_name + "pointset"))) {
 
@@ -157,10 +157,11 @@ void XCFExplorer::generate_gui() {
                     ImGui::InputText(label("", "gloglo"), tmp, 1024);
                     
                     if (ImGui::MenuItem(label("PointSetLayer", mm_name))) {
-                        auto group_opt = God::layers.groups.find_group(mm_name);
-                        int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                        auto &layer = God::layers.add<PointSetLayer>(tmp, group_id);
-                        layer.init(static_cast<MeshPath>((Path)mesh_id));
+                        auto group_opt = God::layers.groups.find_by_name(mm_name);
+                        if (!group_opt) God::layers.groups.add_group(mm_name);
+                        
+                        auto &layer = God::layers.add<PointSetLayer>(tmp, mm_name);
+                        layer.init(mesh_path);
                         layer.set_default_values();
                         ImGui::CloseCurrentPopup();
                     }
@@ -170,13 +171,12 @@ void XCFExplorer::generate_gui() {
                 ImGui::EndPopup();
             }
 
-            if (ImGui::IsItemClicked()) switch_selection(selected, mesh_id);
+            if (ImGui::IsItemClicked()) switch_selection(selected, mesh_path);
             if (open_pointset) {
                 for (auto& it : mm.pointset_attributes.points) { 
                     add_attribute(
                         selected, 
-                        mesh_id, 
-//                      ObjectId(ObjectType::POINTSET_ATTR, { mm_name, attribute_type(&*it.ptr), "points", it.first }), 
+                        mesh_path, 
                         root.xcf[mm_name].pointset.attr_points[it.first],
                         "points." + it.first
                     );
@@ -193,9 +193,9 @@ void XCFExplorer::generate_gui() {
             // ==> polylines
             std::vector<std::string> polyline2kill;
             for (auto& [mesh_name, obj] : mm.polylines) {
-                MeshPath mesh_id = root.xcf[mm_name].polylines[mesh_name];
+                MeshPath mesh_path = root.xcf[mm_name].polylines[mesh_name];
 
-                bool open = open_mesh(selected, mesh_id, "polylines");
+                bool open = open_mesh(selected, mesh_path, "polylines");
 
                 if (ImGui::BeginPopupContextItem(label("killpolylinepopup", mm_name + mesh_name))) {
                     if (ImGui::Button("Delete")){
@@ -210,10 +210,11 @@ void XCFExplorer::generate_gui() {
                         ImGui::InputText(label("", "gloglo"), tmp, 1024);
                         
                         if (ImGui::MenuItem(label("PolyLineLayer", mm_name))) {
-                            auto group_opt = God::layers.groups.find_group(mm_name);
-                            int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                            auto &layer = God::layers.add<PolyLineLayer>(tmp, group_id);
-                            layer.init(static_cast<MeshPath>((Path)mesh_id));
+                            auto group_opt = God::layers.groups.find_by_name(mm_name);
+                            if (!group_opt) God::layers.groups.add_group(mm_name);
+
+                            auto &layer = God::layers.add<PolyLineLayer>(tmp, mm_name);
+                            layer.init(mesh_path);
                             layer.set_default_values();
                             ImGui::CloseCurrentPopup();
                         }
@@ -225,13 +226,11 @@ void XCFExplorer::generate_gui() {
                 }
                 if (!open) continue;
 
-                for (auto& it : obj.attributes.points) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.points) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].polylines[mesh_name].attr_points[it.first],
-//                  ObjectId(ObjectType::POLYLINES_ATTR, { mm_name, mesh_name ,attribute_type(&*it.ptr),"points",it.first }),
                     "points." + it.first);
-                for (auto& it : obj.attributes.edges) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.edges) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].polylines[mesh_name].attr_edges[it.first],
-//                  ObjectId(ObjectType::POLYLINES_ATTR, { mm_name, mesh_name ,attribute_type(&*it.ptr),"edges",it.first }),
                     "edges." + it.first);
 
                 add_mesh_layers(selected, root.xcf[mm_name].polylines[mesh_name], "polylines");
@@ -244,9 +243,9 @@ void XCFExplorer::generate_gui() {
             std::vector<std::string> tri2kill;
             for (auto& [mesh_name, obj] : mm.triangles) {
 
-                MeshPath mesh_id = root.xcf[mm_name].triangles[mesh_name];
+                MeshPath mesh_path = root.xcf[mm_name].triangles[mesh_name];
 
-                bool open = open_mesh(selected, mesh_id, "triangles");
+                bool open = open_mesh(selected, mesh_path, "triangles");
                 if (ImGui::BeginPopupContextItem(label("killtripopup", mm_name + mesh_name))) {
                     if (ImGui::Button("Delete")) {
                         tri2kill.push_back(mesh_name);
@@ -259,10 +258,11 @@ void XCFExplorer::generate_gui() {
                         ImGui::InputText(label("", "gloglo"), tmp, 1024);
                         
                         if (ImGui::MenuItem(label("TrianglesLayer", mm_name))) {
-                            auto group_opt = God::layers.groups.find_group(mm_name);
-                            int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                            auto &layer = God::layers.add<TrianglesLayer>(tmp, group_id);
-                            layer.init(static_cast<MeshPath>((Path)mesh_id));
+                            auto group_opt = God::layers.groups.find_by_name(mm_name);
+                            if (!group_opt) God::layers.groups.add_group(mm_name);
+                            
+                            auto &layer = God::layers.add<TrianglesLayer>(tmp, mm_name);
+                            layer.init(mesh_path);
                             ImGui::CloseCurrentPopup();
                         }
 
@@ -272,13 +272,13 @@ void XCFExplorer::generate_gui() {
                 }
 
                 if (!open) continue;
-                for (auto& it : obj.attributes.points) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.points) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].triangles[mesh_name].attr_points[it.first],
                     "points." + it.first);
-                for (auto& it : obj.attributes.corners) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.corners) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].triangles[mesh_name].attr_corners[it.first],
                     "corners." + it.first);
-                for (auto& it : obj.attributes.facets) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.facets) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].triangles[mesh_name].attr_facets[it.first],
                     "facets." + it.first);
                 add_mesh_layers(selected, root.xcf[mm_name].triangles[mesh_name], "triangles");
@@ -286,65 +286,11 @@ void XCFExplorer::generate_gui() {
 
             }
 
-            // // ==> quads
-            // std::vector<std::string> quad2kill;
-            // for (auto& [mesh_name, obj] : mm.quads) {
-            //     bool open = open_mesh(selected, mm_name, mesh_name, QUADS, "quads");
-            //     if (ImGui::BeginPopupContextItem(label("killquadpopup", mm_name + mesh_name))){
-            //         if (ImGui::Button("Delete")){
-            //             quad2kill.push_back(mesh_name);
-            //             ImGui::CloseCurrentPopup();
-            //         }
-            //         ImGui::EndPopup();
-            //     }
-            //     if (!open) continue;
-            //     for (auto& it : obj.attributes.points) add_attribute(selected, mesh_id,
-            //         ObjectId(ObjectType::QUADS_ATTR, { mm_name, mesh_name, attribute_type(&*it.ptr),"points", it.first}),
-            //         "points." + it.first);
-            //     for (auto& it : obj.attributes.corners) add_attribute(selected, mesh_id,
-            //         ObjectId(ObjectType::QUADS_ATTR, { mm_name, mesh_name, attribute_type(&*it.ptr),"corners", it.first}),
-            //         "corners." + it.first);
-            //     for (auto& it : obj.attributes.facets) add_attribute(selected, mesh_id,
-            //         ObjectId(ObjectType::QUADS_ATTR, { mm_name, mesh_name, attribute_type(&*it.ptr),"facets", it.first}),
-            //         "facets." + it.first);
-            //     add_mesh_layers(selected, mm_name, mesh_name, QUADS, "quads");
-            //     ImGui::TreePop();
-
-            // }
-
-            // // ==> tetrahedra
-            // std::vector<std::string> tet2kill;
-            // for (auto& [mesh_name, obj] : mm.tetrahedra) {
-            //     bool open = open_mesh(selected, mm_name, mesh_name, TETRAHEDRA, "tetrahedra");
-            //     if (ImGui::BeginPopupContextItem(label("killtetpopup", mm_name + mesh_name))){
-            //         if (ImGui::Button("Delete")){
-            //             tet2kill.push_back(mesh_name);
-            //             ImGui::CloseCurrentPopup();
-            //         }
-            //         ImGui::EndPopup();
-            //     }
-            //     if (!open) continue;
-            //     for (auto& it : obj.attributes.points) add_attribute(selected, mesh_id,
-            //         ObjectId(ObjectType::TETRAHEDRA_ATTR, { mm_name, mesh_name ,attribute_type(&*it.ptr),"points",it.first }),
-            //         "points." + it.first);
-            //     for (auto& it : obj.attributes.cell_corners) add_attribute(selected, mesh_id,
-            //         ObjectId(ObjectType::TETRAHEDRA_ATTR, { mm_name, mesh_name ,attribute_type(&*it.ptr),"corners",it.first }),
-            //         "corners." + it.first);
-            //     for (auto& it : obj.attributes.cell_facets) add_attribute(selected, mesh_id,
-            //         ObjectId(ObjectType::TETRAHEDRA_ATTR, { mm_name, mesh_name ,attribute_type(&*it.ptr),"facets",it.first }),
-            //         "facets." + it.first);
-            //     for (auto& it : obj.attributes.cells) add_attribute(selected, mesh_id,
-            //         ObjectId(ObjectType::TETRAHEDRA_ATTR, { mm_name, mesh_name ,attribute_type(&*it.ptr),"cells",it.first}),
-            //         "cells." + it.first);
-            //     add_mesh_layers(selected, mm_name, mesh_name, TETRAHEDRA, "tetrahedra");
-            //     ImGui::TreePop();
-            // }
-
             // ==> hexahedra
             std::vector<std::string> hex2kill;
             for (auto& [mesh_name, obj] : mm.hexahedra) {
-                MeshPath mesh_id = root.xcf[mm_name].hexahedra[mesh_name];
-                bool open = open_mesh(selected, mesh_id, "hexahedra");
+                MeshPath mesh_path = root.xcf[mm_name].hexahedra[mesh_name];
+                bool open = open_mesh(selected, mesh_path, "hexahedra");
                 if (ImGui::BeginPopupContextItem(label("killhexpopup", mm_name + mesh_name))){
                     if (ImGui::Button("Delete")){
                         hex2kill.push_back(mesh_name);
@@ -357,10 +303,11 @@ void XCFExplorer::generate_gui() {
                         ImGui::InputText(label("", "gloglo"), tmp, 1024);
                         
                         if (ImGui::MenuItem(label("HexahedraLayer", mm_name))) {
-                            auto group_opt = God::layers.groups.find_group(mm_name);
-                            int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                            auto &layer = God::layers.add<HexahedraLayer>(tmp, group_id);
-                            layer.init(static_cast<MeshPath>((Path)mesh_id));
+                            auto group_opt = God::layers.groups.find_by_name(mm_name);
+                            if (!group_opt) God::layers.groups.add_group(mm_name);
+                            
+                            auto &layer = God::layers.add<HexahedraLayer>(tmp, mm_name);
+                            layer.init(mesh_path);
                             ImGui::CloseCurrentPopup();
                         }
 
@@ -370,16 +317,16 @@ void XCFExplorer::generate_gui() {
                 }
                 if (!open) continue;
 
-                for (auto& it : obj.attributes.points) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.points) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].hexahedra[mesh_name].attr_points[it.first],
                     "points." + it.first);
-                for (auto& it : obj.attributes.cell_corners) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.cell_corners) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].hexahedra[mesh_name].attr_corners[it.first],
                     "corners." + it.first);
-                for (auto& it : obj.attributes.cell_facets) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.cell_facets) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].hexahedra[mesh_name].attr_facets[it.first],
                     "facets." + it.first);
-                for (auto& it : obj.attributes.cells) add_attribute(selected, mesh_id,
+                for (auto& it : obj.attributes.cells) add_attribute(selected, mesh_path,
                         root.xcf[mm_name].hexahedra[mesh_name].attr_cells[it.first],
                     "cells." + it.first);
                 add_mesh_layers(selected, root.xcf[mm_name].hexahedra[mesh_name], "hexahedra");
@@ -389,8 +336,6 @@ void XCFExplorer::generate_gui() {
 
             for (auto n : polyline2kill) God::xcf.kill_mesh(root.xcf[mm_name].polylines[n]);
             for (auto n : tri2kill) God::xcf.kill_mesh(root.xcf[mm_name].triangles[n]);
-            // for (auto n : quad2kill) God::xcf.kill_mesh(ObjectId(ObjectType::QUADS, {mm_name, n}));
-            // for (auto n : tet2kill) God::xcf.kill_mesh(ObjectId(ObjectType::TETRAHEDRA, {mm_name, n}));
             for (auto n : hex2kill) God::xcf.kill_mesh(root.xcf[mm_name].hexahedra[n]);
             ImGui::TreePop();
 
@@ -422,7 +367,7 @@ void XCFExplorer::add_mesh_layers(PathSet& selected, MeshPath mesh_path, std::st
         auto &mesh_layer = mesh_layer_opt.value().get();
         
         // Check whether layer has pointer to mesh_path
-        if (mesh_layer.mesh != mesh_path) continue;
+        if (mesh_layer.mesh_path != mesh_path) continue;
 
         auto layer_path = root.layers[name];
 

@@ -12,14 +12,14 @@ void Layer::reset() { Log::error("reset called for a layer that does not impleme
 
 void Layer::destroy() {}
 
-void LayerManager::render(int group_id) {
+void LayerManager::render(const std::string &group_name) {
     for (int l = 0; l < God::layers.size(); ++l) {
-            auto group_opt = groups.find_group(group_id);
+            auto group_opt = groups.find_by_name(group_name);
             if (!group_opt.has_value()) return;
 
         Layer &layer = God::layers[l];
 
-        if (layer.group == group_id && group_opt.value().get().visible && layer.visible)
+        if (layer.group_name == group_name && group_opt.value().get().visible && layer.visible)
             layer.render();
     }
 }
@@ -29,7 +29,7 @@ void LayerManager::handle(Event event) {
     if (event.what_happened == Event::KILLED) {
         for (int i = 0; i < this->size(); i) {
             auto mesh_layer_opt = (*this)[i].as_opt<MeshLayer>();
-            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh == event.who)
+            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh_path == event.who)
                 kill(i);
             else 
                 i++;
@@ -37,7 +37,7 @@ void LayerManager::handle(Event event) {
     }
     // TODO here triggered each time mouse update !
     if (event.what_happened == Event::UPDATED) {
-        auto mesh_layers = find_all<MeshLayer>([event](auto &l) { return l.mesh == event.who; });
+        auto mesh_layers = find_all<MeshLayer>([event](auto &l) { return l.mesh_path == event.who; });
         for (auto &mesh_layer : mesh_layers)
             mesh_layer.get().reset();
     }
@@ -50,12 +50,12 @@ void LayerManager::kill(int idx){
     (*this)[idx].destroy();
 
     // Erase element
-    int group_id = items[idx].object->group;
+    auto group_name = items[idx].object->group_name;
     items.erase(items.begin() + idx);
 
     // Eventually remove group
-    if (God::layers.is_group_empty(group_id))
-        God::layers.groups.remove_group(group_id);
+    if (God::layers.is_group_empty(group_name))
+        God::layers.groups.remove_group(group_name);
 
     // Broadcast event
     root.layers[layer_name].broadcast(Event::KILLED);
@@ -66,48 +66,28 @@ void LayerManager::kill(std::string layer_name){
     kill(idx);
 }
 
-template <typename Pred>
-std::optional<std::reference_wrapper<Group>> GroupManager::find_group(Pred &&pred) {
-    for (auto &group : groups) {
-        if (pred(group))
-            return std::ref(group);
-    }
-    return std::nullopt;
+Group& GroupManager::add_group(const std::string& name) {
+    return emplace_back<Group>(name);
 }
 
-std::optional<std::reference_wrapper<Group>> GroupManager::find_group(const std::string name) {
-    return find_group([&name](const Group &g) { return g.name == name; });
+void GroupManager::remove_group(const std::string &name) {
+    erase(name);
 }
 
-std::optional<std::reference_wrapper<Group>> GroupManager::find_group(int id) {
-    return find_group([&id](const Group &g) { return g.id == id; });
-}
-
-int GroupManager::add_group(const std::string& name) {
-    groups.emplace_back(max_group++, Group::BlendOp::NONE, name);
-    return max_group - 1;
-}
-
-void GroupManager::remove_group(int group_id) {
-    auto it = std::find_if(groups.begin(), groups.end(), [&group_id](const auto &g) { return g.id == group_id; });
-    if (it != groups.end())
-        groups.erase(it);
-}
-
-bool LayerManager::is_group_empty(int group_id) {
+bool LayerManager::is_group_empty(std::string name) {
     for (int l = 0; l < size(); ++l) {
         auto &layer = Registry<Layer>::operator[](l);
-        if (layer.group == group_id)
+        if (layer.group_name == name)
             return false;
     }
 
     return true;
 }
 
-std::vector<std::reference_wrapper<Layer>> LayerManager::from_group(int group_id) {
+std::vector<std::reference_wrapper<Layer>> LayerManager::from_group(const std::string &group_name) {
     std::vector<std::reference_wrapper<Layer>> result;
     for (auto& e : items) {
-        if (e.object->group == group_id) {
+        if (e.object->group_name == group_name) {
             result.push_back(*e.object);
         }
     }

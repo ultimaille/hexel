@@ -35,20 +35,20 @@ struct Layer {
 
     static inline int max_id = 0;
     int id;
-    int group;
+    std::string group_name;
 };
 
 struct MeshLayer : public Layer {
 
     void init(MeshPath path) {
-        mesh = path;
+        mesh_path = path;
         do_init();
         bind_attribute({});
     }
 
 
-    virtual void bind_attribute(AttributePath attr_id) = 0;
-    inline bool attr_active() const { return (ContainerBase *)attr_id != nullptr; } // deso pour le jeu de mot
+    virtual void bind_attribute(AttributePath attr_path) = 0;
+    inline bool attr_active() const { return (ContainerBase *)attr_path != nullptr; } // deso pour le jeu de mot
 
     virtual AttributeBase::TYPE primitive_type() = 0;
     
@@ -57,8 +57,8 @@ struct MeshLayer : public Layer {
     }
 
 
-    MeshPath mesh;
-    AttributePath attr_id;
+    MeshPath mesh_path;
+    AttributePath attr_path;
 
     protected:
     virtual void do_init() = 0;
@@ -71,93 +71,52 @@ struct Group {
         AVERAGE
     };
 
-    int id;
     BlendOp blend_op;
-    std::string name;
     bool visible = true;
+
 };
 
-struct GroupManager {
-
-
-
-
-    template <typename Pred>
-    std::optional<std::reference_wrapper<Group>> find_group(Pred &&pred);
-    std::optional<std::reference_wrapper<Group>> find_group(const std::string name);
-    std::optional<std::reference_wrapper<Group>> find_group(int id);
+struct GroupManager : Registry<Group> {
 
     // dsl pour le wrapper, mais j'ai besoin d'un truc qui fonctionne
     inline Group* find_group_ptr(const std::string name){
-        auto bof = find_group(name);
+        auto bof = find_by_name(name);
         if (!bof.has_value()) return NULL;
         return &(bof.value().get());
     }
 
-    int add_group(const std::string& name);
-    void remove_group(int group_id);
-
-    int size() { return static_cast<int>(groups.size()); }
-
-    Group& operator[](std::size_t index) {
-        return groups[index];
-    }
-
-    bool empty() { return groups.empty(); }
-
-    auto begin() { return groups.begin(); }
-    auto end()   { return groups.end(); }
-
-    auto begin() const { return groups.begin(); }
-    auto end()   const { return groups.end(); }
-
-    private:
-    std::vector<Group> groups;
-    static inline int max_group = 0;
-
+    Group& add_group(const std::string& name);
+    void remove_group(const std::string &name);
+    
 };
 
 struct LayerManager : Registry<Layer> {
 
-    // TODO can move to Registry !
-    template <typename T = Layer, typename Pred>
-    std::vector<std::reference_wrapper<T>> find_all(Pred &&pred) {
-        static_assert(std::is_base_of_v<Layer, T>);
 
-        std::vector<std::reference_wrapper<T>> result;
-        for (auto& [name, obj] : items) {
-            if (auto match = obj->as_opt<T>()) {
-                T& layer = match.value().get();
-                if (pred(layer))
-                    result.push_back(match.value());
-            }
-        }
-
-        return result;
-    }
 
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
-        auto result = find_all<T>([id](T &layer) { return layer.id == id; });
-        return result.size() > 0 ? std::make_optional(*result.begin()) : std::nullopt;
+        return find_first_opt<T>([id](T &layer) { return layer.id == id; });
     }
 
-    template<class T> T& add(std::string str, int group)  { 
+    // TODO rename add_or_replace
+    template<class T> T& add(std::string str, std::string group_name)  { 
         if (find(str) != -1)kill(str);
         auto &layer = emplace_back<T>(str); 
-        layer.group = group;
+        layer.group_name = group_name;
         return layer; 
     }
 
-    template<class T> MeshLayer& add_default(std::string str, int group) {
+    template<class T> MeshLayer& add_default(std::string str, const std::string &group_name) {
         auto layer_ptr = default_layers_factory.at(typeid(T))();
         auto &layer = emplace_back(str, std::move(layer_ptr));
         return static_cast<MeshLayer&>(layer);
     }
 
-    std::vector<std::reference_wrapper<Layer>> from_group(int group_id);
-    bool is_group_empty(int group_id);
+    std::vector<std::reference_wrapper<Layer>> from_group(const std::string &group_name);
+    bool is_group_empty(std::string name);
 
-    void render(int group_id);
+
+    void render(const std::string &group_name);
     void handle(Event event);
     void kill(std::string layer_name);
     void kill(int idx);

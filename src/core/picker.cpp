@@ -23,7 +23,7 @@ void Picker::jit_reset(){
     // ID attachments are not written during normal frames: render them now
     God::context.render_target.render_ids();
 
-    for (auto buffer_idx : God::context.render_target.buffer_indexes()) {
+    for (auto buffer_idx : God::context.render_target.buffer_names()) {
         BufferData r(w, h, buffer_idx);
         God::context.render_target.target(buffer_idx).read_framebuffer(r.layer_ids, 0, 0, w, h, 1);
         God::context.render_target.target(buffer_idx).read_framebuffer(r.primitive_ids, 0, 0, w, h, 2);
@@ -63,7 +63,7 @@ Picker::Result Picker::BufferData::at(vec2 uv) {
     int y = static_cast<int>(uv.y);
     // Check limits to avoid out of image bound crash
     if (x < 0 || x >= w || y < 0 || y >= h) {
-        return {x, y, -1, -1, {}, 0., -1};
+        return {x, y, -1, -1, {}, 0., ""};
     }
 
     // Invert Y axis : OpenGL origin is on bottom-left
@@ -86,7 +86,7 @@ Picker::Result Picker::BufferData::at(vec2 uv) {
     //int primitive_id = -1;
     if (layer_opt.has_value()) {
         auto &layer = layer_opt.value().get();
-        return {x, y, layer_id, primitive_id, layer.mesh, depth, buffer_idx};
+        return {x, y, layer_id, primitive_id, layer.mesh_path, depth, buffer_idx};
     }
     
     return {x, y, -1, -1, {}, depth, buffer_idx};
@@ -117,7 +117,7 @@ int Picker::Result::filtered_primitive_id(MeshPath requested_mesh, AttributeBase
 
     auto &mesh_layer = mesh_layer_opt.value().get();
 
-    if (mesh_layer.mesh != requested_mesh) return -1;
+    if (mesh_layer.mesh_path != requested_mesh) return -1;
 
     // we directly have the right primitive
     int picked_type = mesh_layer.primitive_type();
