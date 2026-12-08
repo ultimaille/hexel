@@ -50,7 +50,6 @@ struct RenderTargetComposition {
         for (auto &[buffer_name, _] : targets) {
             result.push_back(buffer_name);
         }
-        std::sort(result.begin(), result.end());
         return result;
     }
 

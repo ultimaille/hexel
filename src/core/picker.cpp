@@ -23,11 +23,11 @@ void Picker::jit_reset(){
     // ID attachments are not written during normal frames: render them now
     God::context.render_target.render_ids();
 
-    for (auto buffer_idx : God::context.render_target.buffer_names()) {
-        BufferData r(w, h, buffer_idx);
-        God::context.render_target.target(buffer_idx).read_framebuffer(r.layer_ids, 0, 0, w, h, 1);
-        God::context.render_target.target(buffer_idx).read_framebuffer(r.primitive_ids, 0, 0, w, h, 2);
-        God::context.render_target.target(buffer_idx).read_depth(r.depths, 0, 0, w, h);
+    for (auto buffer_name : God::context.render_target.buffer_names()) {
+        BufferData r(w, h, buffer_name);
+        God::context.render_target.target(buffer_name).read_framebuffer(r.layer_ids, 0, 0, w, h, 1);
+        God::context.render_target.target(buffer_name).read_framebuffer(r.primitive_ids, 0, 0, w, h, 2);
+        God::context.render_target.target(buffer_name).read_depth(r.depths, 0, 0, w, h);
         data.push_back(r);
     }
 }
@@ -86,10 +86,10 @@ Picker::Result Picker::BufferData::at(vec2 uv) {
     //int primitive_id = -1;
     if (layer_opt.has_value()) {
         auto &layer = layer_opt.value().get();
-        return {x, y, layer_id, primitive_id, layer.mesh_path, depth, buffer_idx};
+        return {x, y, layer_id, primitive_id, layer.mesh_path, depth, buffer_name};
     }
     
-    return {x, y, -1, -1, {}, depth, buffer_idx};
+    return {x, y, -1, -1, {}, depth, buffer_name};
 }
 
 vec3 Picker::Result::point() {
