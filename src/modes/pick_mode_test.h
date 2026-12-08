@@ -5,7 +5,7 @@
 #include <core/mode.h>
 #include <core/picker.h>
 
-struct PickFacetInteractor : public Interactor {
+struct TestPickFacetInteractor : public Interactor {
 
 
     void on_press(int button, vec2 p) override {
@@ -28,7 +28,7 @@ struct PickFacetInteractor : public Interactor {
 struct PickModeTest : public Mode {
 
     InteractorTrackBallCamera camera_interactor;
-    PickFacetInteractor pick_facet_interactor;
+    TestPickFacetInteractor pick_facet_interactor;
 
     PickModeTest() {
         camera_interactor.ctrl_must_be_down = true;
