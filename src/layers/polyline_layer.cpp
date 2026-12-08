@@ -216,8 +216,8 @@ void PolyLineLayer::destroy() {
     point_renderer.destroy();
 }
 
-void PolyLineLayer::bind_attribute(AttributePath p_attr_id){
-    attr_path = p_attr_id;
+void PolyLineLayer::bind_attribute(AttributePath p_attr_path){
+    attr_path = p_attr_path;
     PolyLineAttributes& attr = mesh_path;
 
     if (attr_active()) {

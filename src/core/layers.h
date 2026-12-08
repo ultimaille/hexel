@@ -47,7 +47,7 @@ struct MeshLayer : public Layer {
     }
 
 
-    virtual void bind_attribute(AttributePath attr_id) = 0;
+    virtual void bind_attribute(AttributePath attr_path) = 0;
     inline bool attr_active() const { return (ContainerBase *)attr_path != nullptr; } // deso pour le jeu de mot
 
     virtual AttributeBase::TYPE primitive_type() = 0;

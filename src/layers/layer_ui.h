@@ -143,7 +143,7 @@ static void AddItems(std::vector<AttrItem> &items, Containers &containers,
 
 static std::optional<AttributePath> DrawAttributeCombo(const std::vector<AttrItem> &items, AttributePath &current_id) {
     static ImGuiTextFilter filter;
-    std::optional<AttributePath> sel_attr_id;
+    std::optional<AttributePath> sel_attr_path;
 
     const AttrItem *current = nullptr;
     for (const auto &it : items)
@@ -180,14 +180,14 @@ static std::optional<AttributePath> DrawAttributeCombo(const std::vector<AttrIte
 
             if (clicked) {
                 current_id = it.id;
-                sel_attr_id = it.id;
+                sel_attr_path = it.id;
                 ImGui::CloseCurrentPopup();
             }
         }
         ImGui::EndCombo();
     }
 
-    return sel_attr_id;
+    return sel_attr_path;
 }
 
 static std::optional<AttributePath> AttributeCombo(std::string mm_name, std::string mesh_name,

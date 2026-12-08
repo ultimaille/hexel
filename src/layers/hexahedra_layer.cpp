@@ -280,8 +280,8 @@
         point_renderer.destroy();
     }
 
-    void HexahedraLayer::bind_attribute(AttributePath p_attr_id) {
-        attr_path = p_attr_id;
+    void HexahedraLayer::bind_attribute(AttributePath p_attr_path) {
+        attr_path = p_attr_path;
 
         VolumeAttributes& attr = mesh_path;
 

@@ -269,8 +269,8 @@ void TrianglesLayer::destroy() {
 }
 
 // Note: almost the same as HexahedraLayer
-void TrianglesLayer::bind_attribute(AttributePath p_attr_id){
-    attr_path = p_attr_id;
+void TrianglesLayer::bind_attribute(AttributePath p_attr_path){
+    attr_path = p_attr_path;
 
     SurfaceAttributes& attr = mesh_path;
 

@@ -112,8 +112,8 @@ void PointSetLayer::update_data_for_scalar_point_attribute_as_sphere() {
 }
 
 // Note: partially the same as HexahedraLayer
-void PointSetLayer::bind_attribute(AttributePath p_attr_id){
-    attr_path = p_attr_id;
+void PointSetLayer::bind_attribute(AttributePath p_attr_path){
+    attr_path = p_attr_path;
 
     if (attr_active()) {
         if (attr_path.kind() == AttributeBase::POINTS)
