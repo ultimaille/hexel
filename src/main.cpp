@@ -62,7 +62,6 @@ int main(int argc, const char* argv[]) {
         God::panels.show_gui();
         God::modes.define_gui();
         God::context.end_frame();
-
         if (!God::events.queue.empty())
             redraw_frames = settle_frames;
         --redraw_frames;

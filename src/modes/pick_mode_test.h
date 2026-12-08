@@ -14,7 +14,7 @@ struct PickFacetInteractor : public Interactor {
 		Picker picker;
         auto results = picker.at(p);
 		for (auto &r : results) {
-			std::cout << "buffer: " << r.buffer_idx << std::endl;
+			std::cout << "buffer: " << r.buffer_name << std::endl;
 			std::cout << "raw prim: " << r.raw_primitive_id << std::endl;
 		}
         
