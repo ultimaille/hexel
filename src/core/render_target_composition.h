@@ -72,7 +72,7 @@ struct RenderTargetComposition {
     std::map<std::string, RenderTarget> targets;
     vec4 background_color = { 0,0,0,1 };
 
-    // group whose chain is drawn straight into `composite` (the first group when its blend op is NONE and its chain has something visible)
+    // group whose chain is drawn straight into `composite`: the first group with something visible, whatever its blend op ("" when nothing is visible)
     std::string direct_group = "";
 
 private:

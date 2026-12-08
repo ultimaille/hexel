@@ -37,38 +37,26 @@ void RenderTargetComposition::begin() {
         return false;
     };
 
-    // which groups need their own render target this frame
+    // only groups with something visible take part; the first one draws straight into the composite, ignoring its BlendOp
+    // every later one with a blend op gets its own target
     std::set<std::string> needed;
-    std::string owner = "";
-    for (int i = 0; i < God::layers.groups.size(); ++i) {
-        auto &group = God::layers.groups[i];
-        const std::string group_name = God::layers.groups.ith_name(i);
-
-        if (has_visible_layer(group_name, group)) {
-            if (i == 0 || group.blend_op != Group::BlendOp::NONE)
-                owner = group_name;
-
-            needed.insert(owner);
-        }
-    }
-
-    // the first group draws straight into the composite when it does not bleny to avoid an extra copy
     direct_group = "";
-    if (!God::layers.groups.empty()) {
-        auto &first = God::layers.groups[0];
-        const std::string first_group_name = God::layers.groups.ith_name(0);
-
-        if (first.blend_op == Group::BlendOp::NONE && needed.contains(first_group_name)) {
-            direct_group = first_group_name;
-            needed.erase(first_group_name);
-        }
+    for (int i = 0; i < God::layers.groups.size(); ++i) {
+        const std::string &group_name = God::layers.groups.ith_name(i);
+        const Group &group = God::layers.groups[i];
+        if (!has_visible_layer(group_name, group))
+            continue;
+        if (direct_group.empty())
+            direct_group = group_name;
+        else if (group.blend_op != Group::BlendOp::NONE)
+            needed.insert(group_name);
     }
 
-    // drop targets that are no longer needed (group deleted or blend op set to NONE)
+    // drop targets that are no longer needed
     std::erase_if(targets, [&](const auto &p) { return !needed.contains(p.first); });
 
     // create missing targets, resize stale ones
-    for (const std::string name : needed) {
+    for (const std::string &name : needed) {
         auto [it, inserted] = targets.try_emplace(name);
         RenderTarget &t = it->second;
         if (inserted)
