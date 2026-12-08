@@ -157,7 +157,7 @@ void XCFExplorer::generate_gui() {
                     ImGui::InputText(label("", "gloglo"), tmp, 1024);
                     
                     if (ImGui::MenuItem(label("PointSetLayer", mm_name))) {
-                        auto group_opt = God::layers.groups.find_group(mm_name);
+                        auto group_opt = God::layers.groups.find_by_name(mm_name);
                         int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
                         auto &layer = God::layers.add<PointSetLayer>(tmp, group_id);
                         layer.init(static_cast<MeshPath>((Path)mesh_id));
@@ -210,7 +210,7 @@ void XCFExplorer::generate_gui() {
                         ImGui::InputText(label("", "gloglo"), tmp, 1024);
                         
                         if (ImGui::MenuItem(label("PolyLineLayer", mm_name))) {
-                            auto group_opt = God::layers.groups.find_group(mm_name);
+                            auto group_opt = God::layers.groups.find_by_name(mm_name);
                             int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
                             auto &layer = God::layers.add<PolyLineLayer>(tmp, group_id);
                             layer.init(static_cast<MeshPath>((Path)mesh_id));
@@ -259,7 +259,7 @@ void XCFExplorer::generate_gui() {
                         ImGui::InputText(label("", "gloglo"), tmp, 1024);
                         
                         if (ImGui::MenuItem(label("TrianglesLayer", mm_name))) {
-                            auto group_opt = God::layers.groups.find_group(mm_name);
+                            auto group_opt = God::layers.groups.find_by_name(mm_name);
                             int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
                             auto &layer = God::layers.add<TrianglesLayer>(tmp, group_id);
                             layer.init(static_cast<MeshPath>((Path)mesh_id));
@@ -357,7 +357,7 @@ void XCFExplorer::generate_gui() {
                         ImGui::InputText(label("", "gloglo"), tmp, 1024);
                         
                         if (ImGui::MenuItem(label("HexahedraLayer", mm_name))) {
-                            auto group_opt = God::layers.groups.find_group(mm_name);
+                            auto group_opt = God::layers.groups.find_by_name(mm_name);
                             int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
                             auto &layer = God::layers.add<HexahedraLayer>(tmp, group_id);
                             layer.init(static_cast<MeshPath>((Path)mesh_id));

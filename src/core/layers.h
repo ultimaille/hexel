@@ -80,16 +80,14 @@ struct Group {
 struct GroupManager {
 
 
-
-
-    template <typename Pred>
-    std::optional<std::reference_wrapper<Group>> find_group(Pred &&pred);
-    std::optional<std::reference_wrapper<Group>> find_group(const std::string name);
-    std::optional<std::reference_wrapper<Group>> find_group(int id);
+    template <typename Pred> std::optional<std::reference_wrapper<Group>> find_first_opt(Pred &&pred);
+    template <typename Pred> std::vector<std::reference_wrapper<Group>> find_all(Pred &&pred);
+    std::optional<std::reference_wrapper<Group>> find_by_name(const std::string &name);
+    std::optional<std::reference_wrapper<Group>> find_by_id(int id);
 
     // dsl pour le wrapper, mais j'ai besoin d'un truc qui fonctionne
     inline Group* find_group_ptr(const std::string name){
-        auto bof = find_group(name);
+        auto bof = find_by_name(name);
         if (!bof.has_value()) return NULL;
         return &(bof.value().get());
     }
@@ -136,9 +134,31 @@ struct LayerManager : Registry<Layer> {
         return result;
     }
 
+    template <typename T = Layer, typename Pred>
+    std::optional<std::reference_wrapper<T>> find_first_opt(Pred&& pred) {
+        static_assert(std::is_base_of_v<Layer, T>);
+
+        for (auto& [name, obj] : items) {
+            if (auto match = obj->template as_opt<T>()) {
+                T& layer = match->get();
+                if (pred(layer))
+                    return *match;
+            }
+        }
+
+        return std::nullopt;
+    }
+
+    template <typename T = Layer, typename Pred>
+    T& find_first(Pred&& pred) {
+        if (auto match = find_match<T>(std::forward<Pred>(pred)))
+            return match->get();
+
+        throw std::runtime_error("Layer not found.");
+    }
+
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
-        auto result = find_all<T>([id](T &layer) { return layer.id == id; });
-        return result.size() > 0 ? std::make_optional(*result.begin()) : std::nullopt;
+        return find_first_opt<T>([id](T &layer) { return layer.id == id; });
     }
 
     template<class T> T& add(std::string str, int group)  { 

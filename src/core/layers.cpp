@@ -14,7 +14,7 @@ void Layer::destroy() {}
 
 void LayerManager::render(int group_id) {
     for (int l = 0; l < God::layers.size(); ++l) {
-            auto group_opt = groups.find_group(group_id);
+            auto group_opt = groups.find_by_id(group_id);
             if (!group_opt.has_value()) return;
 
         Layer &layer = God::layers[l];
@@ -67,7 +67,7 @@ void LayerManager::kill(std::string layer_name){
 }
 
 template <typename Pred>
-std::optional<std::reference_wrapper<Group>> GroupManager::find_group(Pred &&pred) {
+std::optional<std::reference_wrapper<Group>> GroupManager::find_first_opt(Pred &&pred) {
     for (auto &group : groups) {
         if (pred(group))
             return std::ref(group);
@@ -75,12 +75,23 @@ std::optional<std::reference_wrapper<Group>> GroupManager::find_group(Pred &&pre
     return std::nullopt;
 }
 
-std::optional<std::reference_wrapper<Group>> GroupManager::find_group(const std::string name) {
-    return find_group([&name](const Group &g) { return g.name == name; });
+template <typename Pred>
+std::vector<std::reference_wrapper<Group>> GroupManager::find_all(Pred &&pred) {
+    std::vector<std::reference_wrapper<Group>> result;
+    for (auto &group : groups) {        
+        if (pred(group))
+            result.push_back(std::ref(group));
+    }
+
+    return result;
 }
 
-std::optional<std::reference_wrapper<Group>> GroupManager::find_group(int id) {
-    return find_group([&id](const Group &g) { return g.id == id; });
+std::optional<std::reference_wrapper<Group>> GroupManager::find_by_name(const std::string &name) {
+    return find_first_opt([&name](const Group &g) { return g.name == name; });
+}
+
+std::optional<std::reference_wrapper<Group>> GroupManager::find_by_id(int id) {
+    return find_first_opt([&id](const Group &g) { return g.id == id; });
 }
 
 int GroupManager::add_group(const std::string& name) {
