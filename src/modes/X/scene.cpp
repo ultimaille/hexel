@@ -125,6 +125,7 @@ namespace ModeX{
             emb_dim[v] = 0;
         }
 
+
         mesh_hexahedra_id.broadcast(Event::UPDATED);
         mesh_polyline_id.broadcast(Event::UPDATED);
         mesh_points_id.broadcast(Event::UPDATED);

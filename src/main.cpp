@@ -1,10 +1,8 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
-#include <ultimaille/all.h>
 #include <imgui.h>
 
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include <core/all.h>

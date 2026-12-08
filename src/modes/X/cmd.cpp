@@ -2,9 +2,9 @@
 #include <modes/X/toolbox.h>
 #include <modes/X/root_mode.h>
 #include <modes/X/scene.h>
+
 #include<algo/hexTmesh.h>
 #include <algo/shuffle_for_colormap.h>
-
 
 namespace ModeX{
 
@@ -26,6 +26,14 @@ namespace ModeX{
 
         Commands::~Commands() {
             mode.scene().update_hex();
+
+            Hexahedra& hex = mesh_hexahedra_id;
+            auto lock = attr_lock();
+            auto block = attr_block();
+            construct_T_mesh(hex, block, lock);
+            smart_shuffle_cell_attribute(hex, block);
+
+
             
             {// check validity and update feedback accordingly
                 HexDiagnostic& diag = diagnostic();
@@ -61,11 +69,6 @@ namespace ModeX{
                 }
             }
 
-            Hexahedra& hex = mesh_hexahedra_id;
-            auto lock = attr_lock();
-            auto block= attr_block();
-            construct_T_mesh(hex, block, lock);
-            smart_shuffle_cell_attribute(hex, block);
 
             if (mode.root_mode.hex_diagnostic.error_detected()) Log::info("Hex state is broken");
                                                                                                                                       
@@ -103,19 +106,96 @@ namespace ModeX{
     }
 
 
-
-
-
-
         void Commands::merge_vertices(int source, int target) {
             Hexahedra& hex = mesh_hexahedra_id;
             ToolBox(hex).merge_vertices(source, target);
         }
+
+
+
+        struct TMesh3D{
+            struct OneBlock{
+                bool is_initialized() { return size[0] > 0; }
+                std::vector<int> ref_halfedge;
+                int size[3] = {0,0,0};
+            };
+
+            TMesh3D(Hexahedra& hex,CellAttribute<int>& block, PointAttribute<bool>& lock): hex(hex),block_id(block),lock(lock){
+                CellCornerAttribute<int> cc("hexorient", static_cast<VolumeAttributes&>(mesh_hexahedra_id), hex,0);
+                for (auto h_seed : hex.iter_halfedges()){
+                    int cur_block_id = block_id[h_seed.facet().cell()];
+                    if (cur_block_id >= blocks.size()) blocks.resize(cur_block_id + 1);
+                    if (blocks[cur_block_id].is_initialized()) continue;
+
+                    Volume::Halfedge h[3] = { h_seed, h_seed.prev().opposite_f(), h_seed.opposite_f().next() };
+                    if (h[0].facet().opposite().active() && cur_block_id == block_id[h[0].facet().opposite().cell()]) continue;
+                    if (h[1].facet().opposite().active() && cur_block_id == block_id[h[1].facet().opposite().cell()]) continue;
+                    if (h[2].facet().opposite().active() && cur_block_id == block_id[h[2].facet().opposite().cell()]) continue;
+
+
+                    std::vector<int>& data = blocks[cur_block_id].ref_halfedge;
+                    auto cur2 = h_seed;
+                    blocks[cur_block_id].size[2] = 0;
+                    while (true){
+                        blocks[cur_block_id].size[2] ++;
+                        blocks[cur_block_id].size[1] = 0;
+                        auto cur1 = cur2;
+                        while (true){
+                            blocks[cur_block_id].size[1]++;
+                            blocks[cur_block_id].size[0] = 1;
+                            auto cur0 = cur1;
+                            while (true){
+                                cc[cur0.from_corner()] = 4;
+                                cc[cur0.to_corner()] = 4;
+                                data.push_back(cur0);
+                                blocks[cur_block_id].size[0]++;
+
+                                cur0 = cur0.next().opposite_f().opposite_c();
+                                if (!cur0.active()) break;
+                                if (block_id[cur0.cell()] != cur_block_id) break;
+                                cur0 = cur0.opposite_f().next();
+                            }
+                            cur1 = cur1.next().next().opposite_f().opposite_c();
+                            if (!cur1.active()) break;
+                            if (block_id[cur1.cell()] != cur_block_id) break;
+                            cur1 = cur1.opposite_f();
+                        }
+                        cur2 = cur2.opposite_f().next().next().opposite_f().opposite_c();
+                        if (!cur2.active()) break;
+                        if (block_id[cur2.cell()] != cur_block_id) break;
+                        cur2 = cur2.opposite_f();
+
+                    }
+                }
+
+            }
+
+            void move_vertex(int v, vec3 dest){
+                hex.points[v] = dest;
+            }
+            Hexahedra& hex;
+            CellAttribute<int>& block_id;
+            PointAttribute<bool>& lock;
+
+            std::vector<OneBlock> blocks;
+        };
+
+
+
         void Commands::move_vertex(int moving_vertex, vec3 new_pos){
             PointSet& pts = mesh_points_id;
+
+            Hexahedra& hex = mesh_hexahedra_id;
+            auto block = attr_block();
             auto lock = attr_lock();
+
             lock[moving_vertex] = true;
-            pts[moving_vertex] = new_pos;
+            //pts[moving_vertex] = new_pos;
+
+            construct_T_mesh(hex, block, lock);
+            smart_shuffle_cell_attribute(hex, block);
+            TMesh3D tmesh(hex, block, lock);
+            tmesh.move_vertex(moving_vertex, new_pos);
         }
 
         void Commands::create_hex_from_quad(std::vector<vec3>& pts, QuadToHexGeomStrategy geom_strat, QuadToHexTopoStrategy topo_strat) {

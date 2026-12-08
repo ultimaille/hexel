@@ -35,6 +35,7 @@ namespace ModeX{
 
         for(auto result: picker().at(p)){
             int picked_vert = result.filtered_primitive_id(mesh_points_id, AttributeBase::TYPE::POINTS);
+            if (picked_vert == -1) picked_vert = result.filtered_primitive_id(mesh_hexahedra_id, AttributeBase::TYPE::POINTS);
             if (picked_vert != -1) {
                 moving_vertex = picked_vert;
                 get_lock();

@@ -4,11 +4,7 @@
 #include "xcf.h"
 #include "core.h"
 #include "events.h"
-#include "camera.h"
-#include "render_target.h"
-#include "window.h"
-#include "panels.h"
-#include "shaders.h"
+#include "layers.h"
 #include "mode.h"
 #include <utils/tar.h>
 
@@ -127,6 +123,7 @@ void save_meshes(PointSet& pointset, std::filesystem::path mesh_path, T& collect
     }
 }
 void MultiMesh::save_to_path(std::string filename, bool geogram_compatible){
+
     std::filesystem::path path(filename);
     if (std::filesystem::exists(path)){
         std::filesystem::remove_all(path);

@@ -2,7 +2,6 @@
 
 #include <fstream>
 #include <glad/gl.h>
-#include <GLFW/glfw3.h>
 
 struct ShaderManager : public std::map<std::string,GLuint> {
     GLuint compileShader(GLenum type,const char* source) {
