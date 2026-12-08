@@ -73,7 +73,6 @@ struct Group {
 
     int id;
     BlendOp blend_op;
-    std::string name;
     bool visible = true;
 
 };

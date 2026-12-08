@@ -62,8 +62,18 @@ struct Registry {
         throw std::runtime_error("Layer not found.");
     }
 
-    std::optional<std::reference_wrapper<T>> find_by_name(const std::string &name) {
-        return find_first_opt([&name](const T &e) { return e.name == name; });
+    template <typename SubT = T>
+    std::optional<std::reference_wrapper<SubT>> find_by_name(const std::string &name) {
+        static_assert(std::is_base_of_v<T, SubT>);
+
+        for (auto& [n, obj] : items) {
+            if (auto* ptr = dynamic_cast<SubT*>(obj.get())) {
+                if (n == name)
+                    return *ptr;
+            }
+        }
+
+        return std::nullopt;
     }
 
     int find(const std::string& name) const {

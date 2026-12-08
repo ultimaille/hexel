@@ -72,7 +72,6 @@ std::optional<std::reference_wrapper<Group>> GroupManager::find_by_id(int id) {
 
 int GroupManager::add_group(const std::string& name) {
     auto &group = emplace_back<Group>(name);
-    group.name = name;
     group.id = max_group++;
     return max_group - 1;
 }

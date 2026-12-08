@@ -75,6 +75,7 @@ void LayerExplorer::draw_layer_gui() {
 
         for (int i = 0; i < God::layers.groups.size(); ++i) {
             auto &group = God::layers.groups[i];
+            std::string group_name = God::layers.groups.ith_name(i);
 
             // Check whether all layers are pressed or not ?
             bool all_pressed = true;
@@ -97,7 +98,7 @@ void LayerExplorer::draw_layer_gui() {
                 ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.15f, 0.6f, 0.15f, 1.0f));
             }
 
-            bool is_tree_node_group_open = ImGui::TreeNodeEx(label(group.name, "group_" + std::to_string(group.id)), flag(false, false));
+            bool is_tree_node_group_open = ImGui::TreeNodeEx(label(group_name, "group_" + std::to_string(group.id)), flag(false, false));
 
             if (all_pressed)
                 ImGui::PopStyleColor(3);
@@ -128,7 +129,7 @@ void LayerExplorer::draw_layer_gui() {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("NODE_INDEX")) {
                     int source = *(int*)payload->Data;
                     if (source != i && source >= 0 && source < (int)God::layers.groups.size()) {
-                        std::swap(God::layers.groups[source], God::layers.groups[i]);
+                        God::layers.groups.swap(source, i);
                     }
                 }
 
