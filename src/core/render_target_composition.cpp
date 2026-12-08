@@ -43,10 +43,13 @@ void RenderTargetComposition::begin() {
     for (int i = 0; i < God::layers.groups.size(); ++i) {
         auto &group = God::layers.groups[i];
         const std::string group_name = God::layers.groups.ith_name(i);
-        if (i == 0 || group.blend_op != Group::BlendOp::NONE)
-            owner = group_name;
-        if (has_visible_layer(group_name, group))
+
+        if (has_visible_layer(group_name, group)) {
+            if (i == 0 || group.blend_op != Group::BlendOp::NONE)
+                owner = group_name;
+
             needed.insert(owner);
+        }
     }
 
     // the first group draws straight into the composite when it does not bleny to avoid an extra copy
@@ -90,7 +93,7 @@ void RenderTargetComposition::bind(const std::string &group_name) {
 }
 
 void RenderTargetComposition::render_groups() {
-    for (auto &[name, group] : God::layers.groups) {
+    for (auto &[name, _] : God::layers.groups) {
         bind(name);
         God::layers.render(name);
     }

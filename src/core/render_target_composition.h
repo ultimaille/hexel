@@ -44,7 +44,7 @@ struct RenderTargetComposition {
     }
 
     // ids of the groups that own a render target this frame (including the direct group), sorted
-    std::vector<std::string> buffer_indexes() {
+    std::vector<std::string> buffer_names() {
         std::vector<std::string> result;
         if (!direct_group.empty()) result.push_back(direct_group);
         for (auto &[buffer_name, _] : targets) {

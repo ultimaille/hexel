@@ -23,7 +23,7 @@ void Picker::jit_reset(){
     // ID attachments are not written during normal frames: render them now
     God::context.render_target.render_ids();
 
-    for (auto buffer_idx : God::context.render_target.buffer_indexes()) {
+    for (auto buffer_idx : God::context.render_target.buffer_names()) {
         BufferData r(w, h, buffer_idx);
         God::context.render_target.target(buffer_idx).read_framebuffer(r.layer_ids, 0, 0, w, h, 1);
         God::context.render_target.target(buffer_idx).read_framebuffer(r.primitive_ids, 0, 0, w, h, 2);
