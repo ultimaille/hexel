@@ -36,15 +36,15 @@ bool XCFExplorer::open_mesh(PathSet& selected, MeshPath mesh, std::string catego
     return open;
 }
 
-void XCFExplorer::add_attribute(PathSet& selected, MeshPath mesh_id, AttributePath attr_id, std::string name){
+void XCFExplorer::add_attribute(PathSet& selected, MeshPath mesh_id, AttributePath attr_path, std::string name){
     bool open_attr;
     {
         NodeColor ncol(3);
         open_attr = ImGui::TreeNodeEx(label(name, mesh_id.parent().name()), flag(selected.contains(mesh_id), true));
-        object_id_drag_source(attr_id, name);
+        object_id_drag_source(attr_path, name);
     }
     if (open_attr){
-        if (ImGui::IsItemClicked()) switch_selection(selected, attr_id);
+        if (ImGui::IsItemClicked()) switch_selection(selected, attr_path);
         ImGui::TreePop();
     }
 };
@@ -422,7 +422,7 @@ void XCFExplorer::add_mesh_layers(PathSet& selected, MeshPath mesh_path, std::st
         auto &mesh_layer = mesh_layer_opt.value().get();
         
         // Check whether layer has pointer to mesh_path
-        if (mesh_layer.mesh != mesh_path) continue;
+        if (mesh_layer.mesh_path != mesh_path) continue;
 
         auto layer_path = root.layers[name];
 

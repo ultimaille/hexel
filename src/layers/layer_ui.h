@@ -316,7 +316,7 @@ struct LayerUI {
     enum LayerUIMode { BASIC, ADVANCED, ATTRIBUTE };
 
     template<class T>
-    std::optional<AttributePath> attribute_combo(std::string mm_name, std::string mesh_name, AttributePath attr_id, T attr);
+    std::optional<AttributePath> attribute_combo(std::string mm_name, std::string mesh_name, AttributePath attr_path, T attr);
     int render_type_combo(std::vector<std::tuple<std::string, int>> items, int cur_render_type);
 
     virtual void show_parameters(LayerUIMode mode) = 0;

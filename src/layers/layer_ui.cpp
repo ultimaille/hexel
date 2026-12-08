@@ -119,8 +119,8 @@ void SegmentRendererUI::show_parameters(RendererUIMode mode) {
 }
 
 template<class T>
-std::optional<AttributePath> LayerUI::attribute_combo(std::string mm_name, std::string mesh_name, AttributePath attr_id, T attr) {
-    return AttributeCombo(mm_name, mesh_name, attr, attr_id);
+std::optional<AttributePath> LayerUI::attribute_combo(std::string mm_name, std::string mesh_name, AttributePath attr_path, T attr) {
+    return AttributeCombo(mm_name, mesh_name, attr, attr_path);
 }
 
 int LayerUI::render_type_combo(std::vector<std::tuple<std::string, int>> items, int cur_render_type) {
@@ -176,14 +176,14 @@ void PointSetLayerUI::show_parameters(LayerUIMode mode) {
 
         PropertyTable("pointset_layer_table_attribute", {
             {"Attribute", [&] {
-                auto new_attr_path_opt = attribute_combo(l.mesh.parent().name(), l.mesh.name(), l.attr_id, static_cast<PointSetAttributes&>(l.mesh));
+                auto new_attr_path_opt = attribute_combo(l.mesh_path.parent().name(), l.mesh_path.name(), l.attr_path, static_cast<PointSetAttributes&>(l.mesh_path));
                 if (new_attr_path_opt.has_value()) 
                     l.bind_attribute(new_attr_path_opt.value());
             }},
             {"Render type", [&] {
                 if (l.rt != PointSetLayer::RenderType::PLAIN) {
                     int last_rt = static_cast<int>(l.rt);
-                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_id.kind()], static_cast<int>(l.rt));
+                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_path.kind()], static_cast<int>(l.rt));
                     if (new_rt != -1) {
                         l.rt = static_cast<PointSetLayer::RenderType>(new_rt);
                         if (l.rt != last_rt)
@@ -231,13 +231,13 @@ void PolyLineLayerUI::show_parameters(LayerUIMode mode) {
 
         PropertyTable("polyline_layer_table_attribute", {
             {"Attribute", [&] {
-                auto new_attr_path_opt = attribute_combo(l.mesh.parent().name(), l.mesh.name(), l.attr_id, static_cast<PolyLineAttributes&>(l.mesh));
+                auto new_attr_path_opt = attribute_combo(l.mesh_path.parent().name(), l.mesh_path.name(), l.attr_path, static_cast<PolyLineAttributes&>(l.mesh_path));
                 if (new_attr_path_opt.has_value()) l.bind_attribute(new_attr_path_opt.value());
             }},
             {"Render type", [&] {
                 if (l.rt != PolyLineLayer::RenderType::PLAIN) {
                     int last_rt = static_cast<int>(l.rt);
-                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_id.kind()], static_cast<int>(l.rt));
+                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_path.kind()], static_cast<int>(l.rt));
                     if (new_rt != -1) {
                         l.rt = static_cast<PolyLineLayer::RenderType>(new_rt);
                         if (l.rt != last_rt)
@@ -303,13 +303,13 @@ void TrianglesLayerUI::show_parameters(LayerUIMode mode) {
 
         PropertyTable("triangle_layer_table_attribute", {
             {"Attribute", [&] {
-                auto new_attr_path_opt = attribute_combo(l.mesh.parent().name(), l.mesh.name(), l.attr_id, static_cast<SurfaceAttributes&>(l.mesh));
+                auto new_attr_path_opt = attribute_combo(l.mesh_path.parent().name(), l.mesh_path.name(), l.attr_path, static_cast<SurfaceAttributes&>(l.mesh_path));
                 if (new_attr_path_opt.has_value()) l.bind_attribute(new_attr_path_opt.value());
             }},
             {"Render type", [&] {
                 if (l.rt != TrianglesLayer::RenderType::PLAIN) {
                     int last_rt = l.rt;
-                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_id.kind()], static_cast<int>(l.rt));
+                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_path.kind()], static_cast<int>(l.rt));
                     if (new_rt != -1) {
                         l.rt = static_cast<TrianglesLayer::RenderType>(new_rt);
                         if (l.rt != last_rt)
@@ -366,13 +366,13 @@ void HexahedraLayerUI::show_parameters(LayerUIMode mode) {
 
         PropertyTable("hexahedra_layer_table_attribute", {
             {"Attribute", [&] {
-                auto new_attr_path_opt = attribute_combo(l.mesh.parent().name(), l.mesh.name(), l.attr_id, static_cast<VolumeAttributes&>(l.mesh));
+                auto new_attr_path_opt = attribute_combo(l.mesh_path.parent().name(), l.mesh_path.name(), l.attr_path, static_cast<VolumeAttributes&>(l.mesh_path));
                 if (new_attr_path_opt.has_value()) l.bind_attribute(new_attr_path_opt.value());
             }},
             {"Render type", [&] {
                 if (l.rt != HexahedraLayer::RenderType::PLAIN) {
                     int last_rt = static_cast<int>(l.rt);
-                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_id.kind()], static_cast<int>(l.rt));
+                    int new_rt = render_type_combo(render_types_by_attr_type[l.attr_path.kind()], static_cast<int>(l.rt));
                     if (new_rt != -1) {
                         l.rt = static_cast<HexahedraLayer::RenderType>(new_rt);
                         if (l.rt != last_rt)

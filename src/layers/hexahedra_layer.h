@@ -31,7 +31,7 @@ struct HexahedraLayer : public MeshLayer {
     void do_init() override;
     void render();
     void destroy();
-    void bind_attribute(AttributePath attr_id) override;
+    void bind_attribute(AttributePath attr_path) override;
 
 
     template<class T> bool update_typed();

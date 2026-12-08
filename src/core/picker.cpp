@@ -86,7 +86,7 @@ Picker::Result Picker::BufferData::at(vec2 uv) {
     //int primitive_id = -1;
     if (layer_opt.has_value()) {
         auto &layer = layer_opt.value().get();
-        return {x, y, layer_id, primitive_id, layer.mesh, depth, buffer_idx};
+        return {x, y, layer_id, primitive_id, layer.mesh_path, depth, buffer_idx};
     }
     
     return {x, y, -1, -1, {}, depth, buffer_idx};
@@ -117,7 +117,7 @@ int Picker::Result::filtered_primitive_id(MeshPath requested_mesh, AttributeBase
 
     auto &mesh_layer = mesh_layer_opt.value().get();
 
-    if (mesh_layer.mesh != requested_mesh) return -1;
+    if (mesh_layer.mesh_path != requested_mesh) return -1;
 
     // we directly have the right primitive
     int picked_type = mesh_layer.primitive_type();

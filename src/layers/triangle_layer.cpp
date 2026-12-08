@@ -35,8 +35,8 @@ void TrianglesLayer::do_init(){
 }
 
 void TrianglesLayer::reset() {
-    Triangles& tri = mesh;
-    SurfaceAttributes& attr = mesh;
+    Triangles& tri = mesh_path;
+    SurfaceAttributes& attr = mesh_path;
 
     // God::shaders.create_if_needed(std::string(SHADERS_DIR), "triangle");
     // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
@@ -72,7 +72,7 @@ void TrianglesLayer::update(){
 
 template<class T>
 bool TrianglesLayer::update_typed(){
-            auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_id);
+            auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_path);
             if (ptr == nullptr)
                 return false;
 
@@ -107,7 +107,7 @@ bool TrianglesLayer::update_typed(){
 }
 
 void TrianglesLayer::update_data_for_plain() {
-    Triangles &tri = mesh;
+    Triangles &tri = mesh_path;
     FacetAttribute<bool> visible_tri(tri, true);
     FacetAttribute<int> primitive_id(tri, 0);
     CornerAttribute<float> value_tri(tri, 0);
@@ -117,13 +117,13 @@ void TrianglesLayer::update_data_for_plain() {
 
 template<class T>
 void TrianglesLayer::update_data_for_scalar_facet_attribute() {
-    Triangles &tri = mesh;
-    SurfaceAttributes& attr = mesh;
+    Triangles &tri = mesh_path;
+    SurfaceAttributes& attr = mesh_path;
 
     FacetAttribute<bool> visible_tri("visible", attr, tri, true);
     FacetAttribute<int> primitive_id(tri, 0);
     CornerAttribute<float> value_tri(tri, 0);
-    FacetAttribute<T> value(attr_id.name(), attr, tri);
+    FacetAttribute<T> value(attr_path.name(), attr, tri);
     prepare_data_without_attribute(tri, visible_tri, value_tri, primitive_id);
     for (auto h : tri.iter_halfedges()) value_tri[h] =  static_cast<float>(value[h / 3]);
     tri_renderer.update(tri, visible_tri, value_tri, primitive_id);
@@ -131,13 +131,13 @@ void TrianglesLayer::update_data_for_scalar_facet_attribute() {
 
 template<class T>
 void TrianglesLayer::update_data_for_scalar_corner_attribute() {
-    Triangles &tri = mesh;
-    SurfaceAttributes& attr = mesh;
+    Triangles &tri = mesh_path;
+    SurfaceAttributes& attr = mesh_path;
 
     FacetAttribute<bool> visible_tri("visible", attr, tri, true);
     FacetAttribute<int> primitive_id(tri, 0);
     CornerAttribute<float> value_tri(tri, 0);
-    CornerAttribute<T> value(attr_id.name(), attr, tri);
+    CornerAttribute<T> value(attr_path.name(), attr, tri);
 
     prepare_data_without_attribute(tri, visible_tri, value_tri, primitive_id);
 
@@ -148,11 +148,11 @@ void TrianglesLayer::update_data_for_scalar_corner_attribute() {
 
 template<class T>
 void TrianglesLayer::update_data_for_scalar_corner_glyph_attribute() {
-    Triangles &tri = mesh;
-    SurfaceAttributes& attr = mesh;
+    Triangles &tri = mesh_path;
+    SurfaceAttributes& attr = mesh_path;
 
     FacetAttribute<bool> visible_tri("visible", attr, tri, true);
-    CornerAttribute<T> value(attr_id.name(), attr, tri);
+    CornerAttribute<T> value(attr_path.name(), attr, tri);
 
     Triangles tri_glyph;
     tri_glyph.points.create_points(tri.ncorners() * 3);
@@ -201,13 +201,13 @@ void TrianglesLayer::update_data_for_scalar_corner_glyph_attribute() {
 
 template<class T> 
 void TrianglesLayer::update_data_for_scalar_point_attribute() {
-    Triangles &tri = mesh;
-    SurfaceAttributes& attr = mesh;
+    Triangles &tri = mesh_path;
+    SurfaceAttributes& attr = mesh_path;
 
     FacetAttribute<bool> visible_tri("visible", attr, tri, true);
     FacetAttribute<int> primitive_id(tri, 0);
     CornerAttribute<float> value_tri(tri, 0);
-    PointAttribute<T> value(attr_id.name(), attr, tri);
+    PointAttribute<T> value(attr_path.name(), attr, tri);
 
     prepare_data_without_attribute(tri, visible_tri, value_tri, primitive_id);
 
@@ -226,11 +226,11 @@ void TrianglesLayer::update_data_for_scalar_point_attribute() {
 }
 
 template<class T> void TrianglesLayer::update_data_for_scalar_point_attribute_as_sphere() {
-    Triangles &tri = mesh;
-    SurfaceAttributes& attr = mesh;
+    Triangles &tri = mesh_path;
+    SurfaceAttributes& attr = mesh_path;
 
     FacetAttribute<bool> visible_tri("visible", attr, tri, true);
-    PointAttribute<T> value(attr_id.name(), attr, tri);
+    PointAttribute<T> value(attr_path.name(), attr, tri);
 
     PointAttribute<bool> visible_pts(tri,false);
     PointAttribute<float> value_float(tri);
@@ -270,17 +270,17 @@ void TrianglesLayer::destroy() {
 
 // Note: almost the same as HexahedraLayer
 void TrianglesLayer::bind_attribute(AttributePath p_attr_id){
-    attr_id = p_attr_id;
+    attr_path = p_attr_id;
 
-    SurfaceAttributes& attr = mesh;
+    SurfaceAttributes& attr = mesh_path;
 
     if (attr_active()) {
-        if (attr_id.kind() == AttributeBase::FACETS)
+        if (attr_path.kind() == AttributeBase::FACETS)
             rt = RenderType::FACET;
-        else if (attr_id.kind() == AttributeBase::CORNERS) {
+        else if (attr_path.kind() == AttributeBase::CORNERS) {
             if (rt!= RenderType::CORNER_GLYPH && rt != RenderType::HALFEDGE_GLYPH) 
                 rt = RenderType::CORNER;
-        } else if (attr_id.kind() == AttributeBase::POINTS)
+        } else if (attr_path.kind() == AttributeBase::POINTS)
             rt = RenderType::POINT;
     } else {
         rt = PLAIN;

@@ -37,9 +37,9 @@ void PolyLineLayer::set_default_values() {
 
 template<class T>
 void PolyLineLayer::update_data_for_scalar_edge_attribute() {
-    PolyLine& pl = mesh;
-    PolyLineAttributes& attr = mesh;
-    EdgeAttribute<T> value_pl(attr_id.name(), attr, pl);
+    PolyLine& pl = mesh_path;
+    PolyLineAttributes& attr = mesh_path;
+    EdgeAttribute<T> value_pl(attr_path.name(), attr, pl);
     EdgeAttribute<bool> visible("visible", attr, pl, true);
     EdgeAttribute<int> primitive_id(pl);
     for (auto e : pl.iter_edges()) primitive_id[e] = e;
@@ -60,9 +60,9 @@ void PolyLineLayer::update_data_for_scalar_edge_attribute() {
 }
 template<class T>
 void PolyLineLayer::update_data_for_scalar_edge_attribute_as_repeat() {
-    PolyLine& pl = mesh;
-    PolyLineAttributes& attr = mesh;
-    EdgeAttribute<T> value_pl(attr_id.name(), attr, pl);
+    PolyLine& pl = mesh_path;
+    PolyLineAttributes& attr = mesh_path;
+    EdgeAttribute<T> value_pl(attr_path.name(), attr, pl);
     EdgeAttribute<bool> visible("visible", attr, pl, true);
     EdgeAttribute<int> primitive_id(pl);
     for (auto e : pl.iter_edges()) primitive_id[e] = e;
@@ -84,12 +84,12 @@ void PolyLineLayer::update_data_for_scalar_edge_attribute_as_repeat() {
 
 template<class T>
 void PolyLineLayer::update_data_for_scalar_point_attribute() {
-    PolyLine& pl = mesh;
-    PolyLineAttributes& attr = mesh;
+    PolyLine& pl = mesh_path;
+    PolyLineAttributes& attr = mesh_path;
 
     EdgeAttribute<bool> visible("visible", attr, pl, true);
     EdgeAttribute<int> primitive_id(pl);
-    PointAttribute<T> value(attr_id.name(), attr, pl);
+    PointAttribute<T> value(attr_path.name(), attr, pl);
     PointAttribute<float> value_float(pl);
     FOR(v, pl.nverts()) value_float[v] = value[v];
     for (auto e : pl.iter_edges())
@@ -98,10 +98,10 @@ void PolyLineLayer::update_data_for_scalar_point_attribute() {
 }
 
 template<class T> void PolyLineLayer::update_data_for_scalar_point_attribute_as_sphere(){
-    PolyLine& pl = mesh;
-    PolyLineAttributes& attr = mesh;
+    PolyLine& pl = mesh_path;
+    PolyLineAttributes& attr = mesh_path;
     EdgeAttribute<bool> visible_pl("visible", attr, pl, true);
-    PointAttribute<T> value(attr_id.name(), attr, pl);
+    PointAttribute<T> value(attr_path.name(), attr, pl);
     PointAttribute<float> value_float(pl);
     FOR(v, pl.nverts()) value_float[v] = value[v];
     PointAttribute<bool> visible_pts(pl, false);
@@ -116,8 +116,8 @@ template<class T> void PolyLineLayer::update_data_for_scalar_point_attribute_as_
 }
 
 void PolyLineLayer::update_data_for_plain() {
-        PolyLine& pl = mesh;
-        PolyLineAttributes& attr = mesh;
+        PolyLine& pl = mesh_path;
+        PolyLineAttributes& attr = mesh_path;
         PointAttribute<float> value(pl, 0);
         for (auto v : pl.iter_vertices())
             value[v] = ((vec3)v)[0];
@@ -133,7 +133,7 @@ void PolyLineLayer::update_data_for_plain() {
 
 template<class T>
 bool PolyLineLayer::update_typed(){
-            auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_id);
+            auto ptr = dynamic_cast<const AttributeContainer<T>*>((ContainerBase *)attr_path);
             if (ptr == nullptr)
                 return false;
 
@@ -176,8 +176,8 @@ void PolyLineLayer::update(){
 
 
 void PolyLineLayer::reset() {
-    PolyLine& pl = mesh;
-    PolyLineAttributes& attr = mesh;
+    PolyLine& pl = mesh_path;
+    PolyLineAttributes& attr = mesh_path;
 
     // God::shaders.create_if_needed(std::string(SHADERS_DIR), "segment_as_tube");
     // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
@@ -217,13 +217,13 @@ void PolyLineLayer::destroy() {
 }
 
 void PolyLineLayer::bind_attribute(AttributePath p_attr_id){
-    attr_id = p_attr_id;
-    PolyLineAttributes& attr = mesh;
+    attr_path = p_attr_id;
+    PolyLineAttributes& attr = mesh_path;
 
     if (attr_active()) {
-        if (attr_id.kind() == AttributeBase::EDGES)
+        if (attr_path.kind() == AttributeBase::EDGES)
             rt = RenderType::EDGE;
-        else if (attr_id.kind() == AttributeBase::POINTS)
+        else if (attr_path.kind() == AttributeBase::POINTS)
             rt = RenderType::POINT;
     }
     else {

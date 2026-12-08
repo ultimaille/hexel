@@ -41,14 +41,14 @@ struct Layer {
 struct MeshLayer : public Layer {
 
     void init(MeshPath path) {
-        mesh = path;
+        mesh_path = path;
         do_init();
         bind_attribute({});
     }
 
 
     virtual void bind_attribute(AttributePath attr_id) = 0;
-    inline bool attr_active() const { return (ContainerBase *)attr_id != nullptr; } // deso pour le jeu de mot
+    inline bool attr_active() const { return (ContainerBase *)attr_path != nullptr; } // deso pour le jeu de mot
 
     virtual AttributeBase::TYPE primitive_type() = 0;
     
@@ -57,8 +57,8 @@ struct MeshLayer : public Layer {
     }
 
 
-    MeshPath mesh;
-    AttributePath attr_id;
+    MeshPath mesh_path;
+    AttributePath attr_path;
 
     protected:
     virtual void do_init() = 0;

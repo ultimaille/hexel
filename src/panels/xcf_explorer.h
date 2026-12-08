@@ -29,7 +29,7 @@ struct XCFExplorer : public Panel {
 
     void add_mesh_layers(PathSet& selected, MeshPath mesh_id, std::string gna);
 
-    void add_attribute(PathSet& selected, MeshPath mesh_id, AttributePath attr_id, std::string name);
+    void add_attribute(PathSet& selected, MeshPath mesh_id, AttributePath attr_path, std::string name);
     void generate_gui();
 
     struct NodeColor{

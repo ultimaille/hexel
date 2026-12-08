@@ -29,7 +29,7 @@ void LayerManager::handle(Event event) {
     if (event.what_happened == Event::KILLED) {
         for (int i = 0; i < this->size(); i) {
             auto mesh_layer_opt = (*this)[i].as_opt<MeshLayer>();
-            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh == event.who)
+            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh_path == event.who)
                 kill(i);
             else 
                 i++;
@@ -37,7 +37,7 @@ void LayerManager::handle(Event event) {
     }
     // TODO here triggered each time mouse update !
     if (event.what_happened == Event::UPDATED) {
-        auto mesh_layers = find_all<MeshLayer>([event](auto &l) { return l.mesh == event.who; });
+        auto mesh_layers = find_all<MeshLayer>([event](auto &l) { return l.mesh_path == event.who; });
         for (auto &mesh_layer : mesh_layers)
             mesh_layer.get().reset();
     }
