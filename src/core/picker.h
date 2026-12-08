@@ -7,7 +7,7 @@ struct Picker{
         int x, y;
         int layer_id;
         int raw_primitive_id;
-        MeshPath mesh_id;
+        MeshPath mesh_path;
         float depth;
         int buffer_idx;
         vec3 point();

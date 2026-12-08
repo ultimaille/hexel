@@ -22,7 +22,7 @@ struct CorePickFacetInteractor : public Interactor {
         Picker picker;
         auto pr = picker.at(p)[0];
 
-        if (pr.mesh_id != hex_path) return;
+        if (pr.mesh_path != hex_path) return;
 
         // Picking
         facet_id = pr.filtered_primitive_id(hex_path, AttributeBase::CELLFACETS);
