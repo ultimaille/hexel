@@ -158,8 +158,9 @@ void XCFExplorer::generate_gui() {
                     
                     if (ImGui::MenuItem(label("PointSetLayer", mm_name))) {
                         auto group_opt = God::layers.groups.find_by_name(mm_name);
-                        int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                        auto &layer = God::layers.add<PointSetLayer>(tmp, group_id);
+                        if (!group_opt) God::layers.groups.add_group(mm_name);
+                        
+                        auto &layer = God::layers.add<PointSetLayer>(tmp, mm_name);
                         layer.init(mesh_path);
                         layer.set_default_values();
                         ImGui::CloseCurrentPopup();
@@ -210,8 +211,9 @@ void XCFExplorer::generate_gui() {
                         
                         if (ImGui::MenuItem(label("PolyLineLayer", mm_name))) {
                             auto group_opt = God::layers.groups.find_by_name(mm_name);
-                            int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                            auto &layer = God::layers.add<PolyLineLayer>(tmp, group_id);
+                            if (!group_opt) God::layers.groups.add_group(mm_name);
+
+                            auto &layer = God::layers.add<PolyLineLayer>(tmp, mm_name);
                             layer.init(mesh_path);
                             layer.set_default_values();
                             ImGui::CloseCurrentPopup();
@@ -257,8 +259,9 @@ void XCFExplorer::generate_gui() {
                         
                         if (ImGui::MenuItem(label("TrianglesLayer", mm_name))) {
                             auto group_opt = God::layers.groups.find_by_name(mm_name);
-                            int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                            auto &layer = God::layers.add<TrianglesLayer>(tmp, group_id);
+                            if (!group_opt) God::layers.groups.add_group(mm_name);
+                            
+                            auto &layer = God::layers.add<TrianglesLayer>(tmp, mm_name);
                             layer.init(mesh_path);
                             ImGui::CloseCurrentPopup();
                         }
@@ -301,8 +304,9 @@ void XCFExplorer::generate_gui() {
                         
                         if (ImGui::MenuItem(label("HexahedraLayer", mm_name))) {
                             auto group_opt = God::layers.groups.find_by_name(mm_name);
-                            int group_id = group_opt ? group_opt.value().get().id : God::layers.groups.add_group(mm_name);
-                            auto &layer = God::layers.add<HexahedraLayer>(tmp, group_id);
+                            if (!group_opt) God::layers.groups.add_group(mm_name);
+                            
+                            auto &layer = God::layers.add<HexahedraLayer>(tmp, mm_name);
                             layer.init(mesh_path);
                             ImGui::CloseCurrentPopup();
                         }

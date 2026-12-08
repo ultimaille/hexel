@@ -27,7 +27,7 @@ struct RenderTargetComposition {
     void begin();
     void end();
 
-    void bind(int group_id);
+    void bind(const std::string &group_name);
 
     // Draw all layer groups into their render targets (color + depth only)
     void render_groups();
@@ -44,19 +44,19 @@ struct RenderTargetComposition {
     }
 
     // ids of the groups that own a render target this frame (including the direct group), sorted
-    std::vector<int> buffer_indexes() {
-        std::vector<int> result;
-        if (direct_group != -1) result.push_back(direct_group);
-        for (auto &[buffer_idx, _] : targets) {
-            result.push_back(buffer_idx);
+    std::vector<std::string> buffer_indexes() {
+        std::vector<std::string> result;
+        if (!direct_group.empty()) result.push_back(direct_group);
+        for (auto &[buffer_name, _] : targets) {
+            result.push_back(buffer_name);
         }
         std::sort(result.begin(), result.end());
         return result;
     }
 
     // render target a group owns: always go through this, never index `targets` directly
-    RenderTarget& target(int group_id) {
-        return group_id == direct_group ? composite : targets.at(group_id);
+    RenderTarget& target(const std::string group_name) {
+        return group_name == direct_group ? composite : targets.at(group_name);
     }
 
     void destroy();
@@ -69,15 +69,15 @@ struct RenderTargetComposition {
     GLuint quad_vbo = 0;
     int width, height;
     RenderTarget composite;
-    std::map<int, RenderTarget> targets;
+    std::map<std::string, RenderTarget> targets;
     vec4 background_color = { 0,0,0,1 };
 
     // group whose chain is drawn straight into `composite` (the first group when its blend op is NONE and its chain has something visible)
-    int direct_group = -1;
+    std::string direct_group = "";
 
 private:
 
-    int cur_target = 0;
+    std::string cur_target = "";
 
     void initialize_quad() {
         constexpr float vertices[] = {

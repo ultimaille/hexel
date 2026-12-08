@@ -63,7 +63,7 @@ Picker::Result Picker::BufferData::at(vec2 uv) {
     int y = static_cast<int>(uv.y);
     // Check limits to avoid out of image bound crash
     if (x < 0 || x >= w || y < 0 || y >= h) {
-        return {x, y, -1, -1, {}, 0., -1};
+        return {x, y, -1, -1, {}, 0., ""};
     }
 
     // Invert Y axis : OpenGL origin is on bottom-left

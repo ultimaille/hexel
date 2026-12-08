@@ -35,7 +35,7 @@ struct Layer {
 
     static inline int max_id = 0;
     int id;
-    int group;
+    std::string group_name;
 };
 
 struct MeshLayer : public Layer {
@@ -71,16 +71,12 @@ struct Group {
         AVERAGE
     };
 
-    int id;
     BlendOp blend_op;
     bool visible = true;
 
 };
 
 struct GroupManager : Registry<Group> {
-
-
-    std::optional<std::reference_wrapper<Group>> find_by_id(int id);
 
     // dsl pour le wrapper, mais j'ai besoin d'un truc qui fonctionne
     inline Group* find_group_ptr(const std::string name){
@@ -89,12 +85,9 @@ struct GroupManager : Registry<Group> {
         return &(bof.value().get());
     }
 
-    int add_group(const std::string& name);
-    void remove_group(int group_id);
+    Group& add_group(const std::string& name);
+    void remove_group(const std::string &name);
     
-    private:
-    static inline int max_group = 0;
-
 };
 
 struct LayerManager : Registry<Layer> {
@@ -105,23 +98,25 @@ struct LayerManager : Registry<Layer> {
         return find_first_opt<T>([id](T &layer) { return layer.id == id; });
     }
 
-    template<class T> T& add(std::string str, int group)  { 
+    // TODO rename add_or_replace
+    template<class T> T& add(std::string str, std::string group_name)  { 
         if (find(str) != -1)kill(str);
         auto &layer = emplace_back<T>(str); 
-        layer.group = group;
+        layer.group_name = group_name;
         return layer; 
     }
 
-    template<class T> MeshLayer& add_default(std::string str, int group) {
+    template<class T> MeshLayer& add_default(std::string str, const std::string &group_name) {
         auto layer_ptr = default_layers_factory.at(typeid(T))();
         auto &layer = emplace_back(str, std::move(layer_ptr));
         return static_cast<MeshLayer&>(layer);
     }
 
-    std::vector<std::reference_wrapper<Layer>> from_group(int group_id);
-    bool is_group_empty(int group_id);
+    std::vector<std::reference_wrapper<Layer>> from_group(const std::string &group_name);
+    bool is_group_empty(std::string name);
 
-    void render(int group_id);
+
+    void render(const std::string &group_name);
     void handle(Event event);
     void kill(std::string layer_name);
     void kill(int idx);

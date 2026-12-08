@@ -12,14 +12,14 @@ void Layer::reset() { Log::error("reset called for a layer that does not impleme
 
 void Layer::destroy() {}
 
-void LayerManager::render(int group_id) {
+void LayerManager::render(const std::string &group_name) {
     for (int l = 0; l < God::layers.size(); ++l) {
-            auto group_opt = groups.find_by_id(group_id);
+            auto group_opt = groups.find_by_name(group_name);
             if (!group_opt.has_value()) return;
 
         Layer &layer = God::layers[l];
 
-        if (layer.group == group_id && group_opt.value().get().visible && layer.visible)
+        if (layer.group_name == group_name && group_opt.value().get().visible && layer.visible)
             layer.render();
     }
 }
@@ -50,12 +50,12 @@ void LayerManager::kill(int idx){
     (*this)[idx].destroy();
 
     // Erase element
-    int group_id = items[idx].object->group;
+    auto group_name = items[idx].object->group_name;
     items.erase(items.begin() + idx);
 
     // Eventually remove group
-    if (God::layers.is_group_empty(group_id))
-        God::layers.groups.remove_group(group_id);
+    if (God::layers.is_group_empty(group_name))
+        God::layers.groups.remove_group(group_name);
 
     // Broadcast event
     root.layers[layer_name].broadcast(Event::KILLED);
@@ -66,36 +66,28 @@ void LayerManager::kill(std::string layer_name){
     kill(idx);
 }
 
-std::optional<std::reference_wrapper<Group>> GroupManager::find_by_id(int id) {
-    return find_first_opt([&id](const Group &g) { return g.id == id; });
+Group& GroupManager::add_group(const std::string& name) {
+    return emplace_back<Group>(name);
 }
 
-int GroupManager::add_group(const std::string& name) {
-    auto &group = emplace_back<Group>(name);
-    group.id = max_group++;
-    return max_group - 1;
+void GroupManager::remove_group(const std::string &name) {
+    erase(name);
 }
 
-void GroupManager::remove_group(int group_id) {
-    auto it = std::find_if(begin(), end(), [&group_id](const auto &elt) { return elt.object->id == group_id; });
-    if (it != end())
-        erase((*it).name);
-}
-
-bool LayerManager::is_group_empty(int group_id) {
+bool LayerManager::is_group_empty(std::string name) {
     for (int l = 0; l < size(); ++l) {
         auto &layer = Registry<Layer>::operator[](l);
-        if (layer.group == group_id)
+        if (layer.group_name == name)
             return false;
     }
 
     return true;
 }
 
-std::vector<std::reference_wrapper<Layer>> LayerManager::from_group(int group_id) {
+std::vector<std::reference_wrapper<Layer>> LayerManager::from_group(const std::string &group_name) {
     std::vector<std::reference_wrapper<Layer>> result;
     for (auto& e : items) {
-        if (e.object->group == group_id) {
+        if (e.object->group_name == group_name) {
             result.push_back(*e.object);
         }
     }
