@@ -38,8 +38,8 @@ void TrianglesLayer::reset() {
     Triangles& tri = mesh;
     SurfaceAttributes& attr = mesh;
 
-    God::shaders.create_if_needed(std::string(SHADERS_DIR), "triangle");
-    God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
+    // God::shaders.create_if_needed(std::string(SHADERS_DIR), "triangle");
+    // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
     FacetAttribute<bool> visible_tri("visible", attr, tri, true);
 
     point_renderer.color_map_prop = 0;

@@ -12,27 +12,26 @@ struct Layer {
     virtual void set_default_values() {}
 
     virtual void render() = 0;
-    virtual void render_primitive_id();
-    virtual void render_constant_color(int layerid);
     virtual void destroy();
 
-    virtual void bind_attribute(AttributePath attr_id){ Log::error("This layer does not support attribute binding."); }
-
-    virtual bool contains(Path path) const { return false; }
-
-    bool visible = true;
-    virtual AttributeBase::TYPE primitive_type() { Log::error("This layer has no identified primtives"); return AttributeBase::TYPE::GENERIC; } // number in the collections PointAttributes, PolyLineAttributes, SurfaceAttributes and VolumeAttributes
-    virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type){ Log::error("Cannot convert into this primitive"); return -1; }
 
     template <typename T>
-    std::optional<std::reference_wrapper<const T>> as() const {
+    std::optional<std::reference_wrapper<T>> as_opt() {
         static_assert(std::is_base_of_v<Layer, T>);
 
-        if (auto* ptr = dynamic_cast<const T*>(this))
-            return std::cref(*ptr);
+        if (auto* ptr = dynamic_cast<T*>(this))
+            return std::ref(*ptr);
 
         return std::nullopt;
     }
+
+    template <typename T>
+    T& as() {
+        static_assert(std::is_base_of_v<Layer, T>);
+        return static_cast<T&>(*this);
+    }
+
+    bool visible = true;
 
     static inline int max_id = 0;
     int id;
@@ -47,11 +46,23 @@ struct MeshLayer : public Layer {
         bind_attribute({});
     }
 
-    virtual void do_init() = 0;
 
-    bool contains(Path path) const final override { return mesh == path; }
+    virtual void bind_attribute(AttributePath attr_id) = 0;
+    inline bool attr_active() const { return (ContainerBase *)attr_id != nullptr; } // deso pour le jeu de mot
+
+    virtual AttributeBase::TYPE primitive_type() = 0;
+    
+    virtual int convert_primitive_id(int raw_primitive_id, AttributeBase::TYPE requested_primitive_type) { 
+        Log::error("Cannot convert into this primitive"); return -1; 
+    }
+
 
     MeshPath mesh;
+    AttributePath attr_id;
+
+    protected:
+    virtual void do_init() = 0;
+
 };
 
 struct Group {
@@ -107,7 +118,28 @@ struct GroupManager {
 };
 
 struct LayerManager : Registry<Layer> {
-    std::optional<std::reference_wrapper<Layer>> find_by_id(int id);
+
+    // TODO can move to Registry !
+    template <typename T = Layer, typename Pred>
+    std::vector<std::reference_wrapper<T>> find_all(Pred &&pred) {
+        static_assert(std::is_base_of_v<Layer, T>);
+
+        std::vector<std::reference_wrapper<T>> result;
+        for (auto& [name, obj] : items) {
+            if (auto match = obj->as_opt<T>()) {
+                T& layer = match.value().get();
+                if (pred(layer))
+                    result.push_back(match.value());
+            }
+        }
+
+        return result;
+    }
+
+    template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
+        auto result = find_all<T>([id](T &layer) { return layer.id == id; });
+        return result.size() > 0 ? std::make_optional(*result.begin()) : std::nullopt;
+    }
 
     template<class T> T& add(std::string str, int group)  { 
         if (find(str) != -1)kill(str);

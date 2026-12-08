@@ -34,7 +34,7 @@
             return  raw_primitive_id / 6;
         if (picked_type == AttributeBase::TYPE::CELLCORNERS && requested_primitive_type == AttributeBase::TYPE::CELLS)
             return  raw_primitive_id / 8;
-       return  Layer::convert_primitive_id(raw_primitive_id, requested_primitive_type);
+       return  MeshLayer::convert_primitive_id(raw_primitive_id, requested_primitive_type);
     }
 
 
@@ -244,8 +244,8 @@
         Hexahedra& hex = mesh;
         VolumeAttributes& attr = mesh;
 
-        God::shaders.create_if_needed(std::string(SHADERS_DIR), "triangle");
-        God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
+        // God::shaders.create_if_needed(std::string(SHADERS_DIR), "triangle");
+        // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
 
         point_renderer.color_map_prop = 0;

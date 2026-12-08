@@ -4,7 +4,6 @@
 
 
 struct PolyLineLayer : public MeshLayer {
-    AttributePath attr_id;
     enum RenderType {
         PLAIN,
         EDGE, EDGE_REPEAT,
@@ -13,10 +12,8 @@ struct PolyLineLayer : public MeshLayer {
 
     RenderType rt = PLAIN;
 
-    AttributeBase::TYPE primitive_type();
+    AttributeBase::TYPE primitive_type() override;
 
-    //attr_id.names = 0->mm_name, 1->hex_name, 2->attribute_type, 3->attribute_primitive, 4->attribute_name
-    inline bool attr_active()           { return (ContainerBase *)attr_id != nullptr; }// deso pour le jeu de mot
  
     SegmentRenderer edge_renderer;
     PointRenderer point_renderer;
@@ -27,7 +24,7 @@ struct PolyLineLayer : public MeshLayer {
     void do_init() override;
     void render();
     void destroy();
-    void bind_attribute(AttributePath attr_id);
+    void bind_attribute(AttributePath attr_id) override;
 
 
     template<class T> bool update_typed();

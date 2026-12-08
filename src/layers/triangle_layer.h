@@ -5,22 +5,18 @@
 struct TrianglesLayer : public MeshLayer {
 
 
-    // TODO put this in layer or utils function as its copy / paste from hexahedra layer...
-    //attr_id.names = 0->mm_name, 1->hex_name, 2->attribute_type, 3->attribute_primitive, 4->attribute_name
-    inline bool attr_active()           { return (ContainerBase *)attr_id != nullptr; }// deso pour le jeu de mot
-                                                                                       //
     TrianglesLayer();
     void reset() override;
     void do_init() override;
     void render();
-    void bind_attribute(AttributePath attr_id);
+    void bind_attribute(AttributePath attr_id) override;
     void destroy();
 
     template<class T> bool update_typed();
     void update();
 
 
-    AttributeBase::TYPE primitive_type();
+    AttributeBase::TYPE primitive_type() override;
 
 
     void prepare_data_without_attribute(Triangles& tri, FacetAttribute<bool>& visible_tri, CornerAttribute<float>& value_tri, FacetAttribute<int>& primitive_id);
@@ -31,7 +27,6 @@ struct TrianglesLayer : public MeshLayer {
     template<class T> void update_data_for_scalar_point_attribute_as_sphere();
     void update_data_for_plain();
 
-    AttributePath attr_id;
     enum RenderType {
         PLAIN,
         FACET,

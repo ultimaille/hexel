@@ -13,6 +13,7 @@
 #include <utils/tar.h>
 
 #include <filesystem>
+#include <ranges>
 
 namespace fs = std::filesystem;
 
@@ -31,6 +32,8 @@ void load_mesh(PointSet& pointset, std::string mesh_file, std::string mesh_name,
     if (mesh.nverts() == 0)
         attributes.points = {};
     mesh.points = pointset;
+    for (auto ptr : std::views::values(attributes.points))
+        pointset.attr->push_back(ptr);
     if (connect) mesh.connect();
 }
 

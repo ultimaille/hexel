@@ -10,8 +10,6 @@
 Layer::Layer() : id(max_id) { ++max_id; }
 void Layer::reset() { Log::error("reset called for a layer that does not implement it"); };
 
-void Layer::render_primitive_id()              { Log::add("To be implemented"); }
-void Layer::render_constant_color(int layerid) { Log::add("To be implemented"); }
 void Layer::destroy() {}
 
 void LayerManager::render(int group_id) {
@@ -30,25 +28,19 @@ void LayerManager::handle(Event event) {
     // Manage lifecycle events (KILLED MESH)
     if (event.what_happened == Event::KILLED) {
         for (int i = 0; i < this->size(); i) {
-            if ((*this)[i].contains(event.who))
+            auto mesh_layer_opt = (*this)[i].as_opt<MeshLayer>();
+            if (mesh_layer_opt.has_value() && mesh_layer_opt.value().get().mesh == event.who)
                 kill(i);
             else 
                 i++;
         }
     }
+    // TODO here triggered each time mouse update !
     if (event.what_happened == Event::UPDATED) {
-        for (auto& shad : items)
-            if (shad.object->contains(event.who))
-                shad.object->reset();
+        auto mesh_layers = find_all<MeshLayer>([event](auto &l) { return l.mesh == event.who; });
+        for (auto &mesh_layer : mesh_layers)
+            mesh_layer.get().reset();
     }
-}
-
-std::optional<std::reference_wrapper<Layer>> LayerManager::find_by_id(int id) {
-    for (auto& [name, obj] : items) {
-        if (obj->id == id)
-            return *obj;
-    }
-    return std::nullopt;
 }
 
 void LayerManager::kill(int idx){

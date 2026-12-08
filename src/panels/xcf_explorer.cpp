@@ -409,33 +409,46 @@ void XCFExplorer::generate_gui() {
     ImGui::End();
 }
 
-void XCFExplorer::add_mesh_layers(PathSet& selected, MeshPath mesh_path, std::string gna){
-    auto mm_name = mesh_path.parent().name();
+void XCFExplorer::add_mesh_layers(PathSet& selected, MeshPath mesh_path, std::string gna) {
     
-    for (int i = 0; i < God::layers.size(); i++)
-        if (God::layers[i].contains(mesh_path)){
-            Path layer_id = root.layers[God::layers.ith_name(i)];
+    for (auto &elt : God::layers) {
+        const auto name = elt.name;
+        auto &layer = *elt.object;
 
-            bool open_layer;
-            {
-                int colorid = 2;
-                if (!selected.contains(layer_id)) colorid = 0;
-                NodeColor ncol(colorid);
-                open_layer = ImGui::TreeNodeEx(label(God::layers.ith_name(i), mm_name), flag(selected.contains(layer_id), true));
-            }
-            AttributePath attr_id;
-            if (ImGui::BeginDragDropTarget()) {
-                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("OBJECTID")) {
-                    attr_id = **(const AttributePath**)payload->Data;
-                    Layer& layer = layer_id;
-                    layer.bind_attribute(static_cast<AttributePath>((Path)attr_id));
-                }
-                ImGui::EndDragDropTarget();
-            }
+        // Check whether layer is a MeshLayer
+        auto mesh_layer_opt = layer.as_opt<MeshLayer>();
+        if (!mesh_layer_opt.has_value()) continue;
+        
+        auto &mesh_layer = mesh_layer_opt.value().get();
+        
+        // Check whether layer has pointer to mesh_path
+        if (mesh_layer.mesh != mesh_path) continue;
 
-            if (open_layer){
-                if (ImGui::IsItemClicked()) switch_selection(selected, layer_id);
-                ImGui::TreePop();
-            }
+        auto layer_path = root.layers[name];
+
+        bool open_layer;
+        {
+            int colorid = 2;
+            if (!selected.contains(layer_path)) colorid = 0;
+            NodeColor ncol(colorid);
+            auto mm_name = mesh_path.parent().name();
+            open_layer = ImGui::TreeNodeEx(label(name, mm_name), flag(selected.contains(layer_path), true));
         }
-};
+
+        AttributePath attr_path;
+        if (ImGui::BeginDragDropTarget()) {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("OBJECTID")) {
+                attr_path = **(const AttributePath**)payload->Data;
+                mesh_layer.bind_attribute(attr_path);
+            }
+            ImGui::EndDragDropTarget();
+        }
+
+        if (open_layer){
+            if (ImGui::IsItemClicked()) switch_selection(selected, layer_path);
+            ImGui::TreePop();
+        }
+
+    }
+
+}
