@@ -222,13 +222,14 @@ namespace ModeX{
         {// rendering of the hexahedral mesh
             {// hex points are shown with their lock attribute
                 Layers::mesh_lock().visible = true;
-                Layers::mesh_lock().bind_attribute(mesh_hexahedra_id.attr_points["lock"]);
+                attr_lock();// just create it if does not exists
+                
 
-                {
-                    Layers::mesh_lock().point_renderer.radius_in_pixel = 10;
-                    Layers::mesh_lock().mask = true;
-                    Layers::mesh_lock().skip_value = 0;
-                }
+                Layers::mesh_lock().bind_attribute(mesh_hexahedra_id.attr_points["lock"]);
+                Layers::mesh_lock().rt = HexahedraLayer::POINT_SPHERE;
+                Layers::mesh_lock().point_renderer.radius_in_pixel = 10;
+                Layers::mesh_lock().mask = true;
+                Layers::mesh_lock().skip_value = 0;
             }
 
             {// hex points are shown with their emb attribute
@@ -318,6 +319,7 @@ namespace ModeX{
                 God::xcf["mesh"].polylines.try_emplace("");
                 PolyLine& pl = God::xcf["mesh"].polylines[""].mesh;
                 pl.points = hex.points;
+
             }
             {
                 PointSetLayer& layer = God::layers.add<PointSetLayer>("mesh_emb", group);

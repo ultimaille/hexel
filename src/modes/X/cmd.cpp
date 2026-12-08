@@ -62,7 +62,7 @@ namespace ModeX{
             }
 
             Hexahedra& hex = mesh_hexahedra_id;
-            PointAttribute<bool> lock("lock", static_cast<VolumeAttributes&>(mesh_hexahedra_id), static_cast<Hexahedra&>(mesh_hexahedra_id));
+            auto lock = attr_lock();
             auto block= attr_block();
             construct_T_mesh(hex, block, lock);
             smart_shuffle_cell_attribute(hex, block);
@@ -113,6 +113,8 @@ namespace ModeX{
         }
         void Commands::move_vertex(int moving_vertex, vec3 new_pos){
             PointSet& pts = mesh_points_id;
+            auto lock = attr_lock();
+            lock[moving_vertex] = true;
             pts[moving_vertex] = new_pos;
         }
 
@@ -132,7 +134,6 @@ namespace ModeX{
             }
             else if (geom_strat == QuadToHexGeomStrategy::RAY_TRACE){
                 Quad3 quad(pts[0], pts[1], pts[2], pts[3]);
-                //RayTracer ray_trace(geom_triangles_id);
                 vec3 n = -quad.normal();
 
                 double min_decal = .05 * std::sqrt(quad.unsigned_area());

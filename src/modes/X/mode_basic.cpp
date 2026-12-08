@@ -14,11 +14,23 @@ namespace ModeX{
 
 
 
-    InteractorMoveVertex::InteractorMoveVertex(SubModeBasic& mode) :BasicInteractor(mode){ moving_vertex = -1; }
+        InteractorMoveVertex::InteractorMoveVertex(SubModeBasic& mode) :BasicInteractor(mode){ moving_vertex = -1; }
 
-    void InteractorMoveVertex::on_press(int button, vec2 p) {
-        if (!key_state_is_OK()) return;
-        if (button != 0) return;
+        void InteractorMoveVertex::on_press(int button, vec2 p) {
+            if (!key_state_is_OK()) return;
+            if (button != 0) {
+                if (button == 1) for (auto result : picker().at(p)){
+                    int picked_vert = result.filtered_primitive_id(mesh_hexahedra_id, AttributeBase::TYPE::POINTS);
+                    if (picked_vert == -1) picked_vert = result.filtered_primitive_id(mesh_points_id, AttributeBase::TYPE::POINTS);
+                    if (picked_vert != -1) {
+                        auto lock = attr_lock();
+                        lock[picked_vert] = !lock[picked_vert];
+                        Commands(mode, false);
+                    }
+                }
+                mesh_hexahedra_id.broadcast(Event::UPDATED);
+            return;
+        }
         if (is_locked() && !have_lock()) return;
 
         for(auto result: picker().at(p)){
@@ -39,7 +51,7 @@ namespace ModeX{
             return;
         }
         if (moving_vertex == -1) return;
-        PointSet& pts = God::xcf["mesh"].pointset;
+        PointSet& pts = mesh_points_id; 
 
         {// try to merge the vertex with another one
             int target_vertex = -1;

@@ -93,10 +93,6 @@ namespace ModeX{
         }
     }
 
-
-
-
-
     void RootMode::update(){
         //static auto t = std::chrono::high_resolution_clock::now();
         //auto nt = std::chrono::high_resolution_clock::now();
@@ -115,9 +111,6 @@ namespace ModeX{
         God::context.render_target.background_color = vec4(0, 0, 0, 1.);
         sub_mode().update();
     }
-
-
-
 
     void RootMode::define_gui(){
 
@@ -173,31 +166,25 @@ namespace ModeX{
         ImGui::End();
     }
 
-
-
-
     void RootMode::handle(Event event) {
         Mode::handle(event);
         sub_mode().handle(event);                                                  
     };
-
-
-
-
-
+    
     RootMode::RootMode() :sub_mode_start(*this), sub_mode_basic_edit(*this), sub_mode_split(*this), sub_mode_pillow(*this), sub_mode_feature(*this) {
         working_directory = default_working_directory;
         project_directory = default_project_directory;
         CAD_file = default_CAD_file;
         undo_stack_size = 5;
         active_mode_id = 0;
+        picker.reset();
         sub_modes.push_back(&sub_mode_start);
         sub_modes.push_back(&sub_mode_basic_edit);
         sub_modes.push_back(&sub_mode_split);
         sub_modes.push_back(&sub_mode_pillow);
         sub_modes.push_back(&sub_mode_feature);
 
-        if (0){
+        if (1){
             project_directory = WORKING_DIR + "B0.step";
             active_mode_id = 1;
             scene().load_project(project_directory);
@@ -206,5 +193,4 @@ namespace ModeX{
         else
             active_mode_id = 0;
     }
-
 }

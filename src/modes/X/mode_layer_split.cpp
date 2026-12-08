@@ -50,10 +50,10 @@ namespace ModeX{
 
                 CellAttribute<int> block_id("block_id", mesh_hexahedra_id, hex, -1);
                 Commands(mode).pillow(hex, pillow, 1. - c);
-                for (auto f : hex.iter_facets()){
-                    auto opp = f.opposite();
-                    if (pillow[f]) block_id[opp.cell()] = block_id[f.cell()];
-                }
+                //for (auto f : hex.iter_facets()){
+                //    auto opp = f.opposite();
+                //    if (pillow[f]) block_id[opp.cell()] = block_id[f.cell()];
+                //}
                 break;
             }
             case 1:
