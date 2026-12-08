@@ -19,7 +19,7 @@ namespace ModeX{
     struct InteractorSplitAddFeature : public Interactor {
         InteractorSplitAddFeature(SubModeFeature& mode);
         SubModeFeature& mode;
-        int org_vertex;
+        int org_vertex=-1;
         void init(MeshPath p_pl, MeshPath p_pts);
         void on_click(int button, vec2 p);
         void define_gui();

@@ -48,6 +48,9 @@ namespace ModeX{
         return PointAttribute<bool>("anchor", static_cast<PointSetAttributes&>(geom_points_id), static_cast<PointSet&>(geom_points_id), false);
     }
 
+    inline EdgeAttribute<int> attr_feature_id(){
+        return EdgeAttribute<int>("feature_id", static_cast<PolyLineAttributes&>(geom_polyline_id), static_cast<PolyLine&>(geom_polyline_id), -1);
+    }
 
 
 

@@ -296,10 +296,13 @@ namespace ModeX{
     }
 
     void SubModePillow::activate(){
-        God::layers["geom_feat"].visible = false;
-        God::layers["geom_pts"].visible = false;
-        God::layers["geom_triangles"].visible = false;
-        God::layers["meshEdges"].visible = false;
-        static_cast<HexahedraLayer&>(God::layers["meshHex"]).shrink = .3;
+        Layers::geom_anchor().visible = false;
+        Layers::geom_feature().visible = false;
+        Layers::geom_points().visible = false;
+        Layers::geom_surface().visible = false;
+        Layers::mesh_edges().visible = false;
+        Layers::mesh_lock().visible = false;
+        Layers::mesh_emb().visible = false;
+        Layers::mesh_block().shrink = .3;
     }
 };

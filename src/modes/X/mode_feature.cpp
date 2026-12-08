@@ -11,7 +11,8 @@ namespace ModeX{
     void InteractorFeatureMergeKill::exploit_results(int button){
         PolyLine& pl = geom_polyline_id;
         PolyLineAttributes& attr = geom_polyline_id;
-        EdgeAttribute<int> feat_id("feat_id", attr, pl);
+        //EdgeAttribute<int> feat_id("feat_id", attr, pl);
+        auto feat_id = attr_feature_id();
 
         auto crossed_edges = primitives(geom_polyline_id, AttributeBase::TYPE::EDGES);
         if (crossed_edges.empty()) return;
@@ -82,80 +83,80 @@ namespace ModeX{
 
 
 
-    void trace_feature(Triangles & tri,PolyLine& pl, EdgeAttribute<int>& feat_id,int org,int dest){
+    void trace_feature(Triangles& tri, PolyLine& pl, EdgeAttribute<int>& feat_id, int org, int dest){
 
-    std::vector<int> path;
-    PointAttribute<double> dist(tri, 1e20);
-    for (auto e : pl.iter_edges()) FOR(lv,2) dist[pl.vert(e,lv)]= -1;
-    dist[dest] = 1e20;
+        std::vector<int> path;
+        PointAttribute<double> dist(tri, 1e20);
+        for (auto e : pl.iter_edges()) FOR(lv, 2) dist[pl.vert(e, lv)] = -1;
+        dist[dest] = 1e20;
 
 
-    PointAttribute<int> prev(tri, -1);
-    auto cmp = [&](int i, int j) {// -1 needs special treatment for getting the first element
-        if (i == -1) return true;
-        if (j == -1) return false;
-        if (dist[i] == dist[j]) return i < j;
-        return dist[i] < dist[j];
-        };
-    std::set<int, decltype(cmp)> heap(cmp);
-    dist[org] = 0;
-    heap.insert(org);
-    while (true) {
-        if (heap.empty()) { Log::error("Path does not exist"); return; }
-        auto cur = heap.upper_bound(-1);
-        Surface::Vertex v(tri, *cur);
-        heap.erase(cur);
+        PointAttribute<int> prev(tri, -1);
+        auto cmp = [&](int i, int j) {// -1 needs special treatment for getting the first element
+            if (i == -1) return true;
+            if (j == -1) return false;
+            if (dist[i] == dist[j]) return i < j;
+            return dist[i] < dist[j];
+            };
+        std::set<int, decltype(cmp)> heap(cmp);
+        dist[org] = 0;
+        heap.insert(org);
+        while (true) {
+            if (heap.empty()) { Log::error("Path does not exist"); return; }
+            auto cur = heap.upper_bound(-1);
+            Surface::Vertex v(tri, *cur);
+            heap.erase(cur);
 
-        if (v == dest) {
-            while (v != org) {
-                path.push_back(prev[v]);
-                v = Surface::Halfedge(tri, prev[v]).from();
+            if (v == dest) {
+                while (v != org) {
+                    path.push_back(prev[v]);
+                    v = Surface::Halfedge(tri, prev[v]).from();
+                }
+                break;
             }
-            break;
+
+            for (auto cir : v.iter_halfedges()) {
+                auto opp_v = cir.to();
+                double new_dist = dist[v] + (vec3(v) - vec3(opp_v)).norm();
+
+                if (//prev[opp_v] == -1 || 
+                    dist[opp_v] > new_dist) {
+                    dist[opp_v] = new_dist;
+                    prev[opp_v] = cir;
+                    heap.insert(opp_v);
+                }
+            }
         }
 
-        for (auto cir : v.iter_halfedges()) {
-            auto opp_v = cir.to();
-            double new_dist = dist[v] + (vec3(v) - vec3(opp_v)).norm();
-
-            if (//prev[opp_v] == -1 || 
-                dist[opp_v] > new_dist) {
-                dist[opp_v] = new_dist;
-                prev[opp_v] = cir;
-                heap.insert(opp_v);
-            }
+        int max_feats = 0;
+        for (auto e : pl.iter_edges()) max_feats = std::max(max_feats, feat_id[e]);
+        int offset = pl.nedges();
+        pl.create_edges(2 * path.size());
+        FOR(e, path.size()){
+            Surface::Halfedge h(tri, path[e]);
+            feat_id[offset + 2 * e] = max_feats + 1;
+            feat_id[offset + 2 * e + 1] = max_feats + 1;
+            pl.vert(offset + 2 * e, 0) = h.from();
+            pl.vert(offset + 2 * e, 1) = h.to();
+            pl.vert(offset + 2 * e + 1, 1) = h.from();
+            pl.vert(offset + 2 * e + 1, 0) = h.to();
         }
+        pl.connect();
     }
-    
-    int max_feats = 0;
-    for (auto e : pl.iter_edges()) max_feats = std::max(max_feats, feat_id[e]);
-    int offset = pl.nedges();
-    pl.create_edges(2 * path.size());
-    FOR(e, path.size()){
-        Surface::Halfedge h(tri, path[e]);
-        feat_id[offset + 2 * e] = max_feats+1;
-        feat_id[offset + 2 * e+1] = max_feats+1;
-        pl.vert(offset + 2 * e, 0) = h.from();
-        pl.vert(offset + 2 * e, 1) = h.to();
-        pl.vert(offset + 2 * e+1, 1) = h.from();
-        pl.vert(offset + 2 * e+1, 0) = h.to();
-    }     
-    pl.connect();
-}
 
-    InteractorSplitAddFeature::InteractorSplitAddFeature(SubModeFeature& mode):mode(mode){}
+    InteractorSplitAddFeature::InteractorSplitAddFeature(SubModeFeature& mode) :mode(mode){}
 
     void InteractorSplitAddFeature::on_click(int button, vec2 p){
         if (button == 1 && org_vertex != -1) org_vertex = -1;
 
-    Picker& picker=mode.picker();
-    for (auto pr : picker.at(p)){
-        int v_selected = pr.filtered_primitive_id(geom_points_id, AttributeBase::POINTS);
-        if (v_selected != -1){
-            PolyLine& pl = geom_polyline_id;
-            PolyLineAttributes& attr = geom_polyline_id;
-            EdgeAttribute<int> feat_id("feat_id", attr, pl);
-            switch (button){
+        Picker& picker = mode.picker();
+        for (auto pr : picker.at(p)){
+            int v_selected = pr.filtered_primitive_id(geom_points_id, AttributeBase::POINTS);
+            if (v_selected != -1){
+                PolyLine& pl = geom_polyline_id;
+                PolyLineAttributes& attr = geom_polyline_id;
+                auto feat_id = attr_feature_id();
+                switch (button){
                 case 0:
                 {// trace feature
                     if (org_vertex == -1) {
@@ -189,9 +190,9 @@ namespace ModeX{
                     geom_polyline_id.broadcast(Event::UPDATED);
                     break;
                 }
+                }
             }
         }
-    }
 
     }
     void InteractorSplitAddFeature::define_gui(){
@@ -201,7 +202,7 @@ namespace ModeX{
         ImGui::Text("Pick a dest vertex to add a feature");
         ImGui::Text("Right pick anywhere to cancel");
     }
-    
+
 
 
 
@@ -229,12 +230,12 @@ namespace ModeX{
 
     void SubModeFeature::activate(){
         Log::add("SubModeFeature::activate()");
-        God::layers["meshPts"].visible = false;
-        God::layers["meshHex"].visible = false;
-        God::layers["meshEdges"].visible = false;
+        Layers::mesh_block().visible = false;
+        Layers::mesh_edges().visible = false;
+        Layers::mesh_emb().visible = false;
+        Layers::mesh_lock().visible = false;
         Layers::geom_points().visible = true;
-        Layers::geom_feature().bind_attribute(root.xcf["geom"].polylines[""].attr_edges["feat_id"]);
-        auto& er = static_cast<PolyLineLayer&>(God::layers["geom_feat"]).edge_renderer;
-        static_cast<PointSetLayer&>(God::layers["geom_pts"]).point_renderer.radius_in_pixel = 7;
+        Layers::geom_feature().bind_attribute(root.xcf["geom"].polylines[""].attr_edges["feature_id"]);
+        Layers::geom_points().point_renderer.radius_in_pixel = 7;
     }
 };

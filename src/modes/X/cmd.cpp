@@ -116,6 +116,7 @@ namespace ModeX{
         struct TMesh3D{
             struct OneBlock{
                 bool is_initialized() { return size[0] > 0; }
+                int& operator()(int i, int j, int k){ return ref_halfedge[i+size[0]*(j+size[1]*k)]; }
                 std::vector<int> ref_halfedge;
                 int size[3] = {0,0,0};
             };
@@ -132,23 +133,23 @@ namespace ModeX{
                     if (h[1].facet().opposite().active() && cur_block_id == block_id[h[1].facet().opposite().cell()]) continue;
                     if (h[2].facet().opposite().active() && cur_block_id == block_id[h[2].facet().opposite().cell()]) continue;
 
+                    plop("new block");
 
                     std::vector<int>& data = blocks[cur_block_id].ref_halfedge;
+                    int* size = blocks[cur_block_id].size;
                     auto cur2 = h_seed;
-                    blocks[cur_block_id].size[2] = 0;
+                    size[2] = 0;
                     while (true){
-                        blocks[cur_block_id].size[2] ++;
-                        blocks[cur_block_id].size[1] = 0;
+                        size[2] ++;
+                        size[1] = 0;
                         auto cur1 = cur2;
                         while (true){
-                            blocks[cur_block_id].size[1]++;
-                            blocks[cur_block_id].size[0] = 1;
+                            size[1]++;
+                            size[0] = 0;
                             auto cur0 = cur1;
                             while (true){
-                                cc[cur0.from_corner()] = 4;
-                                cc[cur0.to_corner()] = 4;
                                 data.push_back(cur0);
-                                blocks[cur_block_id].size[0]++;
+                                size[0]++;
 
                                 cur0 = cur0.next().opposite_f().opposite_c();
                                 if (!cur0.active()) break;
@@ -163,11 +164,14 @@ namespace ModeX{
                         cur2 = cur2.opposite_f().next().next().opposite_f().opposite_c();
                         if (!cur2.active()) break;
                         if (block_id[cur2.cell()] != cur_block_id) break;
-                        cur2 = cur2.opposite_f();
-
+                        //cur2 = cur2.opposite_f();
+                    }
+                    FOR(d, 3) plop(size[d]);
+                    FOR(k, size[2])FOR(j, size[1])FOR(i, size[0]) {
+                        cc[hex.halfedge(blocks[cur_block_id](i, j, k)).from_corner()] = 2;
+                        cc[hex.halfedge(blocks[cur_block_id](i, j, k)).to_corner()] = 1;
                     }
                 }
-
             }
 
             void move_vertex(int v, vec3 dest){
