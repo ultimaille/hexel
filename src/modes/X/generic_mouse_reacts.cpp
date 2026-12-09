@@ -1,8 +1,10 @@
 #include "generic_mouse_reacts.h"
-#include <core/all.h>
-#include <algo/raster_iterator.h>
+
 #include <modes/X/abstract_mode.h>
+#include <modes/X/algo.h>
 #include <modes/X/root_mode.h>
+#include <modes/X/scene.h>
+
 namespace ModeX{
     void InteractorLayerSelection::on_click(int button, vec2 p) {
         if (!key_state_is_OK()) return;

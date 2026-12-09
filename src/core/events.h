@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include "event_type.h"
 #include "path.h"
 
 struct Event : EventTypes {

@@ -1,4 +1,5 @@
 #pragma once
+#include <ultimaille/all.h>
 #include <core/events.h>
 
 using namespace UM;

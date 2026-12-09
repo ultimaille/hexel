@@ -1,11 +1,5 @@
 #include "layers.h"
-
-#include "camera.h"
-#include "xcf.h"
-#include "window.h"
-#include "panels.h"
-#include "shaders.h"
-#include "mode.h"
+#include "core.h"
 
 Layer::Layer() : id(max_id) { ++max_id; }
 void Layer::reset() { Log::error("reset called for a layer that does not implement it"); };

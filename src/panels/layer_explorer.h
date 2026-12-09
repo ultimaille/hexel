@@ -1,7 +1,7 @@
 #pragma once
+#include <vector>
+#include <imgui.h>
 #include <core/panels.h>
-#include <set>
-#include <core/events.h>
 
 struct LayerExplorer : public Panel {
 

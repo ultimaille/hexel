@@ -1,4 +1,8 @@
 #pragma once
+#include <string>
+#include <vector>
+#include <ultimaille/all.h>
+#include "path.h"
 
 struct Picker{
 

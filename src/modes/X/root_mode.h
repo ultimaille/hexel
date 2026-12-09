@@ -1,16 +1,17 @@
 #pragma once
-#include "misc/purgatory.h"
-#include "algo.h"
+#include <string>
+#include <vector>
+
 #include <core/mode.h>
+#include <core/picker.h>
 #include <modes/X/abstract_mode.h>
+#include <modes/X/hex_diagnostic.h>
+#include <modes/X/scene.h>
 #include <modes/X/mode_start.h>
 #include <modes/X/mode_basic.h>
 #include <modes/X/mode_pillow.h>
 #include <modes/X/mode_layer_split.h>
 #include <modes/X/mode_feature.h>
-#include <modes/X/toolbox.h>
-
-
 
 namespace ModeX{
 

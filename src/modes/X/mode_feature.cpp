@@ -1,6 +1,10 @@
 #include <modes/X/mode_feature.h>
 #include <modes/X/root_mode.h>
-#include <modes/X/toolbox.h>
+
+#include <imgui.h>
+
+#include <core/basic.h>
+#include <core/core.h>
 #include <algo/shuffle_for_colormap.h>
 
 namespace ModeX{

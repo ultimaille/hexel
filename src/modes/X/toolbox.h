@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include <core/basic.h>
 
 template<class T> struct ToolBox{ ToolBox(T& m) {}; };

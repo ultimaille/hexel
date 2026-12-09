@@ -1,5 +1,6 @@
 #pragma once 
-#include "misc/purgatory.h"
+#include <vector>
+#include <core/basic.h>
 
 inline int compute_hex_layer_id(Hexahedra& hex, CellFacetAttribute<int>& layer_id){
     if (!hex.connected()) hex.connect();

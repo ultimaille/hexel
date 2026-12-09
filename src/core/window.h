@@ -1,12 +1,10 @@
 #pragma once
-
-#include <glad/gl.h>
+#include <array>
+#include <utility>
+#include <glad/gl.h>  // must come before GLFW
 #include <GLFW/glfw3.h>
-#include <imgui.h>
-#include <imgui_impl_glfw.h>
-#include <imgui_impl_opengl3.h>
+#include <ultimaille/all.h>
 
-#include "render_target.h"
 #include "render_target_composition.h"
 
 void framebuffer_size_callback(GLFWwindow* window,int width,int height);

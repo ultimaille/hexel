@@ -1,18 +1,6 @@
 #include "triangle_layer.h"
-#include "core/layers.h"
-#include "core/camera.h"
-#include "core/xcf.h"
-#include "core/render_target.h"
-#include "core/window.h"
-#include "core/panels.h"
-#include "core/shaders.h"
-#include "core/mode.h"
 
-#include <misc/purgatory.h>
-#include <layers/layer_ui.h>
-#include <format>
-
-
+#include <core/basic.h>
 
 TrianglesLayer::TrianglesLayer() { point_renderer.layer_id = id; tri_renderer.layer_id = id; }
 

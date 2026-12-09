@@ -1,7 +1,13 @@
-#include <modes/X/cmd.h>
 #include <modes/X/mode_basic.h>
+#include <modes/X/cmd.h>
 #include <modes/X/root_mode.h>
-#include <modes/X/toolbox.h>
+
+#include <imgui.h>
+
+#include <core/core.h>
+#include <core/camera.h>
+#include <core/window.h>
+#include <core/xcf.h>
 
 namespace ModeX{
 

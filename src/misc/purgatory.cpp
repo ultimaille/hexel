@@ -1,9 +1,19 @@
 #include "misc/purgatory.h"
-#include <imgui.h>
+
 #include <filesystem>
 #include <string>
-#include <core/all.h>
-#include <layers/basic_layers.h>
+#include <imgui.h>
+
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/camera.h>
+#include <core/layers.h>
+#include <core/xcf.h>
+#include <layers/pointset_layer.h>
+#include <layers/triangle_layer.h>
+#include <layers/polyline_layer.h>
+#include <layers/hexahedra_layer.h>
+
 Path grad_and_drop_objectid;
 
 

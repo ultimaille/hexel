@@ -1,8 +1,11 @@
 #include "layer_explorer.h"
 #include "property_explorer.h"
-#include <core/layers.h>
-#include <core/events.h>
 
+#include <imgui.h>
+
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/layers.h>
 #include <layers/ssao.h>
 
 // sync pressed with the property windows

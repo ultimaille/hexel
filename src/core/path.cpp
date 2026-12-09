@@ -1,18 +1,13 @@
-#include <ranges>
 #include "path.h"
 
-#include "events.h"
+#include <algorithm>
+
 #include "core.h"
-#include "camera.h"
-#include "picker.h"
+#include "events.h"
 #include "xcf.h"
-#include "render_target.h"
-#include "window.h"
 #include "panels.h"
 #include "layers.h"
-#include "shaders.h"
 #include "mode.h"
-#include "log.h"
 
 void Path::broadcast(EventTypes::EventType e) const {
     God::events.queue.emplace_back(Event(*this, e));

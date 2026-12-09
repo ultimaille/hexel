@@ -1,13 +1,19 @@
 #pragma once
-#include <imgui.h>
+#include <cfloat>
 #include <functional>
-
+#include <optional>
+#include <string>
+#include <tuple>
+#include <vector>
+#include <imgui.h>
 #include <ultimaille/all.h>
 
 #include <core/path.h>
-#include <core/layers.h>
-#include <misc/purgatory.h>
-
+#include <layers/basic_renderers.h>
+#include <layers/hexahedra_layer.h>
+#include <layers/pointset_layer.h>
+#include <layers/polyline_layer.h>
+#include <layers/triangle_layer.h>
 
 using namespace UM;
 
@@ -264,7 +270,6 @@ static void PropertyTable(std::string name, std::vector<std::pair<std::string, s
     }
 }
 
-#include <layers/basic_layers.h>
 struct RendererUI {
 
     enum RendererUIMode { BASIC, ADVANCED };

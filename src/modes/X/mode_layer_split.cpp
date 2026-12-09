@@ -1,8 +1,9 @@
-
-#include <modes/X/cmd.h>
 #include <modes/X/mode_layer_split.h>
+#include <modes/X/algo.h>
+#include <modes/X/cmd.h>
 #include <modes/X/root_mode.h>
-#include <modes/X/toolbox.h>
+
+#include <core/basic.h>
 
 namespace ModeX{
 

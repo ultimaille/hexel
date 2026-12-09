@@ -1,16 +1,12 @@
 #include "window.h"
 
+#include <imgui.h>
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
+
 #include "basic.h"
 #include "core.h"
-#include "camera.h"
-#include "picker.h"
-#include "xcf.h"
-#include "render_target.h"
-#include "render_target_composition.h"
-#include "panels.h"
-#include "layers.h"
-#include "shaders.h"
-#include "mode.h"
+#include "events.h"
 
 // ------------------------------------------------------------
 // GLFW callbacks

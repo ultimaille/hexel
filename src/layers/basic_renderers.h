@@ -1,7 +1,7 @@
 #pragma once
 #include "colormap.h"
 #include <array>
-#include <string>
+#include <vector>
 #include <glad/gl.h>
 #include <ultimaille/all.h>
 

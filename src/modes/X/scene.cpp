@@ -1,17 +1,17 @@
-#include <modes/X/cmd.h>
 #include <modes/X/scene.h>
-#include "misc/purgatory.h"
-#include <layers/ssao.h>
-#include <layers/basic_layers.h>
-#include "algo.h"
-#include <algo/pillowing.h>
-#include <algo/raster_iterator.h>
+#include <modes/X/cmd.h>
 #include <modes/X/root_mode.h>
-#include <modes/X/mode_start.h>
-#include <modes/X/mode_layer_split.h>
-#include <modes/X/mode_feature.h>
-#include <modes/X/mode_basic.h>
-#include <modes/X/inspect.h>
+
+#include <filesystem>
+#include <glad/gl.h>
+
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/events.h>
+#include <core/layers.h>
+#include <core/xcf.h>
+#include <layers/colormap.h>
+#include <misc/purgatory.h>
 
 namespace ModeX{
 

@@ -1,6 +1,9 @@
 #pragma once
-#include <misc/purgatory.h>
-#include <layers/ssao.h>
+#include <iostream>
+#include <ultimaille/all.h>
+
+#include <core/mode.h>
+#include <core/picker.h>
 
 struct PickFacetInteractor : public Interactor {
 

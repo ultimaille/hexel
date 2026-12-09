@@ -1,8 +1,10 @@
-#include "misc/purgatory.h"
-#include <imgui.h>
-#include <string>
+#pragma once
+#include <functional>
 #include <set>
+#include <string>
+#include <imgui.h>
 #include <core/panels.h>
+#include <core/path.h>
 
 struct XCFExplorer : public Panel {
     typedef std::set<Path, std::function<bool(Path, Path)>> PathSet;

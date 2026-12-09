@@ -1,16 +1,12 @@
 #include "basic_renderers.h"
-#include <core/basic.h>
-#include <array>
+
 #include <glad/gl.h>
-#include "core/layers.h"
-#include "core/camera.h"
-#include "core/picker.h"
-#include "core/xcf.h"
-#include "core/render_target.h"
-#include "core/window.h"
-#include "core/panels.h"
-#include "core/shaders.h"
-#include "core/mode.h"
+
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/camera.h>
+#include <core/window.h>
+#include <core/shaders.h>
 
 bool no_gl_error() {
     

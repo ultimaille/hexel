@@ -1,6 +1,17 @@
 #pragma once
-#include <misc/purgatory.h>
-#include <layers/ssao.h>
+#include <iostream>
+#include <string>
+#include <imgui.h>
+#include <ultimaille/all.h>
+
+#include <core/core.h>
+#include <core/camera.h>
+#include <core/layers.h>
+#include <core/mode.h>
+#include <core/picker.h>
+#include <core/window.h>
+#include <core/xcf.h>
+#include <layers/hexahedra_layer.h>
 
 struct CorePickFacetInteractor : public Interactor {
 

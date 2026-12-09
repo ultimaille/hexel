@@ -1,5 +1,8 @@
 #pragma once
+#include <string>
+
 #include <modes/X/abstract_mode.h>
+
 namespace ModeX{
     struct RootMode;
 

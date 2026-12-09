@@ -1,14 +1,8 @@
 #pragma once
-#include "misc/purgatory.h"
-#include <layers/ssao.h>
-#include <layers/basic_layers.h>
-#include "algo.h"
-#include <algo/pillowing.h>
-#include <algo/raster_iterator.h>
+#include <core/mode.h>
 #include <modes/X/generic_mouse_reacts.h>
 #include <modes/X/scene.h>
 #include <modes/X/inspect.h>
-#include <core/mode.h>
 
 namespace ModeX{
 

@@ -1,6 +1,9 @@
 #include "render_target_composition.h"
+
 #include <set>
-#include <algorithm>
+
+#include "core.h"
+#include "shaders.h"
 
 void RenderTargetComposition::init(int w, int h) {
     God::shaders.create_if_needed(std::string(SHADERS_DIR), "blend");

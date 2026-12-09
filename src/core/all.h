@@ -1,3 +1,10 @@
+#pragma once
+#include <core/core.h>
+#include <core/log.h>
+#include <core/basic.h>
+#include <core/registry.h>
+#include <core/event_type.h>
+#include <core/events.h>
 #include <core/camera.h>
 #include <core/picker.h>
 #include <core/xcf.h>

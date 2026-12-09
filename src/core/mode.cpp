@@ -1,14 +1,12 @@
 #include "mode.h"
-#include "camera.h"
-#include "core.h"
-#include "picker.h"
-#include "xcf.h"
-#include "render_target.h"
-#include "window.h"
-#include "panels.h"
-#include "layers.h"
-#include "shaders.h"
 
+#include <chrono>
+#include <imgui.h>
+
+#include "basic.h"
+#include "core.h"
+#include "camera.h"
+#include "window.h"
 
 bool Interactor::key_state_is_OK(){
     if (ctrl_must_be_down && !(God::keys.pressed(GLFW_KEY_LEFT_CONTROL) || God::keys.pressed(GLFW_KEY_RIGHT_CONTROL))) return false;

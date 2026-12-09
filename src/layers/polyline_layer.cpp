@@ -1,16 +1,6 @@
 #include "polyline_layer.h"
-#include "core/layers.h"
-#include "core/camera.h"
-#include "core/picker.h"
-#include "core/xcf.h"
-#include "core/render_target.h"
-#include "core/window.h"
-#include "core/panels.h"
-#include "core/shaders.h"
-#include "core/mode.h"
 
-#include <misc/purgatory.h>
-#include <format>
+#include <core/basic.h>
 
 PolyLineLayer::PolyLineLayer()  { point_renderer.layer_id = id; edge_renderer.layer_id = id; }
 

@@ -1,7 +1,8 @@
 #pragma once
-#include "misc/purgatory.h"
-#include "algo.h"
-#include <core/mode.h>
+#include <iostream>
+#include <vector>
+#include <core/basic.h>
+
 namespace ModeX{
 
     struct RootMode;

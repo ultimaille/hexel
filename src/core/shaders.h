@@ -1,7 +1,11 @@
 #pragma once
-
 #include <fstream>
+#include <map>
+#include <sstream>
+#include <string>
 #include <glad/gl.h>
+
+#include "basic.h"
 
 struct ShaderManager : public std::map<std::string,GLuint> {
     GLuint compileShader(GLenum type,const char* source) {

@@ -1,12 +1,15 @@
 #include "xcf_explorer.h"
-#include <core/all.h>
-#include "panels/property_explorer.h"
+#include "property_explorer.h"
 
-#include <layers/pointset_layer.h> 
-#include <layers/triangle_layer.h> 
-#include <layers/polyline_layer.h> 
-#include <layers/hexahedra_layer.h> 
-#include <layers/ssao.h>
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/layers.h>
+#include <core/xcf.h>
+#include <layers/pointset_layer.h>
+#include <layers/triangle_layer.h>
+#include <layers/polyline_layer.h>
+#include <layers/hexahedra_layer.h>
+#include <misc/purgatory.h>
 
 void XCFExplorer::object_id_drag_source(Path id, std::string name) {
     if (ImGui::BeginDragDropSource()) {

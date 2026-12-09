@@ -1,8 +1,10 @@
 #pragma once
+#include <string>
+#include <vector>
+
 #include <modes/X/abstract_mode.h>
 #include <modes/X/feedback_3d.h>
 #include <modes/X/cmd.h>
-
 
 namespace ModeX{
     struct RootMode;

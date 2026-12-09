@@ -1,6 +1,8 @@
 #include <modes/X/mode_start.h>
 #include <modes/X/root_mode.h>
 
+#include <imgui.h>
+
 namespace ModeX{
     StartingMode::StartingMode(RootMode& mode) : AbstractMode(mode){}
     void StartingMode::define_gui() {

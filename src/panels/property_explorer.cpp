@@ -1,7 +1,10 @@
-#include <core/all.h>
+#include "property_explorer.h"
+
+#include <imgui.h>
+
+#include <core/layers.h>
 #include <layers/layer_ui.h>
 #include <layers/ssao.h>
-#include "property_explorer.h"
 
 void PropertyExplorer::generate_gui(){
         ImGui::Begin("Properties", nullptr);

@@ -1,15 +1,14 @@
-#include <fstream>
-
-#include <ultimaille/all.h>
 #include "xcf.h"
+
+#include <filesystem>
+#include <fstream>
+#include <ranges>
+
+#include "basic.h"
 #include "core.h"
 #include "events.h"
 #include "layers.h"
-#include "mode.h"
 #include <utils/tar.h>
-
-#include <filesystem>
-#include <ranges>
 
 namespace fs = std::filesystem;
 

@@ -1,8 +1,6 @@
 #include <core/render_target.h>
 #include <core/basic.h>
 
-#include <glad/gl.h>
-#include <ultimaille/all.h>
 using namespace UM;
 
 

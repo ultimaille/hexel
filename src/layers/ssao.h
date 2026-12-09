@@ -1,11 +1,19 @@
 #pragma once
-
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <string>
 #include <unordered_map>
-#include <core/all.h>
+#include <glad/gl.h>
+
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/camera.h>
+#include <core/layers.h>
+#include <core/render_target.h>
+#include <core/shaders.h>
+#include <core/window.h>
+#include <core/xcf.h>
 
 // Screen-space ambient occlusion, applied in place to the color of the render target of the layer's group.
 // Every intermediate buffer is at half resolution and kept across frames:

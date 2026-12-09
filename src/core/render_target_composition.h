@@ -1,8 +1,11 @@
 #pragma once
+#include <map>
+#include <string>
+#include <vector>
+#include <glad/gl.h>
+#include <ultimaille/all.h>
 
-#include <core/core.h>
 #include <core/layers.h>
-#include <core/shaders.h>
 #include <core/render_target.h>
 
 struct RenderTargetComposition {

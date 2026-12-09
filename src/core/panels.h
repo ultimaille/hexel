@@ -1,6 +1,5 @@
 #pragma once
-#include "imgui_internal.h"
-#include "core.h"
+#include <string>
 #include "registry.h"
 
 struct Panel{

@@ -1,5 +1,10 @@
 #include "main_menu.h"
-#include <core/all.h>
+
+#include <imgui.h>
+
+#include <core/core.h>
+#include <core/mode.h>
+#include <core/xcf.h>
 #include <misc/purgatory.h>
 
 void MainMenu::generate_gui() {

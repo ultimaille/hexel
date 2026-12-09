@@ -1,12 +1,16 @@
 #ifndef __REGISTRY_H__
 #define __REGISTRY_H__
-
+#include <functional>
+#include <map>
 #include <memory>
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
-#include <optional>
+
+#include <ultimaille/syntactic-sugar/assert.h>
 
 // Registry<T> is a lightweight named container for polymorphic objects (=> all stored types must inherit from T).
 //

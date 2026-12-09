@@ -1,9 +1,14 @@
 #include <modes/X/cmd.h>
-#include <modes/X/toolbox.h>
+#include <modes/X/inspect.h>
 #include <modes/X/root_mode.h>
 #include <modes/X/scene.h>
+#include <modes/X/toolbox.h>
 
-#include<algo/hexTmesh.h>
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/xcf.h>
+#include <algo/hexTmesh.h>
+#include <algo/pillowing.h>
 #include <algo/shuffle_for_colormap.h>
 
 namespace ModeX{

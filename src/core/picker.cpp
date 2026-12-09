@@ -1,14 +1,8 @@
-#include "core.h"
-#include "events.h"
-#include "camera.h"
 #include "picker.h"
-#include "xcf.h"
-#include "render_target.h"
-#include "window.h"
-#include "panels.h"
+#include "core.h"
+#include "camera.h"
 #include "layers.h"
-#include "shaders.h"
-#include "mode.h"
+#include "window.h"
 
 Picker::Picker() : 
     w(God::context.render_target.width), 

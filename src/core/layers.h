@@ -1,9 +1,16 @@
 #pragma once
+#include <functional>
+#include <map>
+#include <memory>
 #include <optional>
-#include "events.h"
-#include "registry.h"
-#include "basic.h"
+#include <string>
 #include <typeindex>
+#include <vector>
+
+#include "events.h"
+#include "log.h"
+#include "path.h"
+#include "registry.h"
 
 struct Layer {
     Layer();

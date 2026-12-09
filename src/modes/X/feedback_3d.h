@@ -1,5 +1,10 @@
 #pragma once
-#include <core/all.h>
+#include <array>
+#include <string>
+#include <vector>
+#include <ultimaille/all.h>
+
+#include <core/path.h>
 
 struct FeedBack3D{
     MultiMeshPath::PointSet pts_id();

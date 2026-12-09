@@ -1,5 +1,12 @@
 #pragma once
-#include <core/all.h>
+#include <algorithm>
+#include <utility>
+#include <vector>
+#include <imgui.h>
+
+#include <core/basic.h>
+#include <core/mode.h>
+#include <core/picker.h>
 #include <algo/raster_iterator.h>
 
 namespace ModeX{

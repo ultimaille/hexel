@@ -1,5 +1,6 @@
 #pragma once
-
+#include <map>
+#include <string>
 #include <ultimaille/all.h>
 #include "registry.h"
 

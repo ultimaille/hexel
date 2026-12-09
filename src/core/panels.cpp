@@ -1,5 +1,8 @@
 #include "panels.h"
 
+#include <imgui.h>
+#include <imgui_internal.h>
+
 void PanelManager::show_gui() {
     ImGuiIO& io = ImGui::GetIO();
     

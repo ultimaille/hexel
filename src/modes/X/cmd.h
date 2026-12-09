@@ -1,6 +1,11 @@
 #pragma once
-#include <modes/X/feedback_3d.h>
+#include <vector>
+#include <ultimaille/all.h>
+
+#include <core/enum.h>
 #include <modes/X/abstract_mode.h>
+#include <modes/X/feedback_3d.h>
+#include <modes/X/hex_diagnostic.h>
 
 namespace ModeX{
 

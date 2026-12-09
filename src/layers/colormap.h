@@ -1,11 +1,7 @@
 #pragma once
-#include "imgui.h"
-#include <algorithm>
 #include <vector>
-#include <string>
-#include <cmath>
+#include <imgui.h>
 #include <glad/gl.h>
-
 
 struct ColormapSampler {
     const char* name;

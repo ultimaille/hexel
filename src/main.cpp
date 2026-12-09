@@ -5,17 +5,19 @@
 #include <cstdlib>
 #include <string>
 
-#include <core/all.h>
+#include <core/core.h>
+#include <core/events.h>
+#include <core/layers.h>
+#include <core/mode.h>
+#include <core/panels.h>
+#include <core/window.h>
 
 #include "panels/main_menu.h"
 #include "panels/xcf_explorer.h"
 #include "panels/property_explorer.h"
 #include "panels/layer_explorer.h"
 
-#include "misc/purgatory.h"
-
 #include "layers/basic_layers.h"
-#include "layers/ssao.h"
 
 #ifdef HAS_CONFIG
     #include "myconfig.h"

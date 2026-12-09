@@ -1,8 +1,14 @@
-#include <modes/X/cmd.h>
 #include <modes/X/mode_pillow.h>
+#include <modes/X/algo.h>
+#include <modes/X/cmd.h>
 #include <modes/X/root_mode.h>
-#include <modes/X/toolbox.h>
 #include <modes/X/SATgpt.h>
+#include <modes/X/toolbox.h>
+
+#include <imgui.h>
+
+#include <core/basic.h>
+#include <core/core.h>
 
 namespace ModeX{
 

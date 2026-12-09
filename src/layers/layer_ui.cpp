@@ -1,6 +1,6 @@
 #include "layer_ui.h"
-#include <layers/basic_layers.h>
-#include <layers/basic_renderers.h>
+
+#include <core/basic.h>
 #include <layers/ssao.h>
 
 bool RendererUI::ambiant_slider() {

@@ -1,8 +1,12 @@
 #include <modes/X/feedback_3d.h>
+
+#include <core/basic.h>
+#include <core/core.h>
+#include <core/layers.h>
+#include <core/xcf.h>
 #include <layers/pointset_layer.h>
 #include <layers/polyline_layer.h>
 #include <layers/triangle_layer.h>
-
 
 MultiMeshPath::PointSet FeedBack3D::pts_id(){ return root.xcf[name].pointset; }
 MultiMeshPath::PolyLines::PolyLine FeedBack3D::pl_id(){ return root.xcf[name].polylines[""]; }

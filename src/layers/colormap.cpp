@@ -1,9 +1,6 @@
 #include "colormap.h"
 #include <core/basic.h>
 #include <algorithm>
-#include <cmath>
-
-
 
  ImVec4 Lerp(const ImVec4& a, const ImVec4& b, float t) {
 	return ImVec4(

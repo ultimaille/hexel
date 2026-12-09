@@ -1,7 +1,5 @@
-#include <core/basic.h>
 #include <modes/X/toolbox.h>
-#include <ultimaille/all.h>
-
+#include <core/basic.h>
 
 ToolBoxHexahedra::ToolBoxHexahedra(Hexahedra& hex) :hex(hex){}
     void ToolBoxHexahedra::merge_vertices(int source, int target){

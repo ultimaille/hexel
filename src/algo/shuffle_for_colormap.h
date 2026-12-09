@@ -1,10 +1,15 @@
 #pragma once
 #include <algorithm>
+#include <chrono>
+#include <cstdlib>
+#include <iostream>
+#include <map>
+#include <numeric>
 #include <random>
 #include <set>
-#include <iostream>
-#include <chrono>
-#include <numeric>
+#include <vector>
+#include <ultimaille/all.h>
+
 struct Reorder{
     inline Reorder(int n) :old2new(n), neig(n){
         start = std::chrono::system_clock::now();
@@ -65,9 +70,6 @@ struct Reorder{
     std::vector<std::set<int>> neig;
 };
 
-
-#include <ultimaille/all.h>
-#include <map>
 using namespace UM;
 
 inline void smart_shuffle_edge_attribute(PolyLine& pl,EdgeAttribute<int>& value, int allowed_computation_time_in_milliseconds=100){

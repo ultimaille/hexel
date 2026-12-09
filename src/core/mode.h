@@ -1,8 +1,9 @@
 #pragma once
+#include <string>
+#include <vector>
+#include <ultimaille/all.h>
 #include "events.h"
 #include "registry.h"
-#include <iostream>
-#include <set>
 
 struct Interactor{
 

@@ -1,10 +1,13 @@
 #pragma once
-#include "misc/purgatory.h"
-#include "algo.h"
-#include <core/mode.h>
-#include <modes/X/hex_diagnostic.h>
+#include <string>
+#include <ultimaille/all.h>
 
-
+#include <core/path.h>
+#include <core/picker.h>
+#include <layers/hexahedra_layer.h>
+#include <layers/pointset_layer.h>
+#include <layers/polyline_layer.h>
+#include <layers/triangle_layer.h>
 
 namespace ModeX{
 

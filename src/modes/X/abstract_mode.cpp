@@ -1,6 +1,6 @@
 #include <modes/X/abstract_mode.h>
 #include <modes/X/root_mode.h>
-
+#include <core/core.h>
 
 namespace ModeX{
     ModeX::AbstractMode::AbstractMode(RootMode& mode) :XCFview(mode), interactor_layer_selection(*this){
