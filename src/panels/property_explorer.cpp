@@ -18,42 +18,20 @@ void PropertyExplorer::generate_gui(){
             auto layer_name = id.path.back(); // TODO maybe change that
             ImGui::PushID(layer_name.c_str());
 
-            // ImGui::Separator();
-            // ImGui::Checkbox("##visible", &layer.visible);
-            // ImGui::SameLine();
-            // ImGui::TextUnformatted(layer_name.c_str());
-
-
-            std::unique_ptr<LayerUI> layer_ui;
-
-            if (PointSetLayer *pl = dynamic_cast<PointSetLayer*>(&layer)) {
-                // layer_ui = std::make_unique<PointSetLayerUI>(*pl);
-                ps_ui.draw_ui(layer_name, *pl);
-            } else if (PolyLineLayer *pl = dynamic_cast<PolyLineLayer*>(&layer)) {
-                layer_ui = std::make_unique<PolyLineLayerUI>(*pl);
-            } else if (TrianglesLayer *tl = dynamic_cast<TrianglesLayer*>(&layer)) {
-                tri_ui.draw_ui(layer_name, *tl);
-                // layer_ui = std::make_unique<TrianglesLayerUI>(*pl);
-            } else if (HexahedraLayer *pl = dynamic_cast<HexahedraLayer*>(&layer)) {
-                layer_ui = std::make_unique<HexahedraLayerUI>(*pl);
+            if (PointSetLayer *l = dynamic_cast<PointSetLayer*>(&layer)) {
+                ps_ui.draw_ui(layer_name, *l);
+            } else if (PolyLineLayer *l = dynamic_cast<PolyLineLayer*>(&layer)) {
+                pl_ui.draw_ui(layer_name, *l);
+            } else if (TrianglesLayer *l = dynamic_cast<TrianglesLayer*>(&layer)) {
+                tri_ui.draw_ui(layer_name, *l);
+            } else if (HexahedraLayer *l = dynamic_cast<HexahedraLayer*>(&layer)) {
+                hex_ui.draw_ui(layer_name, *l);
             } else if (SSAO *pl = dynamic_cast<SSAO*>(&layer)) {
-                layer_ui = std::make_unique<SSAOUI>(*pl);
+                //
             } else {
                 ImGui::PopID();
                 continue;
             }
-
-            // // Basic parameters
-            // layer_ui->show_parameters(LayerUI::BASIC);
-
-            // // Advanced parameters
-            // DrawThinSection2("advanced", "advanced", advanced_open[layer_name], [&layer_ui=layer_ui]() {
-            //     layer_ui->show_parameters(LayerUI::ADVANCED);
-            // });
-            // // Attribute parameters
-            // DrawThinSection2("attributes", "attributes", attributes_open[layer_name], [&layer_ui=layer_ui]() {
-            //     layer_ui->show_parameters(LayerUI::ATTRIBUTE);
-            // });
 
             ImGui::PopID();
         }

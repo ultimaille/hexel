@@ -10,5 +10,7 @@ struct PropertyExplorer : public Panel {
     void generate_gui();
 
     LayerUI2<PointSetLayer> ps_ui;
+    LayerUI2<PolyLineLayer> pl_ui;
     LayerUI2<TrianglesLayer> tri_ui;
+    LayerUI2<HexahedraLayer> hex_ui;
 };

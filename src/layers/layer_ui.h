@@ -306,6 +306,133 @@ struct LayerUIBase {
 
         return has_selected;
     }
+
+    template<class RightContent>
+    static void labeled_row(const char* label, RightContent&& right_content) {
+        ImGui::TableNextRow();
+
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted(label);
+
+        ImGui::TableSetColumnIndex(1);
+        right_content();
+    }
+
+    static void labeled_row2(const char* label) {
+        ImGui::TableNextRow();
+
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted(label);
+
+        ImGui::TableSetColumnIndex(1);
+    }
+
+    template<class DrawRows>
+    void draw_property_table(const char *id, DrawRows&& draw_rows) {
+
+        if (!begin_two_column_table(id))
+            return;
+
+        draw_rows();
+
+        ImGui::EndTable();
+        ImGui::Separator();
+    }
+    
+    static bool begin_two_column_table(const char* id) {
+        if (!ImGui::BeginTable(id, 2, ImGuiTableFlags_SizingFixedFit))
+            return false;
+
+        ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, 120.0f);
+        ImGui::TableSetupColumn("Text", ImGuiTableColumnFlags_WidthStretch);
+        return true;
+    }
+
+    template<class CompactControls>
+    void draw_layer_one_line_properties(const std::string& layer_name, MeshLayer& layer, CompactControls&& draw_compact_controls) {
+        if (!begin_two_column_table("table_basic"))
+            return;
+
+        ImGui::TableNextRow();
+
+        ImGui::TableSetColumnIndex(0);
+
+        if (mode & ADVANCED) {
+            if (ImGui::SmallButton("-"))
+                mode &= ~ADVANCED;
+        } else {
+            if (ImGui::SmallButton("+"))
+                mode |= ADVANCED;
+        }
+
+        ImGui::SameLine();
+
+        ImGui::TextUnformatted(layer_name.c_str());
+
+        ImGui::TableSetColumnIndex(1);
+
+        if (!(mode & ADVANCED)) {
+            draw_compact_controls();
+        }
+
+        ImGui::EndTable();
+    }
+
+    template<class Layer, class Renderer, class RenderTypes>
+    void draw_attribute_table(
+        const char* table_id,
+        Layer& layer,
+        Renderer& renderer,
+        int plain_render_type,
+        const RenderTypes& render_types_by_attr_type
+    ) {
+        draw_property_table(table_id, [&] {
+            labeled_row2("Render type");
+
+            if (static_cast<int>(layer.rt) != plain_render_type) {
+                const int last_rt = static_cast<int>(layer.rt);
+                const auto& options =
+                    render_types_by_attr_type.at(layer.attr_path.kind());
+                const int new_rt = render_type_combo(options, last_rt);
+
+                if (new_rt != -1) {
+                    layer.rt = static_cast<decltype(layer.rt)>(new_rt);
+                    if (new_rt != last_rt)
+                        layer.reset();
+                }
+            }
+
+            labeled_row2("Colormap");
+            int texture = static_cast<int>(renderer.colormap);
+            ColormapCombo("##combo_colormap", texture);
+            renderer.set_colormap(static_cast<Colormap>(texture));
+
+            labeled_row2("Data range");
+            ImGui::InputFloat2(
+                "Data range##input_data_range",
+                renderer.value_range,
+                "%.2f",
+                ImGuiInputTextFlags_ReadOnly
+            );
+
+            labeled_row2("Show range");
+            ImGui::InputFloat2(
+                "Show range##input_show_range",
+                renderer.texture_range
+            );
+            ImGui::SameLine();
+
+            if (ImGui::Checkbox("##autorange", &renderer.auto_range)) {
+                renderer.texture_range[0] = renderer.value_range[0];
+                renderer.texture_range[1] = renderer.value_range[1];
+            }
+
+            labeled_row2("Repeat");
+            if (ImGui::InputInt("Repeat##texture_repeat", &renderer.texture_repeat))
+                renderer.texture_repeat =
+                    std::clamp(renderer.texture_repeat, 0, 1000000);
+        });
+    }
 };
 
 template<typename T>
@@ -315,202 +442,497 @@ struct LayerUI2 : LayerUIBase {
 
 template<>
 struct LayerUI2<PointSetLayer> : LayerUIBase {
+    
     void draw_ui(const std::string& layer_name, PointSetLayer& layer) {
-        auto &pr = layer.point_renderer;
+        auto &r = layer.point_renderer;
 
-        
-        auto new_attr_path_opt = AttributeCombo(
-            layer.mesh_path.parent().name(), 
-            layer.mesh_path.name(), 
-            static_cast<PointSetAttributes&>(layer.mesh_path), 
-            layer.attr_path
-        );
+        // One liner property
+        draw_layer_one_line_properties(layer_name, layer, [&] {
+            ImGui::ColorEdit3(
+                "##picker_color",
+                (float*)&r.color,
+                ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+            );
+            
+            ImGui::SameLine();
+            ImGui::PushItemWidth(80.f);
+            ImGui::InputInt("##point_size", &r.radius_in_pixel);
+            ImGui::PopItemWidth();
 
-        if (new_attr_path_opt.has_value()) {
-            layer.bind_attribute(new_attr_path_opt.value());
-        }
+            ImGui::SameLine();
+            auto new_attr_path_opt = AttributeCombo(
+                layer.mesh_path.parent().name(),
+                layer.mesh_path.name(),
+                static_cast<PointSetAttributes&>(layer.mesh_path),
+                layer.attr_path
+            );
 
-        ImGui::SameLine();
-        ImGui::ColorEdit3("##picker_color", (float*)&pr.color, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel);
-        ImGui::SameLine();
-        ImGui::PushItemWidth(80);
-        ImGui::InputInt("##point_size", &pr.radius_in_pixel);
-        ImGui::PopItemWidth();
-        ImGui::SameLine();
-        ImGui::TextUnformatted(layer_name.c_str());
+            if (new_attr_path_opt.has_value())
+                layer.bind_attribute(new_attr_path_opt.value());
+        });
 
-        if (layer.attr_path.valid()) {
-            mode |= ATTRIBUTE;
-        } else {
-            mode &= ~ATTRIBUTE;
-        }
-
-        ImGui::SameLine();
-
+        // Multi-lines property table
         if (mode & ADVANCED) {
-            if (ImGui::SmallButton("-")) {
-                mode &= ~ADVANCED;
-            }
-        } else {
-            if (ImGui::SmallButton("+")) {
-                mode |= ADVANCED;
-            }
-        }
+            ImGui::Separator();
 
-        if (mode & ADVANCED) {
-            ImGui::SliderFloat("Ambient##slider_ambient", &pr.ambient_prop, 0.0f, 1.0f, "%.3f", 0);
-            pr.ambient_prop = std::clamp(pr.ambient_prop, 0.f, 1.f);
+            draw_property_table("table_advanced", [&] {
+                labeled_row2("Attribute");
+                auto new_attr_path_opt = AttributeCombo(
+                    layer.mesh_path.parent().name(),
+                    layer.mesh_path.name(),
+                    static_cast<PointSetAttributes&>(layer.mesh_path),
+                    layer.attr_path
+                );
 
-            if (ImGui::Checkbox("Mask value##cb_mask_value", &layer.mask)) layer.update();
+                if (new_attr_path_opt.has_value())
+                    layer.bind_attribute(new_attr_path_opt.value());
 
-            if (layer.mask) {
-                ImGui::SameLine();
-                if (ImGui::InputInt("##input_mask_value", &layer.skip_value)) 
+
+                labeled_row2("Color");
+                ImGui::ColorEdit3(
+                    "##picker_color",
+                    (float*)&r.color,
+                    ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+                );
+
+
+                labeled_row2("Point size");
+                ImGui::PushItemWidth(80.f);
+                ImGui::InputInt("##point_size", &r.radius_in_pixel);
+                ImGui::PopItemWidth();
+
+
+                labeled_row2("Mask value");
+                if (ImGui::Checkbox("##cb_mask_value", &layer.mask))
                     layer.update();
-            }
+
+                if (layer.mask) {
+                    ImGui::SameLine();
+                    if (ImGui::InputInt("##input_mask_value", &layer.skip_value))
+                        layer.update();
+                }
+            });
         }
 
         if (mode & ATTRIBUTE) {
-            if (layer.rt != PointSetLayer::RenderType::PLAIN) {
-                std::map<AttributeBase::TYPE, std::vector<std::tuple<std::string, int>>> render_types_by_attr_type {
-                    {AttributeBase::TYPE::POINTS, {{"ATTRIBUTE_SPHERE", PointSetLayer::RenderType::ATTRIBUTE_SPHERE}}
-                }};
 
-                int last_rt = static_cast<int>(layer.rt);
-                int new_rt = render_type_combo(render_types_by_attr_type[layer.attr_path.kind()], static_cast<int>(layer.rt));
-                if (new_rt != -1) {
-                    layer.rt = static_cast<PointSetLayer::RenderType>(new_rt);
-                    if (layer.rt != last_rt)
-                        layer.reset();
-                }
-            }
+            static const std::map<AttributeBase::TYPE, std::vector<std::tuple<std::string, int>>> render_types_by_attr_type {
+                {AttributeBase::TYPE::POINTS, {
+                    {"POINT", PointSetLayer::RenderType::ATTRIBUTE_SPHERE}
+                }}
+            };
 
-            int texture = static_cast<int>(pr.colormap);
-            ColormapCombo("##combo_colormap", texture);
-            pr.set_colormap(static_cast<Colormap>(texture));
-        
-            ImGui::InputFloat2("Data range##input_data_range", pr.value_range, "%.2f", ImGuiInputTextFlags_ReadOnly);
-
-            ImGui::InputFloat2("Show range##input_show_range", pr.texture_range);
-            ImGui::SameLine();
-            if (ImGui::Checkbox("##autorange", &pr.auto_range)) {
-                pr.texture_range[0] = pr.value_range[0];
-                pr.texture_range[1] = pr.value_range[1];
-            }
-
-            if (ImGui::InputInt("Repeat##texture_repeat", &pr.texture_repeat))
-                pr.texture_repeat = std::clamp(pr.texture_repeat, 0, 1000000);
+            draw_attribute_table(
+                "table_attribute",
+                layer,
+                r,
+                static_cast<int>(TrianglesLayer::RenderType::PLAIN),
+                render_types_by_attr_type
+            );
 
         }
+
+        // Switch mode to Attribute if selected
+        if (layer.attr_path.valid())
+            mode |= ATTRIBUTE;
+        else
+            mode &= ~ATTRIBUTE;
 
     }
 };
 
 template<>
-struct LayerUI2<TrianglesLayer> : LayerUIBase {
-    void draw_ui(const std::string& layer_name, TrianglesLayer& layer) {
+struct LayerUI2<PolyLineLayer> : LayerUIBase {
 
+
+    void draw_ui(const std::string& layer_name, PolyLineLayer& layer) {
+        // Get current renderer
+        Renderer& r = (layer.rt == PolyLineLayer::RenderType::POINT_SPHERE)
+            ? static_cast<Renderer&>(layer.point_renderer)
+            : static_cast<Renderer&>(layer.edge_renderer);
+
+        // One liner property
+        draw_layer_one_line_properties(layer_name, layer, [&] {
+
+            // Color picker
+            ImGui::ColorEdit3(
+                "##picker_color",
+                (float*)&r.color,
+                ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+            );
+
+            // Attribute combo
+            ImGui::SameLine();
+            auto new_attr_path_opt = AttributeCombo(
+                layer.mesh_path.parent().name(),
+                layer.mesh_path.name(),
+                static_cast<PolyLineAttributes&>(layer.mesh_path),
+                layer.attr_path
+            );
+
+            if (new_attr_path_opt.has_value())
+                layer.bind_attribute(new_attr_path_opt.value());
+        });
+
+        // --- ADVANCED MODE ---
+        // ---------------------
+        if (mode & ADVANCED) {
+            ImGui::Separator();
+
+            draw_property_table("table_advanced", [&] {
+
+                // Attribute combo
+                labeled_row2("Attribute");
+                auto new_attr_path_opt = AttributeCombo(
+                    layer.mesh_path.parent().name(),
+                    layer.mesh_path.name(),
+                    static_cast<PolyLineAttributes&>(layer.mesh_path),
+                    layer.attr_path
+                );
+
+                if (new_attr_path_opt.has_value())
+                    layer.bind_attribute(new_attr_path_opt.value());
+
+                // Color picker
+                labeled_row2("Color");
+                ImGui::ColorEdit3(
+                    "##picker_color",
+                    (float*)&r.color,
+                    ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+                );
+
+                if (layer.rt != PolyLineLayer::RenderType::POINT_SPHERE) {
+                    labeled_row2("Origin scale");
+                    ImGui::SameLine();
+                    ImGui::SliderFloat("##slider_scale", &layer.edge_renderer.origin_scale, 0.4f, 1.0f, "%.3f", 0);
+                }
+
+                // Ambient slider
+                labeled_row2("Ambient");
+                ImGui::SliderFloat(
+                    "##slider_ambient",
+                    &r.ambient_prop,
+                    0.0f,
+                    1.0f,
+                    "%.3f",
+                    0
+                );
+                r.ambient_prop = std::clamp(r.ambient_prop, 0.f, 1.f);
+
+            });
+
+        }
+
+        if (mode & ATTRIBUTE) {
+
+            static const std::map<AttributeBase::TYPE, std::vector<std::tuple<std::string, int>>> render_types_by_attr_type {
+                {AttributeBase::TYPE::POINTS, {
+                    {"POINT", PolyLineLayer::RenderType::POINT}, 
+                    {"POINT_SPHERE", PolyLineLayer::RenderType::POINT_SPHERE}}
+                },
+                {AttributeBase::TYPE::EDGES, {
+                    {"EDGE", PolyLineLayer::RenderType::EDGE}, 
+                    {"EDGE_REPEAT", PolyLineLayer::RenderType::EDGE_REPEAT}}
+                }
+            };
+
+            draw_attribute_table(
+                "table_attribute",
+                layer,
+                r,
+                static_cast<int>(PolyLineLayer::RenderType::PLAIN),
+                render_types_by_attr_type
+            );
+        }
+
+        // Switch mode to Attribute if selected
+        if (layer.attr_path.valid())
+            mode |= ATTRIBUTE;
+        else
+            mode &= ~ATTRIBUTE;
+    }
+};
+
+template<>
+struct LayerUI2<TrianglesLayer> : LayerUIBase {
+
+
+    void draw_ui(const std::string& layer_name, TrianglesLayer& layer) {
+        // Get current renderer
         Renderer& r = (layer.rt == TrianglesLayer::RenderType::POINT_SPHERE)
             ? static_cast<Renderer&>(layer.point_renderer)
             : static_cast<Renderer&>(layer.tri_renderer);
 
-        auto new_attr_path_opt = AttributeCombo(
-            layer.mesh_path.parent().name(), 
-            layer.mesh_path.name(), 
-            static_cast<SurfaceAttributes&>(layer.mesh_path), 
-            layer.attr_path
-        );
+        // One liner property
+        draw_layer_one_line_properties(layer_name, layer, [&] {
 
-        if (new_attr_path_opt.has_value()) {
-            layer.bind_attribute(new_attr_path_opt.value());
-        }
+            // Color picker
+            ImGui::ColorEdit3(
+                "##picker_color",
+                (float*)&r.color,
+                ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+            );
 
-        ImGui::SameLine();
-        ImGui::ColorEdit3("##picker_color", (float*)&r.color, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel);
-        ImGui::SameLine();
-        ImGui::TextUnformatted(layer_name.c_str());
+            // Attribute combo
+            ImGui::SameLine();
+            auto new_attr_path_opt = AttributeCombo(
+                layer.mesh_path.parent().name(),
+                layer.mesh_path.name(),
+                static_cast<SurfaceAttributes&>(layer.mesh_path),
+                layer.attr_path
+            );
 
-        if (layer.attr_path.valid()) {
-            mode |= ATTRIBUTE;
-        } else {
-            mode &= ~ATTRIBUTE;
-        }
+            if (new_attr_path_opt.has_value())
+                layer.bind_attribute(new_attr_path_opt.value());
+        });
 
-        ImGui::SameLine();
-
+        // --- ADVANCED MODE ---
+        // ---------------------
         if (mode & ADVANCED) {
-            if (ImGui::SmallButton("-")) {
-                mode &= ~ADVANCED;
-            }
-        } else {
-            if (ImGui::SmallButton("+")) {
-                mode |= ADVANCED;
-            }
-        }
+            ImGui::Separator();
 
-        if (mode & ADVANCED) {
-            ImGui::SliderFloat("Ambient##slider_ambient", &r.ambient_prop, 0.0f, 1.0f, "%.3f", 0);
-            r.ambient_prop = std::clamp(r.ambient_prop, 0.f, 1.f);
+            draw_property_table("table_advanced", [&] {
 
-            if (layer.rt != TrianglesLayer::RenderType::POINT_SPHERE) {
-                auto &tr = layer.tri_renderer;
-                static const char* cull_modes[] = { "NONE","BACK","FRONT" };
-                const char* combo_preview_value = cull_modes[tr.cull_mode];
-                if (ImGui::BeginCombo(cull_modes[tr.cull_mode], combo_preview_value, ImGuiComboFlags_NoPreview)) {
-                    for (int n = 0; n < 3; n++){
-                        const bool is_selected = (tr.cull_mode == n);
-                        if (ImGui::Selectable(cull_modes[n], is_selected)) tr.cull_mode = n;
-                        if (is_selected)ImGui::SetItemDefaultFocus();
+                // Attribute combo
+                labeled_row2("Attribute");
+                auto new_attr_path_opt = AttributeCombo(
+                    layer.mesh_path.parent().name(),
+                    layer.mesh_path.name(),
+                    static_cast<SurfaceAttributes&>(layer.mesh_path),
+                    layer.attr_path
+                );
+
+                if (new_attr_path_opt.has_value())
+                    layer.bind_attribute(new_attr_path_opt.value());
+
+                // Color picker
+                labeled_row2("Color");
+                ImGui::ColorEdit3(
+                    "##picker_color",
+                    (float*)&r.color,
+                    ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+                );
+
+                // Ambient slider
+                labeled_row2("Ambient");
+                ImGui::SliderFloat(
+                    "##slider_ambient",
+                    &r.ambient_prop,
+                    0.0f,
+                    1.0f,
+                    "%.3f",
+                    0
+                );
+                r.ambient_prop = std::clamp(r.ambient_prop, 0.f, 1.f);
+
+                // Cull mode combo
+                if (layer.rt != TrianglesLayer::RenderType::POINT_SPHERE) {
+                    labeled_row2("Cull mode");
+
+                    auto& tr = layer.tri_renderer;
+                    static const char* cull_modes[] = {"NONE", "BACK", "FRONT"};
+                    const char* current_mode = cull_modes[tr.cull_mode];
+
+                    if (ImGui::BeginCombo(
+                            current_mode,
+                            current_mode,
+                            ImGuiComboFlags_NoPreview
+                        )) {
+                        for (int n = 0; n < 3; ++n) {
+                            const bool is_selected = (tr.cull_mode == n);
+
+                            if (ImGui::Selectable(cull_modes[n], is_selected))
+                                tr.cull_mode = n;
+
+                            if (is_selected)
+                                ImGui::SetItemDefaultFocus();
+                        }
+                        ImGui::EndCombo();
                     }
-                    ImGui::EndCombo();
                 }
-            }
+            });
+
         }
 
         if (mode & ATTRIBUTE) {
-            if (layer.rt != TrianglesLayer::RenderType::PLAIN) {
-                std::map<AttributeBase::TYPE, std::vector<std::tuple<std::string, int>>> render_types_by_attr_type {
-                    {AttributeBase::TYPE::POINTS, {
-                        {"POINT", TrianglesLayer::RenderType::POINT}, 
-                        {"POINT_SPHERE", TrianglesLayer::RenderType::POINT_SPHERE}}
-                    },
-                    {AttributeBase::TYPE::CORNERS, {
-                        {"CORNER", TrianglesLayer::RenderType::CORNER}, 
-                        {"CORNER_GLYPH", TrianglesLayer::RenderType::CORNER_GLYPH}, 
-                        {"HALFEDGE_GLYPH", TrianglesLayer::RenderType::HALFEDGE_GLYPH}}
-                    },
-                    {AttributeBase::TYPE::FACETS, {
-                        {"FACET", TrianglesLayer::RenderType::FACET}}
-                    },
-                };
 
-                int last_rt = static_cast<int>(layer.rt);
-                int new_rt = render_type_combo(render_types_by_attr_type[layer.attr_path.kind()], static_cast<int>(layer.rt));
-                if (new_rt != -1) {
-                    layer.rt = static_cast<TrianglesLayer::RenderType>(new_rt);
-                    if (layer.rt != last_rt)
-                        layer.reset();
-                }
-            }
+            static const std::map<AttributeBase::TYPE, std::vector<std::tuple<std::string, int>>> render_types_by_attr_type {
+                {AttributeBase::TYPE::POINTS, {
+                    {"POINT", TrianglesLayer::RenderType::POINT},
+                    {"POINT_SPHERE", TrianglesLayer::RenderType::POINT_SPHERE}
+                }},
+                {AttributeBase::TYPE::CORNERS, {
+                    {"CORNER", TrianglesLayer::RenderType::CORNER},
+                    {"CORNER_GLYPH", TrianglesLayer::RenderType::CORNER_GLYPH},
+                    {"HALFEDGE_GLYPH", TrianglesLayer::RenderType::HALFEDGE_GLYPH}
+                }},
+                {AttributeBase::TYPE::FACETS, {
+                    {"FACET", TrianglesLayer::RenderType::FACET}
+                }}
+            };
 
-            int texture = static_cast<int>(r.colormap);
-            ColormapCombo("##combo_colormap", texture);
-            r.set_colormap(static_cast<Colormap>(texture));
-        
-            ImGui::InputFloat2("Data range##input_data_range", r.value_range, "%.2f", ImGuiInputTextFlags_ReadOnly);
+            draw_attribute_table(
+                "table_attribute",
+                layer,
+                r,
+                static_cast<int>(TrianglesLayer::RenderType::PLAIN),
+                render_types_by_attr_type
+            );
+        }
 
-            ImGui::InputFloat2("Show range##input_show_range", r.texture_range);
+        // Switch mode to Attribute if selected
+        if (layer.attr_path.valid())
+            mode |= ATTRIBUTE;
+        else
+            mode &= ~ATTRIBUTE;
+    }
+};
+
+template<>
+struct LayerUI2<HexahedraLayer> : LayerUIBase {
+
+
+    void draw_ui(const std::string& layer_name, HexahedraLayer& layer) {
+        // Get current renderer
+        Renderer& r = (layer.rt == HexahedraLayer::RenderType::POINT_SPHERE)
+            ? static_cast<Renderer&>(layer.point_renderer)
+            : static_cast<Renderer&>(layer.tri_renderer);
+
+        // One liner property
+        draw_layer_one_line_properties(layer_name, layer, [&] {
+
+            // Color picker
+            ImGui::ColorEdit3(
+                "##picker_color",
+                (float*)&r.color,
+                ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+            );
+ 
+            // Shrink slider
             ImGui::SameLine();
-            if (ImGui::Checkbox("##autorange", &r.auto_range)) {
-                r.texture_range[0] = r.value_range[0];
-                r.texture_range[1] = r.value_range[1];
+            // ImGui::PushItemWidth(80.f);
+            float prev_shrink = layer.shrink;
+            if (ImGui::SliderFloat("##slider_shrink", &layer.shrink, 0.0f, .9f, "%.2f", 0) && layer.shrink != prev_shrink) {
+                layer.reset();
             }
+            // ImGui::PopItemWidth();
 
-            if (ImGui::InputInt("Repeat##texture_repeat", &r.texture_repeat))
-                r.texture_repeat = std::clamp(r.texture_repeat, 0, 1000000);
+            // Attribute combo
+            ImGui::SameLine();
+            auto new_attr_path_opt = AttributeCombo(
+                layer.mesh_path.parent().name(),
+                layer.mesh_path.name(),
+                static_cast<VolumeAttributes&>(layer.mesh_path),
+                layer.attr_path
+            );
+
+            if (new_attr_path_opt.has_value())
+                layer.bind_attribute(new_attr_path_opt.value());
+        });
+
+        // --- ADVANCED MODE ---
+        // ---------------------
+        if (mode & ADVANCED) {
+            ImGui::Separator();
+
+            draw_property_table("table_advanced", [&] {
+
+                // Attribute combo
+                labeled_row2("Attribute");
+                auto new_attr_path_opt = AttributeCombo(
+                    layer.mesh_path.parent().name(),
+                    layer.mesh_path.name(),
+                    static_cast<VolumeAttributes&>(layer.mesh_path),
+                    layer.attr_path
+                );
+
+                if (new_attr_path_opt.has_value())
+                    layer.bind_attribute(new_attr_path_opt.value());
+
+                // Color picker
+                labeled_row2("Color");
+                ImGui::ColorEdit3(
+                    "##picker_color",
+                    (float*)&r.color,
+                    ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
+                );
+
+                // Shrink slider
+                labeled_row2("Shrink");
+                if (ImGui::SliderFloat("##slider_shrink", &layer.shrink, 0.0f, .9f, "%.2f", 0)) {
+                    layer.reset();
+                }
+
+                // Ambient slider
+                labeled_row2("Ambient");
+                ImGui::SliderFloat(
+                    "##slider_ambient",
+                    &r.ambient_prop,
+                    0.0f,
+                    1.0f,
+                    "%.3f",
+                    0
+                );
+                r.ambient_prop = std::clamp(r.ambient_prop, 0.f, 1.f);
+
+                // Cull mode combo
+                if (layer.rt != HexahedraLayer::RenderType::POINT_SPHERE) {
+                    labeled_row2("Cull mode");
+
+                    auto& tr = layer.tri_renderer;
+                    static const char* cull_modes[] = {"NONE", "BACK", "FRONT"};
+                    const char* current_mode = cull_modes[tr.cull_mode];
+
+                    if (ImGui::BeginCombo(
+                            current_mode,
+                            current_mode,
+                            ImGuiComboFlags_NoPreview
+                        )) {
+                        for (int n = 0; n < 3; ++n) {
+                            const bool is_selected = (tr.cull_mode == n);
+
+                            if (ImGui::Selectable(cull_modes[n], is_selected))
+                                tr.cull_mode = n;
+
+                            if (is_selected)
+                                ImGui::SetItemDefaultFocus();
+                        }
+                        ImGui::EndCombo();
+                    }
+                }
+            });
 
         }
 
+        if (mode & ATTRIBUTE) {
+
+            static const std::map<AttributeBase::TYPE, std::vector<std::tuple<std::string, int>>> render_types_by_attr_type {
+                {AttributeBase::TYPE::POINTS, {
+                    {"POINT", HexahedraLayer::RenderType::POINT}, 
+                    {"POINT_SPHERE", HexahedraLayer::RenderType::POINT_SPHERE}}
+                },
+                {AttributeBase::TYPE::CELLCORNERS, {
+                    {"CORNER", HexahedraLayer::RenderType::CORNER}, 
+                    {"CORNER_GLYPH", HexahedraLayer::RenderType::CORNER_GLYPH}}
+                },
+                {AttributeBase::TYPE::CELLFACETS, {{"FACET", HexahedraLayer::RenderType::FACET}}},
+                {AttributeBase::TYPE::CELLS, {{"CELL", HexahedraLayer::RenderType::CELL}}}
+            };
+
+            draw_attribute_table(
+                "table_attribute",
+                layer,
+                r,
+                static_cast<int>(HexahedraLayer::RenderType::PLAIN),
+                render_types_by_attr_type
+            );
+        }
+
+        // Switch mode to Attribute if selected
+        if (layer.attr_path.valid())
+            mode |= ATTRIBUTE;
+        else
+            mode &= ~ATTRIBUTE;
     }
 };
 
