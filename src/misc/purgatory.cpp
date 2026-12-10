@@ -166,7 +166,9 @@ void look_at_pointset(PointSet& ps) {
     BBox3 box;
     FOR(v, ps.size()) box.add(ps[v]);
     God::camera.pose.pivot = box.center();
-    God::camera.projection.view_height = box.size()[1];
+    God::camera.projection.view_height = box.size().norm();
+    God::camera.projection.near = -10. * box.size().norm();
+    God::camera.projection.far = 10. * box.size().norm();
 }
 
 void load_mm_with_default_layers(std::string path) {

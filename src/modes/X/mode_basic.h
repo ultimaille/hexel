@@ -54,7 +54,7 @@ namespace ModeX{
 
 
     struct SubModeBasic : public AbstractMode {
-        inline void activate(){ Log::add("BasicEditMode activated"); }
+        void activate();
         virtual std::string name(){ return "Basic"; }
 
         SubModeBasic(RootMode& mode);

@@ -12,7 +12,7 @@ bool no_gl_error();
 struct Renderer {
     GLuint vao,vbo;
 
-    int npts;
+    int npts=-1;
     GLuint shaderProgram;
     float light_direction[3] = { 1,1,1 };
     int layer_id = -1;

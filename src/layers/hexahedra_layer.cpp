@@ -158,13 +158,11 @@
         
         if (mask)
             FOR(v, hex.nverts()) visible_pts[v] = visible_pts[v] && (skip_value != value[v]);
-        
-
-
 
         PointAttribute<int> primitive_id(hex.points);
         FOR(v, hex.points.size())primitive_id[v] = v;
 
+        plop(hex.points.size());
         point_renderer.update(hex.points, visible_pts, value_float, primitive_id);
     }
 

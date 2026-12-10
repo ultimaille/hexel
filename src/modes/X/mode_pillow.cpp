@@ -3,7 +3,7 @@
 #include <modes/X/cmd.h>
 #include <modes/X/root_mode.h>
 #include <modes/X/SATgpt.h>
-#include <modes/X/toolbox.h>
+#include <algo/toolbox.h>
 
 #include <imgui.h>
 

@@ -147,9 +147,8 @@ void PointRenderer::update(PointSet& ps, PointAttribute<bool>& visible, PointAtt
 }
 
 void PointRenderer::render(){
-//    um_assert(no_gl_error());
-
-
+    if (npts == -1) return; // check if initilaized
+    um_assert(no_gl_error());
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_PROGRAM_POINT_SIZE);
     shared_setup_before_rendering();
@@ -164,7 +163,7 @@ void PointRenderer::render(){
     glBindVertexArray(vao);
     glDrawArrays(GL_POINTS, 0, GLsizei(npts));
     glBindVertexArray(0);
-    //um_assert(no_gl_error());
+    um_assert(no_gl_error());
 }
 
 void SegmentRenderer::init(){
@@ -194,6 +193,8 @@ void SegmentRenderer::init(){
     glVertexAttribIPointer(5, 1, GL_INT, sizeof(Vertex), (void*)offsetof(Vertex, primitive_id));
 
     glBindVertexArray(0);
+    um_assert(no_gl_error());
+
 }
 
 void SegmentRenderer::update(PolyLine& pl, EdgeAttribute<bool>& visible, PointAttribute<float>& value, EdgeAttribute<int>& primitive_id) {
@@ -225,10 +226,12 @@ void SegmentRenderer::update(PolyLine& pl, EdgeAttribute<bool>& visible, PointAt
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_STATIC_DRAW);
+    um_assert(no_gl_error());
 }
 
 void SegmentRenderer::render(){
-    //um_assert(no_gl_error());
+    if (npts == -1) return; // check if initilaized
+
     glEnable(GL_DEPTH_TEST);
     glUseProgram(shaderProgram);
 
@@ -247,7 +250,7 @@ void SegmentRenderer::render(){
     glBindVertexArray(vao);
     glDrawArrays(GL_LINES, 0, GLsizei(npts));
     glBindVertexArray(0);
-    //um_assert(no_gl_error());
+    um_assert(no_gl_error());
 }
 
 void TriangleRenderer::init(){
@@ -318,10 +321,12 @@ void TriangleRenderer::update(Triangles& tri, FacetAttribute<bool>& visible, Cor
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_STATIC_DRAW);
+    um_assert(no_gl_error());
 }
 
 void TriangleRenderer::render(){
-    //um_assert(no_gl_error());
+    if (npts == -1) return; // check if initilaized
+
     if (cull_mode > 0){
         glEnable(GL_CULL_FACE);
         if (cull_mode == 1) glCullFace(GL_BACK);
@@ -334,7 +339,7 @@ void TriangleRenderer::render(){
     glDrawArrays(GL_TRIANGLES, 0, GLsizei(npts));
     glBindVertexArray(0);
     glDisable(GL_CULL_FACE);
-    //um_assert(no_gl_error());
+    um_assert(no_gl_error());
 }
 
 

@@ -321,5 +321,9 @@ namespace ModeX{
         }
         generate_interactor_gui();
     }
+    void SubModeBasic::activate(){
+        Layers::mesh_emb().point_renderer.radius_in_pixel = 20;
+
+    }
 
 };

@@ -67,6 +67,7 @@ int main(int argc, const char* argv[]) {
         if (!God::events.queue.empty())
             redraw_frames = settle_frames;
         --redraw_frames;
+        um_assert(no_gl_error());
     }
     God::layers.destroy();
     God::context.destroy();

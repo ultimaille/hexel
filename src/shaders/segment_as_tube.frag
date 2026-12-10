@@ -73,10 +73,33 @@ void main(){
     float d = sqrt(max(0,R*R-r*r));
     linearDepth -= d /length(w.xy);
     
-    // update the depth and get the ray cylinder intersection
-    gl_FragDepth = .5*(-projection[2][2] * linearDepth  + 1.0 + projection[3][2]);
+    float depth = .5*(-projection[2][2] * linearDepth  + 1.0 + projection[3][2]);
+
+// TODO: fix here
+//    {// clip the z
+//        vec2 z_interval = vec2(A.z,B.z);
+//    //        vec2 z_interval = vec2((projection*vec4(A.x,A.y,A.z,1)).z,(projection*vec4(B.x,B.y,B.z,1)).z);
+//        if (z_interval.x < z_interval.y) {
+//            float tmp = z_interval.x;
+//            z_interval.x=z_interval.y;
+//            z_interval.y = tmp;
+//        }
+//        depth = min(depth,z_interval.x);
+//        depth = max(depth,z_interval.y);
+//    }
+    
+
+// update the depth and get the ray cylinder intersection
+    gl_FragDepth = depth;
     vec3 hitPosition =vec3(O.xy,-linearDepth);
 
+
+//    float z_min = min(A.z, B.z);
+//float z_max = max(A.z, B.z);
+//
+//if (hitPosition.z < z_min || hitPosition.z > z_max)
+//    discard;
+//
     // lighting
     vec3 radial =hitPosition - A;
     vec3 normal =normalize(radial -dot(radial, w) * w);
