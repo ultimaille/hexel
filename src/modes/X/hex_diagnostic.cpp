@@ -1,5 +1,5 @@
 #include <modes/X/hex_diagnostic.h>
-#include <modes/X/toolbox.h>
+#include <algo/toolbox.h>
 #include <core/basic.h>
 
 namespace ModeX{
