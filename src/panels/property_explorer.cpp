@@ -9,9 +9,6 @@
 void PropertyExplorer::generate_gui(){
         ImGui::Begin("Properties", nullptr);
 
-        static std::unordered_map<std::string, bool> advanced_open;
-        static std::unordered_map<std::string, bool> attributes_open;
-
         for (Path& id : layers){
             if (!id.valid()) continue;
             Layer &layer = id;
@@ -28,9 +25,6 @@ void PropertyExplorer::generate_gui(){
                 hex_ui.draw_ui(layer_name, *l);
             } else if (SSAO *l = dynamic_cast<SSAO*>(&layer)) {
                 ssao_ui.draw_ui(layer_name, *l);
-            } else {
-                ImGui::PopID();
-                continue;
             }
 
             ImGui::PopID();
