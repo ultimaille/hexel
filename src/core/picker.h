@@ -50,7 +50,6 @@ struct Picker{
     void reset();
 private:
     std::vector<BufferData> data;
-    int w, h;
     bool need_reset = true;
     void jit_reset();
 };

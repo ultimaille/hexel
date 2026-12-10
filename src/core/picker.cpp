@@ -4,9 +4,7 @@
 #include "layers.h"
 #include "window.h"
 
-Picker::Picker() : 
-    w(God::context.render_target.width), 
-    h(God::context.render_target.height) {
+Picker::Picker() {
     reset();
 }
 
@@ -17,6 +15,9 @@ void Picker::jit_reset(){
     // ID attachments are not written during normal frames: render them now
     God::context.render_target.render_ids();
 
+    const int w = God::context.render_target.width;
+    const int h = God::context.render_target.height;
+    
     for (auto buffer_name : God::context.render_target.buffer_names()) {
         BufferData r(w, h, buffer_name);
         God::context.render_target.target(buffer_name).read_framebuffer(r.layer_ids, 0, 0, w, h, 1);
