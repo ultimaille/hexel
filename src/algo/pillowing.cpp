@@ -1,5 +1,5 @@
 #include "pillowing.h"
-#include <modes/X/toolbox.h>
+#include <algo/toolbox.h>
 using namespace UM::Linear;
 
 

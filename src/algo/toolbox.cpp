@@ -1,4 +1,4 @@
-#include <modes/X/toolbox.h>
+#include <algo/toolbox.h>
 #include <core/basic.h>
 
 ToolBoxHexahedra::ToolBoxHexahedra(Hexahedra& hex) :hex(hex){}
