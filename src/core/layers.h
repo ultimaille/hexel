@@ -116,6 +116,7 @@ struct LayerManager : Registry<Layer> {
     template<class T> MeshLayer& add_default(std::string str, const std::string &group_name) {
         auto layer_ptr = default_layers_factory.at(typeid(T))();
         auto &layer = emplace_back(str, std::move(layer_ptr));
+        layer.group_name = group_name;
         return static_cast<MeshLayer&>(layer);
     }
 

@@ -48,6 +48,7 @@ namespace UM {
         void kill_multimesh(const std::string& name);
 
         MultiMeshPath load_multimesh(std::string filename, bool connect = true);
+        MultiMeshPath load_mm_with_default_layers(std::string path);
 
         bool save(std::string filename, bool geogram_compatible);
         bool load(std::string filename);

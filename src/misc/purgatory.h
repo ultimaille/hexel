@@ -20,5 +20,3 @@ bool FilePopup(const char* id, std::string in, std::string& out, std::vector<con
 bool SaveFilePopup(const char* id, std::string in, std::string& out, const std::vector<const char*>& extensions);
 void ImGui_help(const char* desc);
 void look_at_pointset(PointSet& ps);
-void load_mm_with_default_layers(std::string path);
-

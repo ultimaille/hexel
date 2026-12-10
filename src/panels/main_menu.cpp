@@ -57,9 +57,17 @@ void MainMenu::generate_gui() {
 
     if (load_mm){ ImGui::OpenPopup("MMFilePopup"); load_mm = false; }
     if (FilePopup("MMFilePopup", std::string(TEST_INPUT_DIR), path, { ".mm" }))
-        if (!path.empty()) load_mm_with_default_layers(path.substr(0, path.size() - 3));
+        if (!path.empty()) {
+            auto mm_path = God::xcf.load_mm_with_default_layers(path.substr(0, path.size() - 3));
+            if (mm_path.valid())
+                look_at_pointset(mm_path.pointset);
+        }
 
     if (import_mesh){ ImGui::OpenPopup("ImportFilePopup"); import_mesh = false; }
     if (FilePopup("ImportFilePopup", std::string(TEST_INPUT_DIR), path, { ".geogram",".mesh",".meshb" }))
-        if (!path.empty()) load_mm_with_default_layers(path.substr(0));
+        if (!path.empty()) { 
+            auto mm_path = God::xcf.load_mm_with_default_layers(path.substr(0));
+            if (mm_path.valid())
+                look_at_pointset(mm_path.pointset);
+        }
 }

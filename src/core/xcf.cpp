@@ -213,6 +213,35 @@ MultiMeshPath XCF::load_multimesh(std::string filename, bool connect){
     return root.xcf[mm_name];
 }
 
+MultiMeshPath XCF::load_mm_with_default_layers(std::string path) {
+    const auto mm_path = God::xcf.load_multimesh(path, true);
+    const auto mm_name = mm_path.name();
+    God::layers.groups.add_group(mm_name);
+
+    // Add default registered layers
+    {
+        auto &ps_layer = God::layers.add_default<PointSet>(mm_name + "Pts", mm_name);
+        ps_layer.init(mm_path.pointset);
+        ps_layer.set_default_values();
+    }
+    for (auto& elt : God::xcf[mm_name].polylines) {
+        auto &mesh_layer = God::layers.add_default<PolyLine>(mm_name + "Edges", mm_name);
+        mesh_layer.init(mm_path.polylines[elt.first]);
+        mesh_layer.set_default_values();
+    }
+    for (auto& elt : God::xcf[mm_name].triangles) {
+        auto &mesh_layer = God::layers.add_default<Triangles>(mm_name + "Tri", mm_name);
+        mesh_layer.init(mm_path.triangles[elt.first]);
+        mesh_layer.set_default_values();
+    }
+    for (auto& elt : God::xcf[mm_name].hexahedra) {
+        auto &mesh_layer = God::layers.add_default<Hexahedra>(mm_name + "Hex", mm_name);
+        mesh_layer.init(mm_path.hexahedra[elt.first]);
+        mesh_layer.set_default_values();
+    }
+
+    return mm_path;
+}
 
 MeshPath XCF::add_polylines(const std::string& mm_name, const std::string& mesh_name) {
     MultiMesh& mm = (*this)[mm_name];
@@ -411,33 +440,8 @@ bool XCF::load(std::string fullpath) {
 
     for (const auto& entry : fs::directory_iterator(saved_dir)) {
         if (!entry.is_directory()) continue;
-        auto mm_path = load_multimesh(entry.path().string(), true);
-        const auto group_name = mm_path.name();
-        // Create new group
-        God::layers.groups.add_group(group_name);
-        // Add default registered layers
-        auto &ps_layer = God::layers.add_default<PointSet>(mm_path.name() + "Pts", group_name);
-        ps_layer.init(mm_path.pointset);
-        ps_layer.set_default_values();
-
-        for (auto& elt : God::xcf[mm_path.name()].polylines) {
-            auto &mesh_layer = God::layers.add_default<PolyLine>(mm_path.name() + "Edges", group_name);
-            mesh_layer.init(mm_path.polylines[elt.first]);
-            mesh_layer.set_default_values();
-        }
-
-        for (auto& elt : God::xcf[mm_path.name()].triangles) {
-            auto &mesh_layer = God::layers.add_default<Triangles>(mm_path.name() + "Tri", group_name);
-            mesh_layer.init(mm_path.triangles[elt.first]);
-            mesh_layer.set_default_values();
-        }
-
-        for (auto& elt : God::xcf[mm_path.name()].hexahedra) {
-            auto &mesh_layer = God::layers.add_default<Hexahedra>(mm_path.name() + "Hex", group_name);
-            mesh_layer.init(mm_path.hexahedra[elt.first]);
-            mesh_layer.set_default_values();
-        }
-
+        
+        load_mm_with_default_layers(entry.path().string());
     }
 
     return true;

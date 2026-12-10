@@ -310,7 +310,6 @@ namespace ModeX{
             }
         }
 
-        //load_mm_with_default_layers((project_dir / "mesh").string());
         {
             God::xcf.load_multimesh((project_dir / "mesh").string(), true);
             const std::string group_name = "mesh";
