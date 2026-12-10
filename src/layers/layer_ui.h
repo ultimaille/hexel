@@ -158,8 +158,8 @@ static std::optional<AttributePath> DrawAttributeCombo(const std::vector<AttrIte
     const bool has_current = current != nullptr;
     if (has_current)
         ImGui::PushStyleColor(ImGuiCol_Text, current->color);
-    const bool open = ImGui::BeginCombo("##attr_combo",
-                                        has_current ? current->label.c_str() : "Select attribute...");
+        const bool open = ImGui::BeginCombo("##attr_combo", has_current ? current->label.c_str() : "Select attribute...");
+
     if (has_current)
         ImGui::PopStyleColor();
 
@@ -350,13 +350,16 @@ struct LayerUIBase {
     }
 
     template<class CompactControls>
-    void draw_layer_one_line_properties(const std::string& layer_name, CompactControls&& draw_compact_controls) {
+    void draw_layer_one_line_properties(const std::string& layer_name, Layer &layer, CompactControls&& draw_compact_controls) {
         if (!begin_two_column_table("table_basic"))
             return;
 
         ImGui::TableNextRow();
 
         ImGui::TableSetColumnIndex(0);
+
+        ImGui::Checkbox("##cb_visible", &layer.visible);
+        ImGui::SameLine();
 
         if (mode & ADVANCED) {
             if (ImGui::SmallButton("-"))
@@ -448,7 +451,7 @@ struct LayerUI2<PointSetLayer> : LayerUIBase {
         auto &r = layer.point_renderer;
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, [&] {
+        draw_layer_one_line_properties(layer_name, layer, [&] {
             ImGui::ColorEdit3(
                 "##picker_color",
                 (float*)&r.color,
@@ -461,6 +464,7 @@ struct LayerUI2<PointSetLayer> : LayerUIBase {
             ImGui::PopItemWidth();
 
             ImGui::SameLine();
+            ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
             auto new_attr_path_opt = AttributeCombo(
                 layer.mesh_path.parent().name(),
                 layer.mesh_path.name(),
@@ -553,7 +557,7 @@ struct LayerUI2<PolyLineLayer> : LayerUIBase {
             : static_cast<Renderer&>(layer.edge_renderer);
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, [&] {
+        draw_layer_one_line_properties(layer_name, layer, [&] {
 
             // Color picker
             ImGui::ColorEdit3(
@@ -564,6 +568,7 @@ struct LayerUI2<PolyLineLayer> : LayerUIBase {
 
             // Attribute combo
             ImGui::SameLine();
+            ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
             auto new_attr_path_opt = AttributeCombo(
                 layer.mesh_path.parent().name(),
                 layer.mesh_path.name(),
@@ -603,7 +608,7 @@ struct LayerUI2<PolyLineLayer> : LayerUIBase {
                 );
 
                 if (layer.rt != PolyLineLayer::RenderType::POINT_SPHERE) {
-                    labeled_row2("Origin scale");
+                    labeled_row2("Scale");
                     ImGui::SameLine();
                     ImGui::SliderFloat("##slider_scale", &layer.edge_renderer.origin_scale, 0.4f, 1.0f, "%.3f", 0);
                 }
@@ -665,7 +670,7 @@ struct LayerUI2<TrianglesLayer> : LayerUIBase {
             : static_cast<Renderer&>(layer.tri_renderer);
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, [&] {
+        draw_layer_one_line_properties(layer_name, layer, [&] {
 
             // Color picker
             ImGui::ColorEdit3(
@@ -676,6 +681,7 @@ struct LayerUI2<TrianglesLayer> : LayerUIBase {
 
             // Attribute combo
             ImGui::SameLine();
+            ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
             auto new_attr_path_opt = AttributeCombo(
                 layer.mesh_path.parent().name(),
                 layer.mesh_path.name(),
@@ -800,7 +806,7 @@ struct LayerUI2<HexahedraLayer> : LayerUIBase {
             : static_cast<Renderer&>(layer.tri_renderer);
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, [&] {
+        draw_layer_one_line_properties(layer_name, layer, [&] {
 
             // Color picker
             ImGui::ColorEdit3(
@@ -820,6 +826,7 @@ struct LayerUI2<HexahedraLayer> : LayerUIBase {
 
             // Attribute combo
             ImGui::SameLine();
+            ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
             auto new_attr_path_opt = AttributeCombo(
                 layer.mesh_path.parent().name(),
                 layer.mesh_path.name(),
@@ -944,7 +951,7 @@ struct LayerUI2<SSAO> : LayerUIBase {
     void draw_ui(const std::string& layer_name, SSAO& layer) {
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, [&] {
+        draw_layer_one_line_properties(layer_name, layer, [&] {
 
             // Radius drag
             if (layer.radius <= 0) { // automatic, set once the scene has geometry
