@@ -295,6 +295,7 @@ namespace ModeX{
                 for (auto f : hex.iter_facets()) 
                     if (to_pillow[f]) pillow[f] = 1;
                 Commands(*this).pillow(hex, pillow, .5);
+                interactor_pillow.reset();
             }
         }
 
