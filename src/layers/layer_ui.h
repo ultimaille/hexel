@@ -14,6 +14,7 @@
 #include <layers/pointset_layer.h>
 #include <layers/polyline_layer.h>
 #include <layers/triangle_layer.h>
+#include <layers/ssao.h>
 
 using namespace UM;
 
@@ -349,7 +350,7 @@ struct LayerUIBase {
     }
 
     template<class CompactControls>
-    void draw_layer_one_line_properties(const std::string& layer_name, MeshLayer& layer, CompactControls&& draw_compact_controls) {
+    void draw_layer_one_line_properties(const std::string& layer_name, CompactControls&& draw_compact_controls) {
         if (!begin_two_column_table("table_basic"))
             return;
 
@@ -447,7 +448,7 @@ struct LayerUI2<PointSetLayer> : LayerUIBase {
         auto &r = layer.point_renderer;
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, layer, [&] {
+        draw_layer_one_line_properties(layer_name, [&] {
             ImGui::ColorEdit3(
                 "##picker_color",
                 (float*)&r.color,
@@ -552,7 +553,7 @@ struct LayerUI2<PolyLineLayer> : LayerUIBase {
             : static_cast<Renderer&>(layer.edge_renderer);
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, layer, [&] {
+        draw_layer_one_line_properties(layer_name, [&] {
 
             // Color picker
             ImGui::ColorEdit3(
@@ -664,7 +665,7 @@ struct LayerUI2<TrianglesLayer> : LayerUIBase {
             : static_cast<Renderer&>(layer.tri_renderer);
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, layer, [&] {
+        draw_layer_one_line_properties(layer_name, [&] {
 
             // Color picker
             ImGui::ColorEdit3(
@@ -799,7 +800,7 @@ struct LayerUI2<HexahedraLayer> : LayerUIBase {
             : static_cast<Renderer&>(layer.tri_renderer);
 
         // One liner property
-        draw_layer_one_line_properties(layer_name, layer, [&] {
+        draw_layer_one_line_properties(layer_name, [&] {
 
             // Color picker
             ImGui::ColorEdit3(
@@ -933,5 +934,71 @@ struct LayerUI2<HexahedraLayer> : LayerUIBase {
             mode |= ATTRIBUTE;
         else
             mode &= ~ATTRIBUTE;
+    }
+};
+
+
+template<>
+struct LayerUI2<SSAO> : LayerUIBase {
+
+    void draw_ui(const std::string& layer_name, SSAO& layer) {
+
+        // One liner property
+        draw_layer_one_line_properties(layer_name, [&] {
+
+            // Radius drag
+            if (layer.radius <= 0) { // automatic, set once the scene has geometry
+                ImGui::TextDisabled("auto");
+                return;
+            }
+            // world units: logarithmic, so that the drag speed follows the scale of the scene
+            ImGui::SameLine();
+            ImGui::PushItemWidth(80.f);
+            ImGui::DragFloat("Radius##ssao_radius", &layer.radius, layer.radius * .01f, 1e-6f, 1e6f, "%.4g", ImGuiSliderFlags_Logarithmic);
+            ImGui::PopItemWidth();
+            layer.radius = std::max(layer.radius, 1e-6f);
+
+            // Power slider
+            ImGui::SameLine();
+            ImGui::PushItemWidth(80.f);
+            ImGui::SliderFloat("Power##ssao_power", &layer.power, .25f, 4.f, "%.2f");
+            ImGui::PopItemWidth();
+        });
+
+        // --- ADVANCED MODE ---
+        // ---------------------
+        if (mode & ADVANCED) {
+            ImGui::Separator();
+
+            draw_property_table("table_advanced", [&] {
+
+                // Radius drag
+                labeled_row2("Radius");
+                if (layer.radius <= 0) { // automatic, set once the scene has geometry
+                    ImGui::TextDisabled("auto");
+                    return;
+                }
+                // world units: logarithmic, so that the drag speed follows the scale of the scene
+                ImGui::DragFloat("##ssao_radius", &layer.radius, layer.radius * .01f, 1e-6f, 1e6f, "%.4g", ImGuiSliderFlags_Logarithmic);
+                layer.radius = std::max(layer.radius, 1e-6f);
+
+                // Power slider
+                labeled_row2("Power");
+                ImGui::SliderFloat("##ssao_power", &layer.power, .25f, 4.f, "%.2f");
+
+                // Falloff slider
+                labeled_row2("Falloff");
+                ImGui::SliderFloat("##ssao_falloff", &layer.falloff, .05f, 1.f, "%.2f");
+
+                // Slices slider
+                labeled_row2("Slices");
+                ImGui::SliderInt("##ssao_slices", &layer.slice_count, 1, 8);
+
+                // Steps slider
+                labeled_row2("Steps");
+                ImGui::SliderInt("##ssao_steps",  &layer.step_count,  1, 32);
+            });
+
+        }
     }
 };

@@ -13,4 +13,5 @@ struct PropertyExplorer : public Panel {
     LayerUI2<PolyLineLayer> pl_ui;
     LayerUI2<TrianglesLayer> tri_ui;
     LayerUI2<HexahedraLayer> hex_ui;
+    LayerUI2<SSAO> ssao_ui;
 };

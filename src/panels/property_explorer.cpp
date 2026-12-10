@@ -26,8 +26,8 @@ void PropertyExplorer::generate_gui(){
                 tri_ui.draw_ui(layer_name, *l);
             } else if (HexahedraLayer *l = dynamic_cast<HexahedraLayer*>(&layer)) {
                 hex_ui.draw_ui(layer_name, *l);
-            } else if (SSAO *pl = dynamic_cast<SSAO*>(&layer)) {
-                //
+            } else if (SSAO *l = dynamic_cast<SSAO*>(&layer)) {
+                ssao_ui.draw_ui(layer_name, *l);
             } else {
                 ImGui::PopID();
                 continue;
