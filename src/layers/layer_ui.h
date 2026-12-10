@@ -118,30 +118,48 @@ static std::optional<AttributePath> DrawAttributeCombo(const std::vector<AttrIte
     return sel_attr_path;
 }
 
-static std::optional<AttributePath> AttributeCombo(std::string mm_name, std::string mesh_name,
-                               SurfaceAttributes &attr, AttributePath &current_id) {
-
+static std::optional<AttributePath> AttributeCombo(MeshLayer &layer, PointSetAttributes &attr) {
     RootPath root;
-    auto point_path = root.xcf[mm_name].triangles[mesh_name].attr_points;
-    auto corner_path = root.xcf[mm_name].triangles[mesh_name].attr_corners;
-    auto facet_path = root.xcf[mm_name].triangles[mesh_name].attr_facets;
+    auto point_path = layer.mesh_path.parent().pointset.attr_points;
+
+    std::vector<AttrItem> items;
+    items.push_back({AttributePath{}, "none", "none", GetPalette("none").base});
+    AddItems(items, attr.points, "points", point_path);
+    return DrawAttributeCombo(items, layer.attr_path);
+}
+
+static std::optional<AttributePath> AttributeCombo(MeshLayer &layer, PolyLineAttributes &attr) {
+    RootPath root;
+    const auto point_path = layer.mesh_path.parent().pointset.attr_points;
+    const auto edge_path = static_cast<MultiMeshPath::PolyLines::PolyLine>(layer.mesh_path).attr_edges;
+
+    std::vector<AttrItem> items;
+    items.push_back({AttributePath{}, "none", "none", GetPalette("none").base});
+    AddItems(items, attr.points, "points", point_path);
+    AddItems(items, attr.edges,  "edges",  edge_path);
+    return DrawAttributeCombo(items, layer.attr_path);
+}
+
+static std::optional<AttributePath> AttributeCombo(MeshLayer &layer, SurfaceAttributes &attr) {
+    RootPath root;
+    const auto point_path = layer.mesh_path.parent().pointset.attr_points;
+    const auto corner_path = static_cast<MultiMeshPath::Surfaces::Surface>(layer.mesh_path).attr_corners;
+    const auto facet_path = static_cast<MultiMeshPath::Surfaces::Surface>(layer.mesh_path).attr_facets;
 
     std::vector<AttrItem> items;
     items.push_back({AttributePath{}, "none", "none", GetPalette("none").base});
     AddItems(items, attr.points,  "points",  point_path);
     AddItems(items, attr.corners, "corners", corner_path);
     AddItems(items, attr.facets,  "facets",  facet_path);
-    return DrawAttributeCombo(items, current_id);
+    return DrawAttributeCombo(items, layer.attr_path);
 }
 
-static std::optional<AttributePath> AttributeCombo(std::string mm_name, std::string mesh_name,
-                               VolumeAttributes &attr, AttributePath &current_id) {
-    
+static std::optional<AttributePath> AttributeCombo(MeshLayer &layer, VolumeAttributes &attr) {
     RootPath root;
-    auto point_path = root.xcf[mm_name].hexahedra[mesh_name].attr_points;
-    auto corner_path = root.xcf[mm_name].hexahedra[mesh_name].attr_corners;
-    auto facet_path = root.xcf[mm_name].hexahedra[mesh_name].attr_facets;
-    auto cell_path = root.xcf[mm_name].hexahedra[mesh_name].attr_cells;
+    const auto point_path = layer.mesh_path.parent().pointset.attr_points;
+    const auto corner_path = static_cast<MultiMeshPath::Volumes::Volume>(layer.mesh_path).attr_corners;
+    const auto facet_path = static_cast<MultiMeshPath::Volumes::Volume>(layer.mesh_path).attr_facets;
+    const auto cell_path = static_cast<MultiMeshPath::Volumes::Volume>(layer.mesh_path).attr_cells;
 
     std::vector<AttrItem> items;
     items.push_back({AttributePath{}, "none", "none", GetPalette("none").base});
@@ -149,32 +167,7 @@ static std::optional<AttributePath> AttributeCombo(std::string mm_name, std::str
     AddItems(items, attr.cell_corners, "corners", corner_path);
     AddItems(items, attr.cell_facets,  "facets",  facet_path);
     AddItems(items, attr.cells,        "cells",   cell_path);
-    return DrawAttributeCombo(items, current_id);
-}
-
-static std::optional<AttributePath> AttributeCombo(std::string mm_name, std::string mesh_name,
-                               PolyLineAttributes &attr, AttributePath &current_id) {
-
-    RootPath root;
-    auto point_path = root.xcf[mm_name].polylines[mesh_name].attr_points;
-    auto edge_path = root.xcf[mm_name].polylines[mesh_name].attr_edges;
-
-    std::vector<AttrItem> items;
-    items.push_back({AttributePath{}, "none", "none", GetPalette("none").base});
-    AddItems(items, attr.points, "points", point_path);
-    AddItems(items, attr.edges,  "edges",  edge_path);
-    return DrawAttributeCombo(items, current_id);
-}
-
-static std::optional<AttributePath> AttributeCombo(std::string mm_name, std::string mesh_name,
-                               PointSetAttributes &attr, AttributePath &current_id) {
-    RootPath root;
-    auto point_path = root.xcf[mm_name].pointset.attr_points;
-
-    std::vector<AttrItem> items;
-    items.push_back({AttributePath{}, "none", "none", GetPalette("none").base});
-    AddItems(items, attr.points, "points", point_path);
-    return DrawAttributeCombo(items, current_id);
+    return DrawAttributeCombo(items, layer.attr_path);
 }
 
 struct LayerUIBase {
@@ -244,7 +237,7 @@ struct LayerUIBase {
     }
 
     template<class CompactControls>
-    void draw_layer_one_line_properties(const std::string& layer_name, Layer &layer, CompactControls&& draw_compact_controls) {
+    void draw_property_line(const std::string& layer_name, Layer &layer, CompactControls&& draw_compact_controls) {
         if (!begin_two_column_table("table_basic"))
             return;
 
@@ -289,8 +282,7 @@ struct LayerUIBase {
 
             if (static_cast<int>(layer.rt) != plain_render_type) {
                 const int last_rt = static_cast<int>(layer.rt);
-                const auto& options =
-                    render_types_by_attr_type.at(layer.attr_path.kind());
+                const auto& options = render_types_by_attr_type.at(layer.attr_path.kind());
                 const int new_rt = render_type_combo(options, last_rt);
 
                 if (new_rt != -1) {
@@ -327,8 +319,7 @@ struct LayerUIBase {
 
             labeled_row("Repeat");
             if (ImGui::InputInt("Repeat##texture_repeat", &renderer.texture_repeat))
-                renderer.texture_repeat =
-                    std::clamp(renderer.texture_repeat, 0, 1000000);
+                renderer.texture_repeat = std::clamp(renderer.texture_repeat, 0, 1000000);
         });
     }
 };

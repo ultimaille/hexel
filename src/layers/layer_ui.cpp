@@ -4,26 +4,25 @@ void LayerUI<PointSetLayer>::draw_ui(const std::string& layer_name, PointSetLaye
     auto &r = layer.point_renderer;
 
     // One liner property
-    draw_layer_one_line_properties(layer_name, layer, [&] {
+    draw_property_line(layer_name, layer, [&] {
+
+        // Color picker
         ImGui::ColorEdit3(
             "##picker_color",
             (float*)&r.color,
             ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel
         );
         
+        // Point size input
         ImGui::SameLine();
         ImGui::PushItemWidth(80.f);
         ImGui::InputInt("##point_size", &r.radius_in_pixel);
         ImGui::PopItemWidth();
 
+        // Attribute combo
         ImGui::SameLine();
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-        auto new_attr_path_opt = AttributeCombo(
-            layer.mesh_path.parent().name(),
-            layer.mesh_path.name(),
-            static_cast<PointSetAttributes&>(layer.mesh_path),
-            layer.attr_path
-        );
+        auto new_attr_path_opt = AttributeCombo(layer, static_cast<PointSetAttributes&>(layer.mesh_path));
 
         if (new_attr_path_opt.has_value())
             layer.bind_attribute(new_attr_path_opt.value());
@@ -35,16 +34,10 @@ void LayerUI<PointSetLayer>::draw_ui(const std::string& layer_name, PointSetLaye
 
         draw_property_table("table_advanced", [&] {
             labeled_row("Attribute");
-            auto new_attr_path_opt = AttributeCombo(
-                layer.mesh_path.parent().name(),
-                layer.mesh_path.name(),
-                static_cast<PointSetAttributes&>(layer.mesh_path),
-                layer.attr_path
-            );
 
-            if (new_attr_path_opt.has_value())
+            if (auto new_attr_path_opt = AttributeCombo(layer, static_cast<PointSetAttributes&>(layer.mesh_path))) {
                 layer.bind_attribute(new_attr_path_opt.value());
-
+            }
 
             labeled_row("Color");
             ImGui::ColorEdit3(
@@ -105,7 +98,7 @@ void LayerUI<PolyLineLayer>::draw_ui(const std::string& layer_name, PolyLineLaye
         : static_cast<Renderer&>(layer.edge_renderer);
 
     // One liner property
-    draw_layer_one_line_properties(layer_name, layer, [&] {
+    draw_property_line(layer_name, layer, [&] {
 
         // Color picker
         ImGui::ColorEdit3(
@@ -117,12 +110,7 @@ void LayerUI<PolyLineLayer>::draw_ui(const std::string& layer_name, PolyLineLaye
         // Attribute combo
         ImGui::SameLine();
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-        auto new_attr_path_opt = AttributeCombo(
-            layer.mesh_path.parent().name(),
-            layer.mesh_path.name(),
-            static_cast<PolyLineAttributes&>(layer.mesh_path),
-            layer.attr_path
-        );
+        auto new_attr_path_opt = AttributeCombo(layer, static_cast<PolyLineAttributes&>(layer.mesh_path));
 
         if (new_attr_path_opt.has_value())
             layer.bind_attribute(new_attr_path_opt.value());
@@ -137,12 +125,7 @@ void LayerUI<PolyLineLayer>::draw_ui(const std::string& layer_name, PolyLineLaye
 
             // Attribute combo
             labeled_row("Attribute");
-            auto new_attr_path_opt = AttributeCombo(
-                layer.mesh_path.parent().name(),
-                layer.mesh_path.name(),
-                static_cast<PolyLineAttributes&>(layer.mesh_path),
-                layer.attr_path
-            );
+            auto new_attr_path_opt = AttributeCombo(layer, static_cast<PolyLineAttributes&>(layer.mesh_path));
 
             if (new_attr_path_opt.has_value())
                 layer.bind_attribute(new_attr_path_opt.value());
@@ -213,7 +196,7 @@ void LayerUI<TrianglesLayer>::draw_ui(const std::string& layer_name, TrianglesLa
         : static_cast<Renderer&>(layer.tri_renderer);
 
     // One liner property
-    draw_layer_one_line_properties(layer_name, layer, [&] {
+    draw_property_line(layer_name, layer, [&] {
 
         // Color picker
         ImGui::ColorEdit3(
@@ -225,12 +208,7 @@ void LayerUI<TrianglesLayer>::draw_ui(const std::string& layer_name, TrianglesLa
         // Attribute combo
         ImGui::SameLine();
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-        auto new_attr_path_opt = AttributeCombo(
-            layer.mesh_path.parent().name(),
-            layer.mesh_path.name(),
-            static_cast<SurfaceAttributes&>(layer.mesh_path),
-            layer.attr_path
-        );
+        auto new_attr_path_opt = AttributeCombo(layer, static_cast<SurfaceAttributes&>(layer.mesh_path));
 
         if (new_attr_path_opt.has_value())
             layer.bind_attribute(new_attr_path_opt.value());
@@ -245,12 +223,7 @@ void LayerUI<TrianglesLayer>::draw_ui(const std::string& layer_name, TrianglesLa
 
             // Attribute combo
             labeled_row("Attribute");
-            auto new_attr_path_opt = AttributeCombo(
-                layer.mesh_path.parent().name(),
-                layer.mesh_path.name(),
-                static_cast<SurfaceAttributes&>(layer.mesh_path),
-                layer.attr_path
-            );
+            auto new_attr_path_opt = AttributeCombo(layer, static_cast<SurfaceAttributes&>(layer.mesh_path));
 
             if (new_attr_path_opt.has_value())
                 layer.bind_attribute(new_attr_path_opt.value());
@@ -344,7 +317,7 @@ void LayerUI<HexahedraLayer>::draw_ui(const std::string& layer_name, HexahedraLa
         : static_cast<Renderer&>(layer.tri_renderer);
 
     // One liner property
-    draw_layer_one_line_properties(layer_name, layer, [&] {
+    draw_property_line(layer_name, layer, [&] {
 
         // Color picker
         ImGui::ColorEdit3(
@@ -355,22 +328,17 @@ void LayerUI<HexahedraLayer>::draw_ui(const std::string& layer_name, HexahedraLa
 
         // Shrink slider
         ImGui::SameLine();
-        // ImGui::PushItemWidth(80.f);
+        ImGui::PushItemWidth(80.f);
         float prev_shrink = layer.shrink;
         if (ImGui::SliderFloat("##slider_shrink", &layer.shrink, 0.0f, .9f, "%.2f", 0) && layer.shrink != prev_shrink) {
             layer.reset();
         }
-        // ImGui::PopItemWidth();
+        ImGui::PopItemWidth();
 
         // Attribute combo
         ImGui::SameLine();
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-        auto new_attr_path_opt = AttributeCombo(
-            layer.mesh_path.parent().name(),
-            layer.mesh_path.name(),
-            static_cast<VolumeAttributes&>(layer.mesh_path),
-            layer.attr_path
-        );
+        auto new_attr_path_opt = AttributeCombo(layer, static_cast<VolumeAttributes&>(layer.mesh_path));
 
         if (new_attr_path_opt.has_value())
             layer.bind_attribute(new_attr_path_opt.value());
@@ -385,12 +353,7 @@ void LayerUI<HexahedraLayer>::draw_ui(const std::string& layer_name, HexahedraLa
 
             // Attribute combo
             labeled_row("Attribute");
-            auto new_attr_path_opt = AttributeCombo(
-                layer.mesh_path.parent().name(),
-                layer.mesh_path.name(),
-                static_cast<VolumeAttributes&>(layer.mesh_path),
-                layer.attr_path
-            );
+            auto new_attr_path_opt = AttributeCombo(layer, static_cast<VolumeAttributes&>(layer.mesh_path));
 
             if (new_attr_path_opt.has_value())
                 layer.bind_attribute(new_attr_path_opt.value());
@@ -484,7 +447,7 @@ void LayerUI<HexahedraLayer>::draw_ui(const std::string& layer_name, HexahedraLa
 void LayerUI<SSAO>::draw_ui(const std::string& layer_name, SSAO& layer) {
 
     // One liner property
-    draw_layer_one_line_properties(layer_name, layer, [&] {
+    draw_property_line(layer_name, layer, [&] {
 
         // Radius drag
         if (layer.radius <= 0) { // automatic, set once the scene has geometry
