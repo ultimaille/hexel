@@ -2,8 +2,12 @@
 #include <vector>
 #include <imgui.h>
 #include <core/panels.h>
+#include <set>
+#include "shared_panel_state.h"
 
 struct LayerExplorer : public Panel {
+
+    LayerExplorer(SharedPanelState &state) : state(state) {}
 
     int flag(bool is_selected, bool leaf = false) {
         return ImGuiTreeNodeFlags_OpenOnArrow |
@@ -26,5 +30,6 @@ struct LayerExplorer : public Panel {
     void sync_property_from_layer();
     void reorder_layers(int from, int to);
 
-    std::vector<bool> layer_pressed;
+    private:
+    SharedPanelState &state;
 };

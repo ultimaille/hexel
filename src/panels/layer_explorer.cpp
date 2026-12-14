@@ -10,7 +10,7 @@
 
 // sync pressed with the property windows
 void LayerExplorer::sync_layer_from_property() {
-    layer_pressed = std::vector<bool>(God::layers.size(), false);
+    state.layer_pressed = std::vector<bool>(God::layers.size(), false);
 
     Path id = root.panels["property_window"];
     
@@ -22,7 +22,7 @@ void LayerExplorer::sync_layer_from_property() {
     PropertyExplorer& pan = dynamic_cast<PropertyExplorer&> (static_cast<Panel&>(id));
     for (auto id : pan.layers)
         if (God::layers.contains(id.path.back()))
-            layer_pressed[God::layers.find(id.path.back())] = true;
+            state.layer_pressed[God::layers.find(id.path.back())] = true;
 }
 
 void LayerExplorer::sync_property_from_layer() {
@@ -31,7 +31,7 @@ void LayerExplorer::sync_property_from_layer() {
 
     pan.layers.clear();
     for (int i = 0; i < God::layers.size(); ++i){
-        if (layer_pressed[i])
+        if (state.layer_pressed[i])
             pan.layers.push_back(root.layers[God::layers.ith_name(i)]);
     }
 }
@@ -57,9 +57,9 @@ void LayerExplorer::reorder_layers(int from, int to) {
         int next = i + step;
         God::layers.swap(i, next);
         
-        bool tmp = layer_pressed[i];
-        layer_pressed[i] = layer_pressed[next];
-        layer_pressed[next] = tmp;
+        bool tmp = state.layer_pressed[i];
+        state.layer_pressed[i] = state.layer_pressed[next];
+        state.layer_pressed[next] = tmp;
     }
 }
 
@@ -85,7 +85,7 @@ void LayerExplorer::draw_layer_gui() {
             for (int l = 0; l < God::layers.size(); ++l) {
                 Layer &layer = God::layers[l];
                 if (layer.group_name == group_name) {
-                    all_pressed &= layer_pressed[l];
+                    all_pressed &= state.layer_pressed[l];
                 }
             }
 
@@ -188,7 +188,7 @@ void LayerExplorer::draw_layer_gui() {
                 for (int l = 0; l < God::layers.size(); ++l) {
                     Layer &layer = God::layers[l];
                     if (layer.group_name == group_name) {
-                        layer_pressed[l] = !all_pressed;
+                        state.layer_pressed[l] = !all_pressed;
                     }
                 }
             }
@@ -206,8 +206,8 @@ void LayerExplorer::draw_layer_gui() {
                         std::string layer_name = God::layers.ith_name(l);
 
                         // Apply pressed color style
-                        bool was_pressed = layer_pressed[l];
-                        if (layer_pressed[l]){
+                        bool was_pressed = state.layer_pressed[l];
+                        if (state.layer_pressed[l]){
                             ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.2f, 0.7f, 0.2f, 1.0f));
                             ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.3f, 0.8f, 0.3f, 1.0f));
                             ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.15f, 0.6f, 0.15f, 1.0f));
@@ -272,7 +272,7 @@ void LayerExplorer::draw_layer_gui() {
 
 
                         if (!was_dropped_layer && is_tree_node_layer_mouse_released)
-                            layer_pressed[l] = !layer_pressed[l];
+                            state.layer_pressed[l] = !state.layer_pressed[l];
 
                         if (open_layer_node) {
                             ImGui::TreePop();

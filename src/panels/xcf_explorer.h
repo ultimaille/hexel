@@ -5,8 +5,12 @@
 #include <imgui.h>
 #include <core/panels.h>
 #include <core/path.h>
+#include "shared_panel_state.h"
 
 struct XCFExplorer : public Panel {
+
+    XCFExplorer(SharedPanelState &state) : state(state) {}
+
     typedef std::set<Path, std::function<bool(Path, Path)>> PathSet;
 
     int flag(bool is_selected, bool leaf = false) {
@@ -56,4 +60,7 @@ struct XCFExplorer : public Panel {
             ImGui::PopStyleColor(3);
         }
     };
+
+    private:
+    SharedPanelState &state;
 };

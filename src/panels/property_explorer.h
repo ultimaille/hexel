@@ -4,8 +4,13 @@
 #include <core/path.h>
 #include <layers/basic_layers.h>
 #include <layers/layer_ui.h>
+#include "shared_panel_state.h"
 
 struct PropertyExplorer : public Panel {
+
+    PropertyExplorer(SharedPanelState &state) : state(state) {}
+
+
     std::vector<Path> layers;
     void generate_gui();
 
@@ -14,4 +19,7 @@ struct PropertyExplorer : public Panel {
     LayerUI<TrianglesLayer> tri_ui;
     LayerUI<HexahedraLayer> hex_ui;
     LayerUI<SSAO> ssao_ui;
+
+    private:
+    SharedPanelState &state;
 };

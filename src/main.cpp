@@ -12,6 +12,7 @@
 #include <core/panels.h>
 #include <core/window.h>
 
+#include "panels/shared_panel_state.h"
 #include "panels/main_menu.h"
 #include "panels/xcf_explorer.h"
 #include "panels/property_explorer.h"
@@ -31,10 +32,11 @@ int main(int argc, const char* argv[]) {
     Config::init_modes();
     #endif
 
-    God::panels.add<MainMenu>("main_menu");
-    God::panels.add<XCFExplorer>("xcf_window");
-    God::panels.add<LayerExplorer>("layer_window");
-    God::panels.add<PropertyExplorer>("property_window");
+    SharedPanelState panel_state;
+    God::panels.add<MainMenu>("main_menu", panel_state);
+    God::panels.add<XCFExplorer>("xcf_window", panel_state);
+    God::panels.add<LayerExplorer>("layer_window", panel_state);
+    God::panels.add<PropertyExplorer>("property_window", panel_state);
 
     register_default_layers();
 
