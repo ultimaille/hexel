@@ -5,6 +5,7 @@
 #include <glad/gl.h>
 #include <ultimaille/all.h>
 
+#include <core/groups.h>
 #include <core/layers.h>
 #include <core/render_target.h>
 

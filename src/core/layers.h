@@ -119,26 +119,3 @@ struct LayerManager : Registry<Layer> {
     void destroy();
 };
 
-
-struct Group {
-    enum BlendOp {
-        NONE,
-        AVERAGE
-    };
-
-    BlendOp blend_op;
-    bool visible = true;
-};
-
-struct GroupManager : Registry<Group> {
-
-    // dsl pour le wrapper, mais j'ai besoin d'un truc qui fonctionne
-    inline Group* find_group_ptr(const std::string name){
-        auto bof = find_by_name(name);
-        if (!bof.has_value()) return NULL;
-        return &(bof.value().get());
-    }
-
-    Group& add(const std::string& name);
-    void remove(const std::string &name);
-};

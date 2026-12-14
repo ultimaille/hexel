@@ -7,6 +7,7 @@
 #include "basic.h"
 #include "core.h"
 #include "events.h"
+#include "groups.h"
 #include "layers.h"
 #include <utils/tar.h>
 

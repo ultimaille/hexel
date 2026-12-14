@@ -2,6 +2,7 @@
 
 #include <core/basic.h>
 #include <core/core.h>
+#include <core/groups.h>
 #include <core/layers.h>
 #include <core/xcf.h>
 #include <layers/pointset_layer.h>

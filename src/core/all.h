@@ -11,6 +11,7 @@
 #include <core/render_target.h>
 #include <core/window.h>
 #include <core/panels.h>
+#include <core/groups.h>
 #include <core/layers.h>
 #include <core/shaders.h>
 #include <core/mode.h>

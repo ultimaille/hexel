@@ -1,4 +1,5 @@
 #include "layers.h"
+#include "groups.h"
 #include "core.h"
 
 Layer::Layer() : id(max_id) { ++max_id; }
@@ -59,14 +60,6 @@ void LayerManager::kill(int idx){
 void LayerManager::kill(std::string layer_name){
     int idx = find(layer_name);        
     kill(idx);
-}
-
-Group& GroupManager::add(const std::string& name) {
-    return emplace_back<Group>(name);
-}
-
-void GroupManager::remove(const std::string &name) {
-    erase(name);
 }
 
 bool LayerManager::is_group_empty(std::string name) {

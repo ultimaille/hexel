@@ -1,13 +1,10 @@
 #include "core.h"
-
-#define _USE_MATH_DEFINES
-#include <cmath>
 #include <core/all.h>
 
 namespace God {
     UM::XCF xcf;
-    LayerManager layers;
     GroupManager groups;
+    LayerManager layers;
     ShaderManager shaders;
     ModeManager modes;
     MouseState mouse;
