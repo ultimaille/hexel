@@ -1,7 +1,7 @@
 #pragma once
 #include "layers.h"
 
-struct Group : LayerManager {
+struct Group {
     enum BlendOp {
         NONE,
         AVERAGE
