@@ -97,6 +97,18 @@ struct GroupManager : Registry<Group> {
     
 };
 
+
+using LayerFactory = std::function<std::unique_ptr<MeshLayer>()>;
+
+inline auto& default_layers_factory() {
+    static std::map<std::type_index, LayerFactory> factories;
+    return factories;
+}
+
+inline void register_default_layer(std::type_index type, LayerFactory factory) {
+    default_layers_factory()[type] = std::move(factory);
+}
+
 struct LayerManager : Registry<Layer> {
 
 
@@ -114,7 +126,7 @@ struct LayerManager : Registry<Layer> {
     }
 
     template<class T> MeshLayer& add_default(std::string str, const std::string &group_name) {
-        auto layer_ptr = default_layers_factory.at(typeid(T))();
+        auto layer_ptr = default_layers_factory().at(typeid(T))();
         auto &layer = emplace_back(str, std::move(layer_ptr));
         layer.group_name = group_name;
         return static_cast<MeshLayer&>(layer);
@@ -131,12 +143,10 @@ struct LayerManager : Registry<Layer> {
 
     void destroy();
 
-    void register_default_layer(std::type_index type, std::function<std::unique_ptr<MeshLayer>()> factory) {
-        default_layers_factory[type] = factory;
-    }
+
 
     GroupManager groups;
 
     private:
-    std::map<std::type_index, std::function<std::unique_ptr<MeshLayer>()>> default_layers_factory;
+
 };
