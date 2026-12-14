@@ -55,15 +55,6 @@ void XCFExplorer::add_attribute(PathSet& selected, MeshPath mesh_path, Attribute
 void XCFExplorer::generate_gui() {
     static PathSet selected([&](const Path& a, const Path& b) { return a.path < b.path; });
 
-    {// sync with property panel
-        PropertyExplorer& pan = dynamic_cast<PropertyExplorer&> (static_cast<Panel&>(root.panels["property_window"]));
-        std::vector<Path> to_kill;
-        for (auto sel : selected) if (sel.has_prefix(root.layers)) to_kill.push_back(sel);
-        for (auto id : to_kill)selected.erase(id);
-        for (auto id : pan.layers)
-            if (!selected.contains(id))
-                selected.insert(id);
-    }
     ImGui::Begin("XCFViewer", nullptr);
 
     //=====================================================================================
@@ -345,14 +336,6 @@ void XCFExplorer::generate_gui() {
         }
     }
     for (auto n : mm2kill) God::xcf.kill_multimesh(n);
-
-    {// sync with property panel
-        PropertyExplorer& pan = dynamic_cast<PropertyExplorer&> (static_cast<Panel&>(root.panels["property_window"]));
-        pan.layers.clear();
-        for (auto sel : selected)if (sel.has_prefix(root.layers)) pan.layers.push_back(sel);
-    }
-
-
 
     ImGui::End();
 }

@@ -10,8 +10,6 @@ struct PropertyExplorer : public Panel {
 
     PropertyExplorer(SharedPanelState &state) : state(state) {}
 
-
-    std::vector<Path> layers;
     void generate_gui();
 
     LayerUI<PointSetLayer> ps_ui;

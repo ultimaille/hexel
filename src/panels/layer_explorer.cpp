@@ -8,34 +8,6 @@
 #include <core/layers.h>
 #include <layers/ssao.h>
 
-// sync pressed with the property windows
-void LayerExplorer::sync_layer_from_property() {
-    state.layer_pressed = std::vector<bool>(God::layers.size(), false);
-
-    Path id = root.panels["property_window"];
-    
-    if (!id.valid()) {
-        Log::add("Property_window not found");
-        return;
-    }
-
-    PropertyExplorer& pan = dynamic_cast<PropertyExplorer&> (static_cast<Panel&>(id));
-    for (auto id : pan.layers)
-        if (God::layers.contains(id.path.back()))
-            state.layer_pressed[God::layers.find(id.path.back())] = true;
-}
-
-void LayerExplorer::sync_property_from_layer() {
-    Path id = root.panels["property_window"];
-    PropertyExplorer& pan = dynamic_cast<PropertyExplorer&> (static_cast<Panel&>(id));
-
-    pan.layers.clear();
-    for (int i = 0; i < God::layers.size(); ++i){
-        if (state.layer_pressed[i])
-            pan.layers.push_back(root.layers[God::layers.ith_name(i)]);
-    }
-}
-
 void LayerExplorer::reorder_layers(int from, int to) {
     
     // Eventually change the layer group 
@@ -64,8 +36,6 @@ void LayerExplorer::reorder_layers(int from, int to) {
 }
 
 void LayerExplorer::draw_layer_gui() {
-
-    sync_layer_from_property();
 
     std::vector<std::string> to_kill;
     std::string add_ssao_to_group = ""; // layers are added after the table: layer_pressed is sized for this frame's layers
@@ -283,8 +253,6 @@ void LayerExplorer::draw_layer_gui() {
                 }
                 ImGui::TreePop();
             }
-
-            sync_property_from_layer();
 
             ImGui::PopID();
         }

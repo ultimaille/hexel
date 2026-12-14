@@ -26,8 +26,8 @@ struct LayerExplorer : public Panel {
     }
 
     void draw_layer_gui();
-    void sync_layer_from_property();
-    void sync_property_from_layer();
+    // void sync_layer_from_property();
+    // void sync_property_from_layer();
     void reorder_layers(int from, int to);
 
     private:

@@ -9,10 +9,12 @@
 void PropertyExplorer::generate_gui(){
         ImGui::Begin("Properties", nullptr);
 
-        for (Path& id : layers){
-            if (!id.valid()) continue;
-            Layer &layer = id;
-            auto layer_name = id.path.back(); // TODO maybe change that
+        // for (std::string layer_name : state.layer_pressed2) {
+        for (int i = 0; i < God::layers.size(); ++i) {
+            if (!state.layer_pressed[i]) continue;
+            
+            Layer &layer = God::layers[i];
+            std::string layer_name = God::layers.ith_name(i);
             ImGui::PushID(layer_name.c_str());
 
             if (PointSetLayer *l = dynamic_cast<PointSetLayer*>(&layer)) {
@@ -30,13 +32,5 @@ void PropertyExplorer::generate_gui(){
             ImGui::PopID();
         }
 
-        // Keep this for compatibility, i don't know its purpose
-        std::vector<Path> nv_layers;
-        for (Path& id : layers){
-            if (!id.valid()) continue;
-            nv_layers.push_back(id);
-        }
-
         ImGui::End();
-        layers = nv_layers;
     }
