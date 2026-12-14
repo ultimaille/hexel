@@ -7,11 +7,12 @@ void Layer::reset() { Log::error("reset called for a layer that does not impleme
 void Layer::destroy() {}
 
 void LayerManager::render(const std::string &group_name) {
-    for (int l = 0; l < God::layers.size(); ++l) {
-            auto group_opt = groups.find_by_name(group_name);
-            if (!group_opt.has_value()) return;
+    for (int l = 0; l < size(); ++l) {
 
-        Layer &layer = God::layers[l];
+        auto group_opt = God::groups.find_by_name(group_name);
+        if (!group_opt.has_value()) return;
+
+        Layer &layer = (*this)[l];
 
         if (layer.group_name == group_name && group_opt.value().get().visible && layer.visible)
             layer.render();
@@ -48,8 +49,8 @@ void LayerManager::kill(int idx){
     items.erase(items.begin() + idx);
 
     // Eventually remove group
-    if (God::layers.is_group_empty(group_name))
-        God::layers.groups.remove_group(group_name);
+    if (is_group_empty(group_name))
+        God::groups.remove(group_name);
 
     // Broadcast event
     root.layers[layer_name].broadcast(Event::KILLED);
@@ -60,11 +61,11 @@ void LayerManager::kill(std::string layer_name){
     kill(idx);
 }
 
-Group& GroupManager::add_group(const std::string& name) {
+Group& GroupManager::add(const std::string& name) {
     return emplace_back<Group>(name);
 }
 
-void GroupManager::remove_group(const std::string &name) {
+void GroupManager::remove(const std::string &name) {
     erase(name);
 }
 

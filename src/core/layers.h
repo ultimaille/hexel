@@ -72,30 +72,7 @@ struct MeshLayer : public Layer {
 
 };
 
-struct Group {
-    enum BlendOp {
-        NONE,
-        AVERAGE
-    };
 
-    BlendOp blend_op;
-    bool visible = true;
-
-};
-
-struct GroupManager : Registry<Group> {
-
-    // dsl pour le wrapper, mais j'ai besoin d'un truc qui fonctionne
-    inline Group* find_group_ptr(const std::string name){
-        auto bof = find_by_name(name);
-        if (!bof.has_value()) return NULL;
-        return &(bof.value().get());
-    }
-
-    Group& add_group(const std::string& name);
-    void remove_group(const std::string &name);
-    
-};
 
 
 using LayerFactory = std::function<std::unique_ptr<MeshLayer>()>;
@@ -111,23 +88,21 @@ inline void register_default_layer(std::type_index type, LayerFactory factory) {
 
 struct LayerManager : Registry<Layer> {
 
-
-
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
         return find_first_opt<T>([id](T &layer) { return layer.id == id; });
     }
 
     // TODO rename add_or_replace
-    template<class T> T& add(std::string str, std::string group_name)  { 
-        if (find(str) != -1)kill(str);
-        auto &layer = emplace_back<T>(str); 
+    template<class T> T& add(std::string name, std::string group_name) {
+        if (find(name) != -1)kill(name);
+        auto &layer = emplace_back<T>(name); 
         layer.group_name = group_name;
         return layer; 
     }
 
-    template<class T> MeshLayer& add_default(std::string str, const std::string &group_name) {
+    template<class T> MeshLayer& add_default(std::string name, const std::string &group_name) {
         auto layer_ptr = default_layers_factory().at(typeid(T))();
-        auto &layer = emplace_back(str, std::move(layer_ptr));
+        auto &layer = emplace_back(name, std::move(layer_ptr));
         layer.group_name = group_name;
         return static_cast<MeshLayer&>(layer);
     }
@@ -142,11 +117,28 @@ struct LayerManager : Registry<Layer> {
     void kill(int idx);
 
     void destroy();
+};
 
 
+struct Group {
+    enum BlendOp {
+        NONE,
+        AVERAGE
+    };
 
-    GroupManager groups;
+    BlendOp blend_op;
+    bool visible = true;
+};
 
-    private:
+struct GroupManager : Registry<Group> {
 
+    // dsl pour le wrapper, mais j'ai besoin d'un truc qui fonctionne
+    inline Group* find_group_ptr(const std::string name){
+        auto bof = find_by_name(name);
+        if (!bof.has_value()) return NULL;
+        return &(bof.value().get());
+    }
+
+    Group& add(const std::string& name);
+    void remove(const std::string &name);
 };

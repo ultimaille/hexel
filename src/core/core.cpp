@@ -7,6 +7,7 @@
 namespace God {
     UM::XCF xcf;
     LayerManager layers;
+    GroupManager groups;
     ShaderManager shaders;
     ModeManager modes;
     MouseState mouse;

@@ -216,7 +216,7 @@ MultiMeshPath XCF::load_multimesh(std::string filename, bool connect){
 MultiMeshPath XCF::load_mm_with_default_layers(std::string path) {
     const auto mm_path = God::xcf.load_multimesh(path, true);
     const auto mm_name = mm_path.name();
-    God::layers.groups.add_group(mm_name);
+    God::groups.add(mm_name);
 
     // Add default registered layers
     {

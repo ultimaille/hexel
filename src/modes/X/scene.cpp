@@ -265,7 +265,7 @@ namespace ModeX{
             }
         }
 
-        God::layers.groups.find_group_ptr("mesh")->blend_op = Group::BlendOp::AVERAGE;
+        God::groups.find_group_ptr("mesh")->blend_op = Group::BlendOp::AVERAGE;
     }
 
     // manage import/load/write of project
@@ -291,7 +291,7 @@ namespace ModeX{
             look_at_pointset(God::xcf["geom"].pointset);
 
             const std::string group_name = "geom";
-            God::layers.groups.add_group(group_name);
+            God::groups.add(group_name);
             {// point set
                 PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_points", group_name);
                 layer.init(geom_points_id);
@@ -313,7 +313,7 @@ namespace ModeX{
         {
             God::xcf.load_multimesh((project_dir / "mesh").string(), true);
             const std::string group_name = "mesh";
-            God::layers.groups.add_group(group_name);
+            God::groups.add(group_name);
 
             {// reset edges
                 Hexahedra& hex = mesh_hexahedra_id;

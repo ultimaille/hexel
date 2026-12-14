@@ -46,7 +46,7 @@ void LayerExplorer::reorder_layers(int from, int to) {
     layer_from.group_name = working_group;
 
     if (God::layers.is_group_empty(old_group))
-        God::layers.groups.remove_group(old_group);
+        God::groups.remove(old_group);
 
     int step = (from < to) ? 1 : -1;
 
@@ -76,9 +76,9 @@ void LayerExplorer::draw_layer_gui() {
         ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableSetupColumn("visible", ImGuiTableColumnFlags_WidthFixed, ImGui::GetFrameHeight());
 
-        for (int i = 0; i < God::layers.groups.size(); ++i) {
-            auto &group = God::layers.groups[i];
-            std::string group_name = God::layers.groups.ith_name(i);
+        for (int i = 0; i < God::groups.size(); ++i) {
+            auto &group = God::groups[i];
+            std::string group_name = God::groups.ith_name(i);
 
             // Check whether all layers are pressed or not ?
             bool all_pressed = true;
@@ -131,8 +131,8 @@ void LayerExplorer::draw_layer_gui() {
                 // Drop to swap two groups
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("NODE_INDEX")) {
                     int source = *(int*)payload->Data;
-                    if (source != i && source >= 0 && source < (int)God::layers.groups.size()) {
-                        God::layers.groups.swap(source, i);
+                    if (source != i && source >= 0 && source < (int)God::groups.size()) {
+                        God::groups.swap(source, i);
                     }
                 }
 
@@ -142,10 +142,10 @@ void LayerExplorer::draw_layer_gui() {
                     if (source >= 0 && source < (int)God::layers.size()) {
                         auto &layer = God::layers[source];
                         const std::string old_group = layer.group_name;
-                        layer.group_name = God::layers.groups.ith_name(i);
+                        layer.group_name = God::groups.ith_name(i);
                         // Eventually remove group
                         if (God::layers.is_group_empty(old_group))
-                            God::layers.groups.remove_group(old_group);
+                            God::groups.remove(old_group);
                     }
                 }
                 ImGui::EndDragDropTarget();
@@ -314,10 +314,10 @@ void LayerExplorer::draw_layer_gui() {
             if (source >= 0 && source < (int)God::layers.size()) {
                 std::string misc_group_name = "misc";
                 int misc_num = 0;
-                while (God::layers.groups.contains(misc_group_name)) {
+                while (God::groups.contains(misc_group_name)) {
                     misc_group_name = "misc_" + std::to_string(++misc_num);
                 }
-                God::layers.groups.add_group(misc_group_name);
+                God::groups.add(misc_group_name);
                 God::layers[source].group_name = misc_group_name;
             }
         }

@@ -8,6 +8,7 @@ struct MouseState;
 struct KeyboardState;
 struct EventManager;
 struct TrackBallCamera;
+struct GroupManager;
 struct LayerManager;
 struct PanelManager;
 struct WindowContext;
@@ -21,6 +22,7 @@ namespace God {
     extern KeyboardState keys;
     extern EventManager events;
     extern TrackBallCamera camera;
+    extern GroupManager groups;
     extern LayerManager layers;
     extern PanelManager panels;
     extern WindowContext context;

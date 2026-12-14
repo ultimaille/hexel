@@ -44,9 +44,9 @@ void RenderTargetComposition::begin() {
     // every later one with a blend op gets its own target
     std::set<std::string> needed;
     direct_group = "";
-    for (int i = 0; i < God::layers.groups.size(); ++i) {
-        const std::string &group_name = God::layers.groups.ith_name(i);
-        const Group &group = God::layers.groups[i];
+    for (int i = 0; i < God::groups.size(); ++i) {
+        const std::string &group_name = God::groups.ith_name(i);
+        const Group &group = God::groups[i];
         if (!has_visible_layer(group_name, group))
             continue;
         if (direct_group.empty())
@@ -84,7 +84,7 @@ void RenderTargetComposition::bind(const std::string &group_name) {
 }
 
 void RenderTargetComposition::render_groups() {
-    for (auto &[name, _] : God::layers.groups) {
+    for (auto &[name, _] : God::groups) {
         bind(name);
         God::layers.render(name);
     }
@@ -118,9 +118,9 @@ void RenderTargetComposition::end() {
     glDepthFunc(GL_ALWAYS); // Pass all depth tests (use existing depth)
 
     // Render all framebuffer colors as layers
-    for (int i = 0; i < God::layers.groups.size(); ++i) {
-        auto &group = God::layers.groups[i];
-        const std::string group_name = God::layers.groups.ith_name(i);
+    for (int i = 0; i < God::groups.size(); ++i) {
+        auto &group = God::groups[i];
+        const std::string group_name = God::groups.ith_name(i);
             if (targets.contains(group_name))
                 blend(composite.color, targets[group_name].color, group.blend_op);
     }
