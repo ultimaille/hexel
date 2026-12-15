@@ -153,8 +153,10 @@ struct CoreTestMode : public Mode {
         // 
         const std::string group_name = "box_group";
         God::groups.add(group_name);
-        auto &hex_layer = God::layers.add_or_replace<HexahedraLayer>("box", group_name); // TODO here get default layer for hex ?
-        hex_layer.init(hex_path);
+        auto &hex_layer = God::layers.add_or_replace<HexahedraLayer>("box", hex_path, group_name); // TODO here get default layer for hex ?
+
+        
+        // auto &hex_layer = God::layers.add_default("box", hex_path, group_name);
 
         // Configure layer
         hex_layer.shrink = 0.f; // No shrink
