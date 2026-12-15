@@ -28,10 +28,6 @@ void LayerExplorer::reorder_layers(int from, int to) {
 
         int next = i + step;
         God::layers.swap(i, next);
-        
-        bool tmp = state.layer_pressed[i];
-        state.layer_pressed[i] = state.layer_pressed[next];
-        state.layer_pressed[next] = tmp;
     }
 }
 
@@ -51,13 +47,7 @@ void LayerExplorer::draw_layer_gui() {
             std::string group_name = God::groups.ith_name(i);
 
             // Check whether all layers are pressed or not ?
-            bool all_pressed = true;
-            for (int l = 0; l < God::layers.size(); ++l) {
-                Layer &layer = God::layers[l];
-                if (layer.group_name == group_name) {
-                    all_pressed &= state.layer_pressed[l];
-                }
-            }
+            bool all_pressed = state.is_all_layer_pressed(group_name);
 
             ImGui::PushID(("widget_group_" + group_name).c_str());
 
@@ -155,12 +145,7 @@ void LayerExplorer::draw_layer_gui() {
 
             // Here switch selected layers in group, if not drag & drop & not open / close the tree
             if (!was_dropped_group && is_tree_node_group_mouse_released && !is_tree_node_group_status_changed) {
-                for (int l = 0; l < God::layers.size(); ++l) {
-                    Layer &layer = God::layers[l];
-                    if (layer.group_name == group_name) {
-                        state.layer_pressed[l] = !all_pressed;
-                    }
-                }
+                state.set_layer_pressed(group_name, !all_pressed);
             }
 
             if (is_tree_node_group_open) {
@@ -176,8 +161,8 @@ void LayerExplorer::draw_layer_gui() {
                         std::string layer_name = God::layers.ith_name(l);
 
                         // Apply pressed color style
-                        bool was_pressed = state.layer_pressed[l];
-                        if (state.layer_pressed[l]){
+                        bool was_pressed = state.layer_pressed2[layer_name];
+                        if (was_pressed){
                             ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.2f, 0.7f, 0.2f, 1.0f));
                             ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.3f, 0.8f, 0.3f, 1.0f));
                             ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.15f, 0.6f, 0.15f, 1.0f));
@@ -192,7 +177,6 @@ void LayerExplorer::draw_layer_gui() {
                         // Drag layer
                         if (ImGui::BeginDragDropSource()) {
                             ImGui::SetDragDropPayload("LAYER_NODE_INDEX", &l, sizeof(int));
-                            std::string layer_name = God::layers.ith_name(l);
                             ImGui::Text("%s", ("Move layer " + layer_name).c_str());
                             ImGui::EndDragDropSource();
                         }
@@ -242,7 +226,7 @@ void LayerExplorer::draw_layer_gui() {
 
 
                         if (!was_dropped_layer && is_tree_node_layer_mouse_released)
-                            state.layer_pressed[l] = !state.layer_pressed[l];
+                            state.layer_pressed2[layer_name] = !state.layer_pressed2[layer_name];
 
                         if (open_layer_node) {
                             ImGui::TreePop();

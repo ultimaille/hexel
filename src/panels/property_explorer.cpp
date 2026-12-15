@@ -10,11 +10,12 @@ void PropertyExplorer::generate_gui(){
         ImGui::Begin("Properties", nullptr);
 
         // for (std::string layer_name : state.layer_pressed2) {
-        for (int i = 0; i < God::layers.size(); ++i) {
-            if (!state.layer_pressed[i]) continue;
+        for (auto &[layer_name, layer_ptr] : God::layers) {
+
+            if (!state.layer_pressed2[layer_name]) continue;
             
-            Layer &layer = God::layers[i];
-            std::string layer_name = God::layers.ith_name(i);
+            Layer &layer = *layer_ptr;
+            
             ImGui::PushID(layer_name.c_str());
 
             if (PointSetLayer *l = dynamic_cast<PointSetLayer*>(&layer)) {
