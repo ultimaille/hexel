@@ -221,19 +221,19 @@ MultiMeshPath XCF::load_mm_with_default_layers(std::string path) {
 
     // Add default registered layers
     {
-        auto &ps_layer = God::layers.add_default<PointSet>(mm_name + "Pts", mm_path.pointset, mm_name);
+        auto &ps_layer = God::layers.add_default<PointSet>(mm_name + "Pts", mm_name, mm_path.pointset);
         ps_layer.set_default_values();
     }
     for (auto& elt : God::xcf[mm_name].polylines) {
-        auto &mesh_layer = God::layers.add_default<PolyLine>(mm_name + "Edges", mm_path.polylines[elt.first], mm_name);
+        auto &mesh_layer = God::layers.add_default<PolyLine>(mm_name + "Edges", mm_name, mm_path.polylines[elt.first]);
         mesh_layer.set_default_values();
     }
     for (auto& elt : God::xcf[mm_name].triangles) {
-        auto &mesh_layer = God::layers.add_default<Triangles>(mm_name + "Tri", mm_path.triangles[elt.first], mm_name);
+        auto &mesh_layer = God::layers.add_default<Triangles>(mm_name + "Tri", mm_name, mm_path.triangles[elt.first]);
         mesh_layer.set_default_values();
     }
     for (auto& elt : God::xcf[mm_name].hexahedra) {
-        auto &mesh_layer = God::layers.add_default<Hexahedra>(mm_name + "Hex", mm_path.hexahedra[elt.first], mm_name);
+        auto &mesh_layer = God::layers.add_default<Hexahedra>(mm_name + "Hex", mm_name, mm_path.hexahedra[elt.first]);
         mesh_layer.set_default_values();
     }
 

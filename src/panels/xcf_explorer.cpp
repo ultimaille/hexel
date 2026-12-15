@@ -154,7 +154,7 @@ void XCFExplorer::generate_gui() {
                         auto group_opt = God::groups.find_by_name(mm_name);
                         if (!group_opt) God::groups.add(mm_name);
                         
-                        auto &layer = God::layers.add_or_replace<PointSetLayer>(tmp, mesh_path, mm_name);
+                        auto &layer = God::layers.add_or_replace<PointSetLayer>(tmp, mm_name, mesh_path);
                         layer.set_default_values();
                         ImGui::CloseCurrentPopup();
                     }
@@ -206,7 +206,7 @@ void XCFExplorer::generate_gui() {
                             auto group_opt = God::groups.find_by_name(mm_name);
                             if (!group_opt) God::groups.add(mm_name);
 
-                            auto &layer = God::layers.add_or_replace<PolyLineLayer>(tmp, mesh_path, mm_name);
+                            auto &layer = God::layers.add_or_replace<PolyLineLayer>(tmp, mm_name, mesh_path);
                             layer.set_default_values();
                             ImGui::CloseCurrentPopup();
                         }
@@ -253,7 +253,7 @@ void XCFExplorer::generate_gui() {
                             auto group_opt = God::groups.find_by_name(mm_name);
                             if (!group_opt) God::groups.add(mm_name);
                             
-                            God::layers.add_or_replace<TrianglesLayer>(tmp, mesh_path, mm_name);
+                            God::layers.add_or_replace<TrianglesLayer>(tmp, mm_name, mesh_path);
                             ImGui::CloseCurrentPopup();
                         }
 
@@ -297,7 +297,7 @@ void XCFExplorer::generate_gui() {
                             auto group_opt = God::groups.find_by_name(mm_name);
                             if (!group_opt) God::groups.add(mm_name);
                             
-                            God::layers.add_or_replace<HexahedraLayer>(tmp, mesh_path, mm_name);
+                            God::layers.add_or_replace<HexahedraLayer>(tmp, mm_name, mesh_path);
                             ImGui::CloseCurrentPopup();
                         }
 

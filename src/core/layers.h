@@ -116,27 +116,16 @@ struct LayerManager : Registry<Layer> {
         return find_first_opt<T>([id](T &layer) { return layer.id == id; });
     }
 
-    template<class T> T& add(std::string name, std::string group_name) {
-        auto &layer = emplace_back<T>(name); 
-        layer.group_name = group_name;
-        return layer;
-    }
-
-    template<std::derived_from<MeshLayer> T> T& add(std::string name, MeshPath &mesh_path, std::string group_name) {
-        auto &layer = emplace_back<T>(name, mesh_path); 
+    template<std::derived_from<Layer> T, class... Args> T& add(std::string name, std::string group_name, Args&&... args) {
+        auto &layer = emplace_back<T>(name, args...); 
         layer.group_name = group_name;
         layer.init();
         return layer;
     }
 
-    template<class T> T& add_or_replace(std::string name, std::string group_name) {
+    template<class T, class... Args> T& add_or_replace(std::string name, std::string group_name, Args&&... args) {
         if (index_of(name) != -1) kill(name);
-        return add<T>(name, group_name);
-    }
-
-    template<std::derived_from<MeshLayer> T> T& add_or_replace(std::string name, MeshPath mesh_path, std::string group_name) {
-        if (index_of(name) != -1) kill(name);
-        return add<T>(name, mesh_path, group_name);
+        return add<T>(name, group_name, args...);
     }
 
     // template<std::derived_from<MeshPath> TMeshPath> auto& add_default(std::string name, TMeshPath mesh_path, std::string group_name) {
@@ -155,7 +144,12 @@ struct LayerManager : Registry<Layer> {
     //     }
     // }
 
-    template<class T> MeshLayer& add_default(std::string name, MeshPath mesh_path, const std::string &group_name) {
+    template<class T> requires (
+        std::derived_from<T, PointSet> || 
+        std::derived_from<T, PolyLine> || 
+        std::derived_from<T, Surface> ||
+        std::derived_from<T, Volume>)
+    MeshLayer& add_default(std::string name, const std::string &group_name, MeshPath mesh_path) {
         auto layer_ptr = default_layers_factory().at(typeid(T))(mesh_path);
         auto &layer = emplace_back(name, std::move(layer_ptr));
         layer.group_name = group_name;
