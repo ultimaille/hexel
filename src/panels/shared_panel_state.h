@@ -11,7 +11,7 @@ struct SharedPanelState {
         for (auto &[layer_name, layer_ptr] : God::layers) {
             Layer &layer = *layer_ptr;
             if (layer.group_name == group_name) {
-                all_pressed &= layer_pressed2[layer_name];
+                all_pressed &= layer_pressed[layer_name];
             }
         }
         return all_pressed;
@@ -21,11 +21,11 @@ struct SharedPanelState {
         for (auto &[layer_name, layer_ptr] : God::layers) {
             Layer &layer = *layer_ptr;
             if (layer.group_name == group_name) {
-                layer_pressed2[layer_name] = val;
+                layer_pressed[layer_name] = val;
             }
         }
     }
 
-    std::map<std::string, bool> layer_pressed2;
+    std::map<std::string, bool> layer_pressed;
 
 };

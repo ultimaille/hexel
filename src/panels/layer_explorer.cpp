@@ -63,6 +63,7 @@ void LayerExplorer::draw_layer_gui() {
 
             bool is_tree_node_group_open = ImGui::TreeNodeEx(label(group_name, "group_" + group_name), flag(false, false));
 
+            // Pop pressed color style
             if (all_pressed)
                 ImGui::PopStyleColor(3);
 
@@ -79,7 +80,7 @@ void LayerExplorer::draw_layer_gui() {
 
             // Drag source
             if (ImGui::BeginDragDropSource()) {
-                ImGui::SetDragDropPayload("NODE_INDEX", &i, sizeof(int));
+                ImGui::SetDragDropPayload("GROUP_INDEX", &i, sizeof(int));
                 ImGui::Text("%s", ("Move group " + group_name).c_str());
                 ImGui::EndDragDropSource();
             }
@@ -89,7 +90,7 @@ void LayerExplorer::draw_layer_gui() {
             if (ImGui::BeginDragDropTarget()) {
                 
                 // Drop to swap two groups
-                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("NODE_INDEX")) {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GROUP_INDEX")) {
                     int source = *(int*)payload->Data;
                     if (source != i && source >= 0 && source < (int)God::groups.size()) {
                         God::groups.swap(source, i);
@@ -97,7 +98,7 @@ void LayerExplorer::draw_layer_gui() {
                 }
 
                 // Drop to move layer into another group
-                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_NODE_INDEX")) {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_INDEX")) {
                     int source = *(int*)payload->Data;
                     if (source >= 0 && source < (int)God::layers.size()) {
                         auto &layer = God::layers[source];
@@ -143,7 +144,7 @@ void LayerExplorer::draw_layer_gui() {
                 ImGui::EndPopup();
             }
 
-            // Here switch selected layers in group, if not drag & drop & not open / close the tree
+            // Here switch selected layers in group (when clicking on whole group), if not drag & drop & not open / close the tree
             if (!was_dropped_group && is_tree_node_group_mouse_released && !is_tree_node_group_status_changed) {
                 state.set_layer_pressed(group_name, !all_pressed);
             }
@@ -161,7 +162,7 @@ void LayerExplorer::draw_layer_gui() {
                         std::string layer_name = God::layers.ith_name(l);
 
                         // Apply pressed color style
-                        bool was_pressed = state.layer_pressed2[layer_name];
+                        bool was_pressed = state.layer_pressed[layer_name];
                         if (was_pressed){
                             ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.2f, 0.7f, 0.2f, 1.0f));
                             ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.3f, 0.8f, 0.3f, 1.0f));
@@ -176,7 +177,7 @@ void LayerExplorer::draw_layer_gui() {
 
                         // Drag layer
                         if (ImGui::BeginDragDropSource()) {
-                            ImGui::SetDragDropPayload("LAYER_NODE_INDEX", &l, sizeof(int));
+                            ImGui::SetDragDropPayload("LAYER_INDEX", &l, sizeof(int));
                             ImGui::Text("%s", ("Move layer " + layer_name).c_str());
                             ImGui::EndDragDropSource();
                         }
@@ -189,10 +190,9 @@ void LayerExplorer::draw_layer_gui() {
                             int drop_to = -1;
 
                             // Drop to move layer
-                            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_NODE_INDEX")) {
+                            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_INDEX")) {
                                 int source = *(int*)payload->Data;
                                 if (source >= 0 && source < (int)God::layers.size()) {
-                                    auto &source_layer = God::layers[source];
                                     drag_from = *(const int*)payload->Data;
                                     drop_to = l;
                                 }
@@ -226,7 +226,7 @@ void LayerExplorer::draw_layer_gui() {
 
 
                         if (!was_dropped_layer && is_tree_node_layer_mouse_released)
-                            state.layer_pressed2[layer_name] = !state.layer_pressed2[layer_name];
+                            state.layer_pressed[layer_name] = !state.layer_pressed[layer_name];
 
                         if (open_layer_node) {
                             ImGui::TreePop();
@@ -261,7 +261,7 @@ void LayerExplorer::draw_layer_gui() {
     bool new_group_open = ImGui::TreeNodeEx(label("+", "group_new"), flag(false, true));
     // Drop target
     if (ImGui::BeginDragDropTarget()) {
-        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_NODE_INDEX")) {
+        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("LAYER_INDEX")) {
             int source = *(int*)payload->Data;
             if (source >= 0 && source < (int)God::layers.size()) {
                 std::string misc_group_name = "misc";

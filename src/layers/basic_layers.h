@@ -1,7 +1,6 @@
 #pragma once
 #include <memory>
 
-#include <core/core.h>
 #include <core/layers.h>
 #include <layers/pointset_layer.h>
 #include <layers/hexahedra_layer.h>
