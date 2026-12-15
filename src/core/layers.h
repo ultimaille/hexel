@@ -87,26 +87,26 @@ inline void register_default_layer(std::type_index type, LayerFactory factory) {
     default_layers_factory()[type] = std::move(factory);
 }
 
-template<class MeshPath>
-struct MeshForMeshPath; // specialize for supported path types
+// template<class MeshPath>
+// struct MeshForMeshPath; // specialize for supported path types
 
-template<>
-struct MeshForMeshPath<PointSetPath> {
-    using type = PointSet;
-};
+// template<>
+// struct MeshForMeshPath<PointSetPath> {
+//     using type = PointSet;
+// };
 
-template<>
-struct MeshForMeshPath<MultiMeshPath::PolyLines::PolyLine> {
-    using type = PolyLine;
-};
+// template<>
+// struct MeshForMeshPath<MultiMeshPath::PolyLines::PolyLine> {
+//     using type = PolyLine;
+// };
 
-template<>
-struct MeshForMeshPath<MultiMeshPath::Volumes::Volume> {
-    using type = Hexahedra;
-};
+// template<>
+// struct MeshForMeshPath<MultiMeshPath::Volumes::Volume> {
+//     using type = Hexahedra;
+// };
 
-template<class Path>
-using MeshForMeshPathT = typename MeshForMeshPath<Path>::type;
+// template<class Path>
+// using MeshForMeshPathT = typename MeshForMeshPath<Path>::type;
 
 struct LayerManager : Registry<Layer> {
 
