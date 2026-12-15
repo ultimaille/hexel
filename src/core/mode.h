@@ -64,7 +64,7 @@ struct ModeManager : Registry<Mode> {
 
     int current_mode = 0;
     inline void switch_to(std::string s)        {
-        int new_mode = find(s);
+        int new_mode = index_of(s);
         um_assert(new_mode != -1);
         (*this)[current_mode].desactivate();
         current_mode = new_mode;

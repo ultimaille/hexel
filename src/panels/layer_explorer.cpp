@@ -251,9 +251,9 @@ void LayerExplorer::draw_layer_gui() {
 
     if (!add_ssao_to_group.empty()) { // a new layer goes last in the registry, hence last in its group
         std::string layer_name = "SSAO";
-        for (int i = 1; God::layers.find(layer_name) != -1; ++i)
+        for (int i = 1; God::layers.index_of(layer_name) != -1; ++i)
             layer_name = "SSAO_" + std::to_string(i);
-        auto &layer = God::layers.add<SSAO>(layer_name, add_ssao_to_group);
+        auto &layer = God::layers.add_or_replace<SSAO>(layer_name, add_ssao_to_group);
         layer.init();
         layer.visible = true;
     }

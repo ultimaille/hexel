@@ -1,7 +1,5 @@
 #pragma once
-#include <functional>
 #include <map>
-#include <memory>
 #include <optional>
 #include <string>
 #include <typeindex>
@@ -92,12 +90,15 @@ struct LayerManager : Registry<Layer> {
         return find_first_opt<T>([id](T &layer) { return layer.id == id; });
     }
 
-    // TODO rename add_or_replace
     template<class T> T& add(std::string name, std::string group_name) {
-        if (find(name) != -1)kill(name);
         auto &layer = emplace_back<T>(name); 
         layer.group_name = group_name;
-        return layer; 
+        return layer;
+    }
+
+    template<class T> T& add_or_replace(std::string name, std::string group_name) {
+        if (index_of(name) != -1) kill(name);
+        return add<T>(name, group_name);
     }
 
     template<class T> MeshLayer& add_default(std::string name, const std::string &group_name) {

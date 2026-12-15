@@ -294,19 +294,19 @@ namespace ModeX{
             const std::string group_name = "geom";
             God::groups.add(group_name);
             {// point set
-                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_points", group_name);
+                PointSetLayer& layer = God::layers.add_or_replace<PointSetLayer>("geom_points", group_name);
                 layer.init(geom_points_id);
             }
             {
-                PointSetLayer& layer = God::layers.add<PointSetLayer>("geom_anchor", group_name);
+                PointSetLayer& layer = God::layers.add_or_replace<PointSetLayer>("geom_anchor", group_name);
                 layer.init(geom_points_id);
             }
             {
-                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("geom_feature", group_name);
+                PolyLineLayer& layer = God::layers.add_or_replace<PolyLineLayer>("geom_feature", group_name);
                 layer.init(geom_polyline_id);
             }
             {
-                TrianglesLayer& layer = God::layers.add<TrianglesLayer>("geom_surface", group_name);
+                TrianglesLayer& layer = God::layers.add_or_replace<TrianglesLayer>("geom_surface", group_name);
                 layer.init(geom_triangles_id);
             }
         }
@@ -325,19 +325,19 @@ namespace ModeX{
 
             }
             {
-                PointSetLayer& layer = God::layers.add<PointSetLayer>("mesh_emb", group_name);
+                PointSetLayer& layer = God::layers.add_or_replace<PointSetLayer>("mesh_emb", group_name);
                 layer.init(mesh_points_id);
             }
             {
-                PolyLineLayer& layer = God::layers.add<PolyLineLayer>("mesh_edges", group_name);
+                PolyLineLayer& layer = God::layers.add_or_replace<PolyLineLayer>("mesh_edges", group_name);
                 layer.init(mesh_polyline_id);
             }
             {
-                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_lock", group_name);
+                HexahedraLayer& layer = God::layers.add_or_replace<HexahedraLayer>("mesh_lock", group_name);
                 layer.init(mesh_hexahedra_id);
             }
             {
-                HexahedraLayer& layer = God::layers.add<HexahedraLayer>("mesh_block", group_name);
+                HexahedraLayer& layer = God::layers.add_or_replace<HexahedraLayer>("mesh_block", group_name);
                 layer.init(mesh_hexahedra_id);
             }
         }

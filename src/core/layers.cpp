@@ -58,7 +58,7 @@ void LayerManager::kill(int idx){
 }
 
 void LayerManager::kill(std::string layer_name){
-    int idx = find(layer_name);        
+    int idx = index_of(layer_name);        
     kill(idx);
 }
 

@@ -26,7 +26,7 @@
 template<class T>
 struct Registry {
     bool contains(const std::string& name) const {
-        return find(name) != -1;
+        return index_of(name) != -1;
     }
 
     template <typename SubT = T, typename Pred>
@@ -80,13 +80,6 @@ struct Registry {
         return std::nullopt;
     }
 
-    int find(const std::string& name) const {
-        for (int i = 0; i < size(); ++i)
-            if (items[i].name == name)
-                return i;
-        return -1;
-    }
-
     T& operator[](int index) {
         um_assert(index >= 0 && index < size());
         return *items[index].object;
@@ -98,16 +91,23 @@ struct Registry {
     }
 
     T& operator[](const std::string& name) {
-        return operator[](find(name));
+        return operator[](index_of(name));
     }
 
     const T& operator[](const std::string& name) const {
-        return operator[](find(name));
+        return operator[](index_of(name));
     }
 
     const std::string& ith_name(int index) const {
         um_assert(index >= 0 && index < size());
         return items[index].name;
+    }
+
+    int index_of(const std::string& name) const {
+        for (int i = 0; i < size(); ++i)
+            if (items[i].name == name)
+                return i;
+        return -1;
     }
 
     void swap(int i, int j) {
@@ -174,7 +174,7 @@ protected:
     }
 
     void erase(const std::string& name) {
-        erase(find(name));
+        erase(index_of(name));
     }
 };
 
