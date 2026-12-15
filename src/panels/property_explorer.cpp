@@ -9,11 +9,10 @@
 void PropertyExplorer::generate_gui(){
         ImGui::Begin("Properties", nullptr);
 
-        for (auto &[layer_name, layer_ptr] : God::layers) {
+        for (auto &&[layer_name, layer] : God::layers.objects()) {
 
             if (!state.layer_pressed[layer_name]) continue;
             
-            Layer &layer = *layer_ptr;
 
             ImGui::PushID(layer_name.c_str());
 

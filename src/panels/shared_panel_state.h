@@ -8,8 +8,7 @@ struct SharedPanelState {
 
     bool is_all_layer_pressed(const std::string &group_name) {
         bool all_pressed = true;
-        for (auto &[layer_name, layer_ptr] : God::layers) {
-            Layer &layer = *layer_ptr;
+        for (auto &&[layer_name, layer] : God::layers.objects()) {
             if (layer.group_name == group_name) {
                 all_pressed &= layer_pressed[layer_name];
             }
@@ -18,8 +17,7 @@ struct SharedPanelState {
     }
 
     void set_layer_pressed(const std::string &group_name, bool val) {
-        for (auto &[layer_name, layer_ptr] : God::layers) {
-            Layer &layer = *layer_ptr;
+        for (auto &&[layer_name, layer] : God::layers.objects()) {
             if (layer.group_name == group_name) {
                 layer_pressed[layer_name] = val;
             }

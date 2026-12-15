@@ -9,6 +9,7 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+#include <ranges>
 
 #include <ultimaille/syntactic-sugar/assert.h>
 
@@ -25,6 +26,7 @@
 
 template<class T>
 struct Registry {
+
     bool contains(const std::string& name) const {
         return index_of(name) != -1;
     }
@@ -63,7 +65,7 @@ struct Registry {
         if (auto match = find_first_opt<T>(std::forward<Pred>(pred)))
             return match->get();
 
-        throw std::runtime_error("Layer not found.");
+        throw std::runtime_error("Not found.");
     }
 
     template <typename SubT = T>
@@ -137,6 +139,12 @@ struct Registry {
 
     auto end() const {
         return items.end();
+    }
+
+    auto objects() {
+        return items | std::views::transform(
+            [](Element& element) { return std::tie(element.name, *element.object); }
+        );
     }
 
 protected:
