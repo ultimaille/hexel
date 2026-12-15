@@ -27,21 +27,18 @@ void FeedBack3D::activate(){
     FacetAttribute<double> tri_value("value", mm.triangles[""].attributes, mm.triangles[""].mesh);
 
     {// point set
-        PointSetLayer& layer = God::layers.add_or_replace<PointSetLayer>(name + "_points", name);
-        layer.init(pts_id());
+        PointSetLayer& layer = God::layers.add_or_replace<PointSetLayer>(name + "_points", pts_id(), name);
         layer.set_default_values();
         layer.point_renderer.radius_in_pixel = 5;
         FOR(d,3) layer.point_renderer.color[d] = d==2?1.:0;
     }
     {
-        PolyLineLayer& layer = God::layers.add_or_replace<PolyLineLayer>(name + "_edges", name);
-        layer.init(pl_id());
+        PolyLineLayer& layer = God::layers.add_or_replace<PolyLineLayer>(name + "_edges", pl_id(), name);
         layer.set_default_values();
         FOR(d, 3) layer.edge_renderer.color[d] = d == 2 ? 1. : 0;
     }
     {
-        TrianglesLayer& layer = God::layers.add_or_replace<TrianglesLayer>(name + "_triangles", name);
-        layer.init(tri_id());
+        TrianglesLayer& layer = God::layers.add_or_replace<TrianglesLayer>(name + "_triangles", tri_id(), name);
         //layer.tri_renderer.cull_mode = 1;
         layer.set_default_values();
         FOR(d, 3) layer.tri_renderer.color[d] = d >= 1 ? .7 : 0;

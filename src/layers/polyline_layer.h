@@ -18,7 +18,7 @@ struct PolyLineLayer : public MeshLayer {
     SegmentRenderer edge_renderer;
     PointRenderer point_renderer;
 
-    PolyLineLayer();
+    PolyLineLayer(MeshPath &mesh_path);
     void set_default_values() override;
     void reset();
     void do_init() override;

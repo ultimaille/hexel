@@ -5,7 +5,7 @@
 struct TrianglesLayer : public MeshLayer {
 
 
-    TrianglesLayer();
+    TrianglesLayer(MeshPath &mesh_path);
     void reset() override;
     void do_init() override;
     void render();

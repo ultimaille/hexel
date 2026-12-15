@@ -4,7 +4,7 @@
 
 struct PointSetLayer : public MeshLayer {
 
-    PointSetLayer();
+    PointSetLayer(MeshPath &mesh_path);
 
     AttributeBase::TYPE primitive_type() override;
     void set_default_values() override;

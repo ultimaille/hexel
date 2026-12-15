@@ -2,7 +2,9 @@
 
 #include <core/basic.h>
 
-PointSetLayer::PointSetLayer() { point_renderer.layer_id = id; }
+PointSetLayer::PointSetLayer(MeshPath &mesh_path) : MeshLayer(mesh_path) { 
+    point_renderer.layer_id = id; 
+}
 
 void PointSetLayer::set_default_values() {
     auto& r = point_renderer;

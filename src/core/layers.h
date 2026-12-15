@@ -11,8 +11,10 @@
 #include "registry.h"
 
 struct Layer {
+    
     Layer();
     virtual ~Layer() = default;
+    virtual void init() = 0;
     virtual void reset();
     virtual void set_default_values() {}
 
@@ -45,8 +47,9 @@ struct Layer {
 
 struct MeshLayer : public Layer {
 
-    void init(MeshPath path) {
-        mesh_path = path;
+    MeshLayer(MeshPath path) : mesh_path(path) {}
+
+    void init() final override {
         do_init();
         bind_attribute({});
     }
@@ -73,7 +76,7 @@ struct MeshLayer : public Layer {
 
 
 
-using LayerFactory = std::function<std::unique_ptr<MeshLayer>()>;
+using LayerFactory = std::function<std::unique_ptr<MeshLayer>(MeshPath&)>;
 
 inline auto& default_layers_factory() {
     static std::map<std::type_index, LayerFactory> factories;
@@ -120,9 +123,9 @@ struct LayerManager : Registry<Layer> {
     }
 
     template<std::derived_from<MeshLayer> T> T& add(std::string name, MeshPath &mesh_path, std::string group_name) {
-        auto &layer = emplace_back<T>(name); 
+        auto &layer = emplace_back<T>(name, mesh_path); 
         layer.group_name = group_name;
-        layer.init(mesh_path);
+        layer.init();
         return layer;
     }
 
@@ -131,7 +134,7 @@ struct LayerManager : Registry<Layer> {
         return add<T>(name, group_name);
     }
 
-    template<class T> T& add_or_replace(std::string name, MeshPath &mesh_path, std::string group_name) {
+    template<std::derived_from<MeshLayer> T> T& add_or_replace(std::string name, MeshPath mesh_path, std::string group_name) {
         if (index_of(name) != -1) kill(name);
         return add<T>(name, mesh_path, group_name);
     }
@@ -152,10 +155,11 @@ struct LayerManager : Registry<Layer> {
     //     }
     // }
 
-    template<class T> MeshLayer& add_default(std::string name, const std::string &group_name) {
-        auto layer_ptr = default_layers_factory().at(typeid(T))();
+    template<class T> MeshLayer& add_default(std::string name, MeshPath mesh_path, const std::string &group_name) {
+        auto layer_ptr = default_layers_factory().at(typeid(T))(mesh_path);
         auto &layer = emplace_back(name, std::move(layer_ptr));
         layer.group_name = group_name;
+        layer.init();
         return static_cast<MeshLayer&>(layer);
     }
 

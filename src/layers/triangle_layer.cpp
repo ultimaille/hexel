@@ -2,7 +2,10 @@
 
 #include <core/basic.h>
 
-TrianglesLayer::TrianglesLayer() { point_renderer.layer_id = id; tri_renderer.layer_id = id; }
+TrianglesLayer::TrianglesLayer(MeshPath &mesh_path) : MeshLayer(mesh_path) { 
+    point_renderer.layer_id = id; 
+    tri_renderer.layer_id = id; 
+}
 
 
 AttributeBase::TYPE TrianglesLayer::primitive_type(){

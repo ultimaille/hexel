@@ -2,7 +2,10 @@
 
 #include <core/basic.h>
 
-PolyLineLayer::PolyLineLayer()  { point_renderer.layer_id = id; edge_renderer.layer_id = id; }
+PolyLineLayer::PolyLineLayer(MeshPath &mesh_path) : MeshLayer(mesh_path) { 
+    point_renderer.layer_id = id; 
+    edge_renderer.layer_id = id; 
+}
 
 AttributeBase::TYPE PolyLineLayer::primitive_type(){
     switch (rt){

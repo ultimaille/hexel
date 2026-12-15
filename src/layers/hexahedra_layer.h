@@ -26,7 +26,7 @@ struct HexahedraLayer : public MeshLayer {
     TriangleRenderer tri_renderer;
     PointRenderer point_renderer;
 
-    HexahedraLayer();
+    HexahedraLayer(MeshPath &mesh_path);
     void reset();
     void do_init() override;
     void render();

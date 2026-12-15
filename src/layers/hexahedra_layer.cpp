@@ -2,7 +2,7 @@
 
 #include <core/basic.h>
 
-    HexahedraLayer::HexahedraLayer()  { point_renderer.layer_id = id; tri_renderer.layer_id = id;}
+    HexahedraLayer::HexahedraLayer(MeshPath &mesh_path) : MeshLayer(mesh_path) { point_renderer.layer_id = id; tri_renderer.layer_id = id;}
 
     AttributeBase::TYPE HexahedraLayer::primitive_type(){
         switch (rt){
