@@ -40,7 +40,7 @@ void MultiMesh::load_from_path(std::string filename, bool connect){
     pointset_attributes = read_by_extension((path / "pointset.geogram").string(), pointset);
 
 
-    for (int c = 0; c < 8; c++){
+    for (int c = 0; c < 8; c++) {
         std::filesystem::path mesh_path = path / collection_names[c];
         if (!std::filesystem::exists(mesh_path)) continue;
         for (const auto& entry : std::filesystem::directory_iterator(mesh_path)){
