@@ -87,30 +87,7 @@ inline void register_default_layer(std::type_index type, LayerFactory factory) {
     default_layers_factory()[type] = std::move(factory);
 }
 
-// template<class MeshPath>
-// struct MeshForMeshPath; // specialize for supported path types
-
-// template<>
-// struct MeshForMeshPath<PointSetPath> {
-//     using type = PointSet;
-// };
-
-// template<>
-// struct MeshForMeshPath<MultiMeshPath::PolyLines::PolyLine> {
-//     using type = PolyLine;
-// };
-
-// template<>
-// struct MeshForMeshPath<MultiMeshPath::Volumes::Volume> {
-//     using type = Hexahedra;
-// };
-
-// template<class Path>
-// using MeshForMeshPathT = typename MeshForMeshPath<Path>::type;
-
 struct LayerManager : Registry<Layer> {
-
-
 
     template<typename T = Layer> std::optional<std::reference_wrapper<T>> find_by_id(int id) {
         return find_first_opt<T>([id](T &layer) { return layer.id == id; });
@@ -127,22 +104,6 @@ struct LayerManager : Registry<Layer> {
         if (index_of(name) != -1) kill(name);
         return add<T>(name, group_name, args...);
     }
-
-    // template<std::derived_from<MeshPath> TMeshPath> auto& add_default(std::string name, TMeshPath mesh_path, std::string group_name) {
-        // // Get mesh type according to mesh path type
-        // using MeshType = MeshForMeshPathT<TMeshPath>;
-        // auto &layer = add_default<MeshType>(name, group_name);
-        // layer.init(mesh_path);
-        // return layer;
-    // }
-    // template<class TMeshLayer = MeshLayer>
-    // TMeshLayer& add_default(std::string name, MeshPath &mesh_path, std::string group_name) {
-    //     if (Hexahedra *hex = mesh_path) {
-    //         return add_default<Hexahedra>(name, group_name);
-    //     } else if (Tetrahedra *tet = mesh_path) {
-    //         return add_default<Tetrahedra>(name, group_name);
-    //     }
-    // }
 
     template<class T> requires (
         std::derived_from<T, PointSet> || 

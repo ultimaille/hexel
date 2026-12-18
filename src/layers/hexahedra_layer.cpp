@@ -231,8 +231,6 @@
         Hexahedra& hex = mesh_path;
         VolumeAttributes& attr = mesh_path;
 
-        // God::shaders.create_if_needed(std::string(SHADERS_DIR), "triangle");
-        // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
         CellAttribute<bool> visible_hex("visible", attr, hex, true);
 
         point_renderer.color_map_prop = 0;

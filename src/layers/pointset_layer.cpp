@@ -23,7 +23,6 @@ void PointSetLayer::reset() {
     PointSet& ps = mesh_path;
     PointSetAttributes& attr = mesh_path;
 
-    // God::shaders.create_if_needed(std::string(SHADERS_DIR), "point_as_sphere");
     PointAttribute<bool> visible_pts("visible", attr, ps, true);
 
     point_renderer.color_map_prop = 0;
